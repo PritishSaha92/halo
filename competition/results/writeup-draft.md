@@ -244,9 +244,13 @@ I knew the result of the initial panel study (`a4ec98b8`) when I recorded the De
 
 ## How I ran the project
 
-I chose the research question, split the work into stages and set the spending limits. Before approving each run, I specified what I wanted checked and what records to keep. Codex and Claude Code helped me write and debug the code, run experiments and prepare the figures.
+I came up with the research question and designed the pipeline. I wanted to isolate the decision to verify, so I kept the model that writes answers frozen and switched the adapter on only when it had to choose an action.
 
-For example, a training worker stopped at step 1,335. The last checkpoint with a verified optimizer state was at 1,325. Resuming there meant repeating ten updates, which I counted once. A later rehearsal in a clean environment caught an unpinned NCCL dependency. Isolating the installer let me keep the hash checks in place.
+I split the engineering into modules for data and retrieval, branch generation, training and evaluation. I assigned Codex and Claude Code specific tasks within each module. They helped implement and debug the code, run experiments and prepare figures. I set the compute budgets and decided what to check before approving each run.
+
+One check came from seven long maths prompts in the first training export. The SFT reader had to keep exactly the same prompt tokens as the scorer. Before approving training, I asked for a replay in the actual Halo image. The reader loaded all 11,111 examples in the [full export](../release/cards/training.md), including all 11 long maths prompts.
+
+When a worker stopped at step 1,335, the last checkpoint with a verified optimizer state was at 1,325. Resuming there meant repeating ten updates, which I counted once. A later rehearsal in a clean environment caught an unpinned NCCL dependency. Isolating the installer let me keep the hash checks in place.
 
 My original plan specified halving or doubling one cost at a time. Solving for the exact break-even penalty went beyond that plan, so I marked it exploratory.
 

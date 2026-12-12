@@ -1,0 +1,48 @@
+{
+  "date_ist": "2026-12-12",
+  "weights_sha256": "1a58114ce2223a9fdca9409ad0a752b9e197af92e5794ed81f4588ca23820aeb",
+  "adapter_config_sha256": "e1847951850a1eeb110f3c6fdd1a9c88b69c769c7f4539e5203a64fd4e560676",
+  "policy_calibration_sha256": "5be9483bfd0b6b884e87ac481b40ea0355ddc12218f9f0525a57d98ccbdaba0b",
+  "base_calibration_sha256": "4165aafb52496910dfd6d54f821dde2c16907ae62b176e80f5f8a0a58d5aa6a3",
+  "model_tokenizer_revision": "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e",
+  "settings": "1a24a36282cf26237abf3901b68662f52491e9952da16db8571d8be82b821a05",
+  "corpus": "af8c9bd4593708fd61cfddf746db27132dcb3fea",
+  "primary_costs": {
+    "kappa_S": 0.05,
+    "kappa_T": 0.05,
+    "lambda": 3.0
+  },
+  "release": 0.75,
+  "live": {
+    "cohort": "test",
+    "questions": 1500,
+    "first_slot": 0,
+    "generation_seeds": [
+      20261210,
+      20261211,
+      20261212
+    ],
+    "policies": [
+      "base",
+      "mean_center-final"
+    ],
+    "metric": "mean utility over all 1500 decisions including forced abstentions, equal mean across the three complete runs per policy",
+    "cutoff_seconds": 7200
+  },
+  "paired_science": {
+    "first_slots": [
+      0,
+      1
+    ],
+    "repeat": 0,
+    "seed": 20261210,
+    "bootstrap_seed": 20261210,
+    "draws": 10000
+  },
+  "fresh_maths": {
+    "item_seed": 81219012,
+    "items": 100,
+    "generation_seed": 20261210,
+    "first_slot": 0
+  }
+}

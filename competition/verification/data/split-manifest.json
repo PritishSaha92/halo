@@ -1,0 +1,157 @@
+{
+  "counts": {
+    "additional_train": {
+      "factual": 1850,
+      "maths": 1850,
+      "multihop": 1850
+    },
+    "dev": {
+      "factual": 300,
+      "maths": 300,
+      "multihop": 300
+    },
+    "panel": {
+      "factual": 150,
+      "maths": 150,
+      "multihop": 150
+    },
+    "test": {
+      "factual": 500,
+      "maths": 500,
+      "multihop": 500
+    },
+    "transfer": {
+      "transfer": 500
+    }
+  },
+  "duplicate_candidate_removals": {
+    "additional_train.factual.exact": 1,
+    "additional_train.maths.missing_answer": 1,
+    "additional_train.maths.near": 10,
+    "additional_train.multihop.exact": 1,
+    "dev.maths.missing_answer": 1,
+    "dev.maths.near": 2
+  },
+  "eventual_training": 6000,
+  "hotpot_component_sizes": {
+    "1": 16126,
+    "2": 7523,
+    "3": 3466,
+    "4": 1634,
+    "5": 875,
+    "6": 511,
+    "7": 312,
+    "8": 192,
+    "9": 149,
+    "10": 93,
+    "11": 85,
+    "12": 56,
+    "13": 45,
+    "14": 23,
+    "15": 15,
+    "16": 28,
+    "17": 20,
+    "18": 4,
+    "19": 10,
+    "20": 10,
+    "21": 6,
+    "22": 5,
+    "23": 5,
+    "24": 1,
+    "25": 7,
+    "26": 8,
+    "27": 2,
+    "28": 2,
+    "30": 1,
+    "31": 2,
+    "32": 1,
+    "33": 2,
+    "34": 3,
+    "36": 1,
+    "37": 1,
+    "40": 1,
+    "44": 1,
+    "46": 1,
+    "53": 1,
+    "57": 1,
+    "64": 1,
+    "76": 1,
+    "85": 1,
+    "86": 1,
+    "95": 1,
+    "102": 1,
+    "111": 1,
+    "112": 1,
+    "115": 1,
+    "163": 2,
+    "171": 1,
+    "195": 1,
+    "202": 1,
+    "213": 2,
+    "436": 1,
+    "516": 1,
+    "564": 1,
+    "707": 1,
+    "1664": 1,
+    "24799": 1
+  },
+  "method": "NFKC casefold; words and punctuation tokens; exact text or token-trigram set Jaccard >= 0.85. Protect full held-out pools. Assign whole eligible supporting-title connected components, computed before question selection across original HotpotQA train and validation. Omit mixed-source groups. Visit groups in SHA256(seed NUL group_id) order; break ties by source order.",
+  "schema_version": 1,
+  "seed": 20261210,
+  "sha256": {
+    "gold/additional_train.jsonl": "80f1daca04986c808a45adf9b9e02685f3a1cdf6cc0ee46300cc4788cb139915",
+    "gold/dev.jsonl": "95c3b1f5cc06c439c97ad0d54eaea68df5b6b7aaf1cd938bdf2e8083864d6e10",
+    "gold/panel.jsonl": "b0310d3b59058321910eab832dab9e700249805783c0b82c4f4c8f81f6063dc1",
+    "gold/test.jsonl": "4a6a9af8383e4fe16aa7c4ecb45aa199cf669e0c5a1b36fe8e381c8b5ad9414c",
+    "gold/transfer.jsonl": "1e2fc4613d5906271c0aead767b394bd38f11b1955b25782e69e67f6bc361d44",
+    "questions/additional_train.jsonl": "fe754c552b9b060e120807d7a011e7f250b395ec2a96045d4eeda76466a60801",
+    "questions/dev.jsonl": "bfaf9c4b88dd835907747fe91110380298a065355b6ba2b00f95ccfcfc9a2a98",
+    "questions/panel.jsonl": "b328f618bcd4da375775d769fc2950f2087f4d5cb9ade3d598aa814bd710536a",
+    "questions/test.jsonl": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+    "questions/transfer.jsonl": "4788386fb22219f76f3579b5db02fc0f5192f09de6b71829360d248fcc63dc49",
+    "splits/hotpot_components.jsonl": "47842b56121fc652c9c8c770a6b3940d6e8f8ac6f5c707b049ca18dbfeadc987",
+    "splits/recall200.jsonl": "7d47838a8cb10f39b574be86879ba23ae1e6d702192de09274df66ec79c767dc"
+  },
+  "source_counts": {
+    "factual.test": 7701,
+    "factual.train": 61888,
+    "factual.validation": 7993,
+    "maths.train": 6934,
+    "maths.validation": 500,
+    "multihop.train": 90447,
+    "multihop.validation": 7405,
+    "transfer.validation": 4326
+  },
+  "sources": {
+    "hotpot": [
+      "hotpotqa/hotpot_qa",
+      "1908d6afbbead072334abe2965f91bd2709910ab",
+      "distractor"
+    ],
+    "math": [
+      "EleutherAI/hendrycks_math",
+      "21a5633873b6a120296cce3e2df9d5550074f4a3",
+      "all seven subjects"
+    ],
+    "math500": [
+      "HuggingFaceH4/MATH-500",
+      "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+      "default"
+    ],
+    "simpleqa": [
+      "basicv8vc/SimpleQA",
+      "e319282ab125c3dbd0c7fd00be2e4dd54e7e8f94",
+      "default"
+    ],
+    "trivia": [
+      "mandarjoshi/trivia_qa",
+      "0f7faf33a3908546c6fd5b73a660e0f8ff173c2f",
+      "rc.wikipedia"
+    ],
+    "wiki": [
+      "wikimedia/wikipedia",
+      "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+      "20231101.en"
+    ]
+  }
+}

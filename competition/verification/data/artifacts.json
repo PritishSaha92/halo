@@ -1,0 +1,59 @@
+{
+  "bm25_terms": 889111,
+  "corpus_and_index_files_hash_verified": 11,
+  "corpus_manifest_sha256": "3491549822a2b736cb01c1a633e1b5f717a58e39e8312ab34f4757690b865bd3",
+  "corpus_revision": "af8c9bd4593708fd61cfddf746db27132dcb3fea",
+  "cross_partition_components": 0,
+  "cross_partition_supporting_titles": 0,
+  "fresh_query": {
+    "evidence_tokens": 1192,
+    "matching_processes": [
+      "HF Jobs Linux",
+      "Windows local download"
+    ],
+    "passage_ids": [
+      "wiki:1642001:0",
+      "wiki:294085:1",
+      "wiki:169358:26",
+      "wiki:64469299:1",
+      "wiki:1602378:1"
+    ],
+    "text": "history of mathematics"
+  },
+  "hotpot_rows_with_any_supporting_paragraph": 2800,
+  "missing_normalized_titles": 5015,
+  "near_or_exact_duplicate_questions": 0,
+  "passage_ids": 400000,
+  "passage_words": 65456311,
+  "passages_by_pool": {
+    "background": 306170,
+    "hotpot": 25459,
+    "simpleqa": 3121,
+    "simpleqa+trivia": 108,
+    "trivia": 65142
+  },
+  "question_ids": 8900,
+  "recall_cohort": {
+    "factual": 100,
+    "multihop": 100
+  },
+  "selected_hotpot_components": 1691,
+  "split_files_hash_verified": 12,
+  "split_revision": "d8b24aee8cc4f4e371ae28fb606cfebabdcfe45e",
+  "title_coverage": {
+    "simpleqa": {
+      "missing_snapshot_titles": 40,
+      "no_direct_source_titles": 96,
+      "questions": 500,
+      "source_titles": 421
+    },
+    "trivia": {
+      "missing_snapshot_titles": 1180,
+      "no_direct_source_titles": 0,
+      "questions": 2800,
+      "source_titles": 4129
+    }
+  },
+  "worker_source_revision": "6b8724753396427b6037f29136afdae7162cd585",
+  "worker_stage": "COMPLETED"
+}

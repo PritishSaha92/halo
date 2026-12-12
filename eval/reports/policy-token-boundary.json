@@ -1,0 +1,87 @@
+{
+  "test": "Tokenize one explicitly synthetic policy context; no server or model inference.",
+  "synthetic": true,
+  "input": {
+    "question": "What is 2+2?",
+    "answer": "4",
+    "confidence": 0.5
+  },
+  "checkpoint": "unsloth/gpt-oss-20b-BF16",
+  "tokenizer_revision": "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e",
+  "source_template_sha256": "949f918f62563e2d7cf4a141a2b6484c8915a6e505b37dbc7dfd41ae8ca6e71d",
+  "date_pinned_template_sha256": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8",
+  "template_date": "2026-12-10",
+  "reasoning_effort": "low",
+  "max_prompt_tokens": 1024,
+  "max_completion_tokens": 16,
+  "prompt_tokens": 169,
+  "completion_ids": {
+    "ANSWER": [
+      200006,
+      173781,
+      200005,
+      35644,
+      200008,
+      200007,
+      200006,
+      173781,
+      200005,
+      17196,
+      200008,
+      160761,
+      200002
+    ],
+    "CHECK": [
+      200006,
+      173781,
+      200005,
+      35644,
+      200008,
+      200007,
+      200006,
+      173781,
+      200005,
+      17196,
+      200008,
+      73978,
+      200002
+    ],
+    "SEARCH": [
+      200006,
+      173781,
+      200005,
+      35644,
+      200008,
+      200007,
+      200006,
+      173781,
+      200005,
+      17196,
+      200008,
+      80169,
+      200002
+    ],
+    "ABSTAIN": [
+      200006,
+      173781,
+      200005,
+      35644,
+      200008,
+      200007,
+      200006,
+      173781,
+      200005,
+      17196,
+      200008,
+      2912,
+      1117,
+      19881,
+      200002
+    ]
+  },
+  "checks": [
+    "full sequence IDs equal independently encoded prefix and completion IDs",
+    "all four completions contain a closed final channel and fit the training cap"
+  ],
+  "reproduce": "from competition.verification.generation.model import load_tokenizer; from eval.policy import policy_messages, completion_ids; print(completion_ids(load_tokenizer(), policy_messages('What is 2+2?', '4', 0.5)))"
+}

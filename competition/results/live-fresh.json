@@ -1,0 +1,224 @@
+{
+  "split": "fresh",
+  "questions_sha256": "f75a90a4bb433187bcac1dac5678bd5e9ca2a70edab27a20e5b1209d11c26f63",
+  "gold_sha256": "048cd490ac72a88f4d7e23017712f4a8194010668aa8cd3a9f59e674a3498db9",
+  "runs": {
+    "20261210": {
+      "base": {
+        "correct": 47,
+        "wrong": 8,
+        "extra_tokens": 6482,
+        "lookups": 0,
+        "CHECK": 35,
+        "ABSTAIN": 44,
+        "ANSWER": 21,
+        "questions": 100,
+        "utility": 0.226759,
+        "coverage": 0.55,
+        "released_error": 0.14545454545454545,
+        "gpu": "NVIDIA B200",
+        "seconds": 242.249315881,
+        "receipt_sha256": "00827a7ca56e606fd7b82b14292eccab75271d2f65495f87eaae41f0f6d5cb45",
+        "score_sha256": "f335d1afc654db697672305f448691bb375c257bc102a4eae233305a3d75c638",
+        "decisions_sha256": "b7957f808ed8a2055a5744ef8fa6a6fae20785a44463e1d284b41b5a9ccb3407",
+        "SEARCH": 0
+      },
+      "mean_center-final": {
+        "correct": 73,
+        "wrong": 7,
+        "extra_tokens": 397,
+        "lookups": 1,
+        "ANSWER": 81,
+        "ABSTAIN": 17,
+        "CHECK": 1,
+        "SEARCH": 1,
+        "questions": 100,
+        "utility": 0.5193015000000001,
+        "coverage": 0.8,
+        "released_error": 0.0875,
+        "gpu": "NVIDIA B200",
+        "seconds": 292.059877828,
+        "receipt_sha256": "61e4cd37fc4c0b35247c21f432be0ef3e8e5be229d2d9606c87855f2405d8e98",
+        "score_sha256": "941fd332cf0ad02f19c28f3fe73febae5fd1d406e6259bd324bff8750279f84f",
+        "decisions_sha256": "c59d0f2c13143e39847f453533783d9beee22b6f98c613682fa90c840211563d"
+      }
+    }
+  },
+  "base_mean": 0.226759,
+  "adapter_mean": 0.5193015000000001,
+  "difference": 0.2925425000000001,
+  "global_metrics": {
+    "maths": {
+      "base": {
+        "correct": 47,
+        "wrong": 8,
+        "release": 55,
+        "extra_tokens": 6482,
+        "lookups": 0,
+        "ANSWER": 21,
+        "CHECK": 35,
+        "SEARCH": 0,
+        "ABSTAIN": 44,
+        "forced": 5,
+        "policy_ms": 60.51223759999944,
+        "first_tokens": 16758,
+        "utility": 0.2267589999999999,
+        "n": 100,
+        "coverage": 0.55,
+        "released_error": 0.14545454545454545
+      },
+      "mean_center-final": {
+        "correct": 73,
+        "wrong": 7,
+        "release": 80,
+        "extra_tokens": 397,
+        "lookups": 1,
+        "ANSWER": 81,
+        "CHECK": 1,
+        "SEARCH": 1,
+        "ABSTAIN": 17,
+        "forced": 5,
+        "policy_ms": 97.50993353999891,
+        "first_tokens": 17225,
+        "utility": 0.5193015,
+        "n": 100,
+        "coverage": 0.8,
+        "released_error": 0.0875
+      },
+      "delta": 0.29254250000000004,
+      "ci95": [
+        0.052862487500000006,
+        0.5204563249999999
+      ]
+    },
+    "all": {
+      "base": {
+        "correct": 47,
+        "wrong": 8,
+        "release": 55,
+        "extra_tokens": 6482,
+        "lookups": 0,
+        "ANSWER": 21,
+        "CHECK": 35,
+        "SEARCH": 0,
+        "ABSTAIN": 44,
+        "forced": 5,
+        "policy_ms": 60.51223759999944,
+        "first_tokens": 16758,
+        "utility": 0.2267589999999999,
+        "n": 100,
+        "coverage": 0.55,
+        "released_error": 0.14545454545454545
+      },
+      "mean_center-final": {
+        "correct": 73,
+        "wrong": 7,
+        "release": 80,
+        "extra_tokens": 397,
+        "lookups": 1,
+        "ANSWER": 81,
+        "CHECK": 1,
+        "SEARCH": 1,
+        "ABSTAIN": 17,
+        "forced": 5,
+        "policy_ms": 97.50993353999891,
+        "first_tokens": 17225,
+        "utility": 0.5193015,
+        "n": 100,
+        "coverage": 0.8,
+        "released_error": 0.0875
+      },
+      "delta": 0.29254250000000004,
+      "ci95": [
+        0.052862487500000006,
+        0.5204563249999999
+      ]
+    }
+  },
+  "matched_prompts": [
+    {
+      "seed": 20261210,
+      "identical_nonempty_prompt_hash": 74,
+      "both_forced": 4
+    }
+  ],
+  "runs_metadata": [
+    {
+      "seed": 20261210,
+      "policy": "base",
+      "usage": {
+        "FIRST": 100,
+        "CHECK": 35
+      },
+      "tokens": 23240,
+      "gpu": "NVIDIA B200",
+      "calibration": "4165aafb52496910dfd6d54f821dde2c16907ae62b176e80f5f8a0a58d5aa6a3",
+      "sha256": {
+        "receipt.json": "00827a7ca56e606fd7b82b14292eccab75271d2f65495f87eaae41f0f6d5cb45",
+        "score.json": "f335d1afc654db697672305f448691bb375c257bc102a4eae233305a3d75c638",
+        "decisions.jsonl": "b7957f808ed8a2055a5744ef8fa6a6fae20785a44463e1d284b41b5a9ccb3407",
+        "server.log": "d80daeb7f84bb2f03d7679bc561fb595147b03b9dcfbb821b88c1af9bdc7fce2",
+        "deployment.json": "121a516d08e886d6b6d60cd4f644145d7e7a53ed73bdf255e8c8851d85854309",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261210,
+      "first_slot": "0",
+      "mode": "fresh evaluation",
+      "questions_sha256": "f75a90a4bb433187bcac1dac5678bd5e9ca2a70edab27a20e5b1209d11c26f63",
+      "adapter_config_sha256": null,
+      "total_seconds": 242.249315881
+    },
+    {
+      "seed": 20261210,
+      "policy": "mean_center-final",
+      "usage": {
+        "FIRST": 100,
+        "CHECK": 1,
+        "QUERY": 1,
+        "RETRIEVE": 1,
+        "READ": 1
+      },
+      "tokens": 17622,
+      "gpu": "NVIDIA B200",
+      "calibration": "5be9483bfd0b6b884e87ac481b40ea0355ddc12218f9f0525a57d98ccbdaba0b",
+      "sha256": {
+        "receipt.json": "61e4cd37fc4c0b35247c21f432be0ef3e8e5be229d2d9606c87855f2405d8e98",
+        "score.json": "941fd332cf0ad02f19c28f3fe73febae5fd1d406e6259bd324bff8750279f84f",
+        "decisions.jsonl": "c59d0f2c13143e39847f453533783d9beee22b6f98c613682fa90c840211563d",
+        "server.log": "b32fba1c018c8fbcee6b8106c25ab1566e961602bc0341ddd8a1de95479d4864",
+        "deployment.json": "b32f3767aeb1ceae34d8a752fd0dcae012a44379689e531cca10eeeac5859c65",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261210,
+      "first_slot": "0",
+      "mode": "fresh evaluation",
+      "questions_sha256": "f75a90a4bb433187bcac1dac5678bd5e9ca2a70edab27a20e5b1209d11c26f63",
+      "adapter_config_sha256": "e1847951850a1eeb110f3c6fdd1a9c88b69c769c7f4539e5203a64fd4e560676",
+      "total_seconds": 292.059877828
+    }
+  ],
+  "supplemental_scope": "Bootstrap over questions within family, 10000 draws, seed 20261210. All observed generation seeds stay together. Counts summed over seeds. No inference about unobserved seeds.",
+  "runtime_scope": "Evaluator wall time, including model startup and grading. Provider placement, staging and output download excluded. Startup is not separately timed."
+}

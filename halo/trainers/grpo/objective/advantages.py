@@ -26,6 +26,12 @@ def _z_norm(rewards: np.ndarray) -> np.ndarray:
     return (rewards - np.mean(rewards)) / (reward_std + STD_EPS)
 
 
+def _mean_center(rewards: np.ndarray) -> np.ndarray:
+    if rewards.size < 2 or np.all(rewards == rewards[0]):
+        return np.zeros_like(rewards)
+    return rewards - np.mean(rewards)
+
+
 def _minmax(rewards: np.ndarray) -> np.ndarray:
     reward_min, reward_max = np.min(rewards), np.max(rewards)
     if reward_max == reward_min:
@@ -55,6 +61,7 @@ def _robust(rewards: np.ndarray) -> np.ndarray:
 
 GROUP_ADVANTAGE_METHODS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
     "z_norm": _z_norm,
+    "mean_center": _mean_center,
     "minmax": _minmax,
     "quantile_norm": _quantile_norm,
     "quantile_uniform": _quantile_uniform,
@@ -74,8 +81,6 @@ def compute_group_advantages(
     # UFuncTypeError inside datasets.map.
     rewards_array = np.asarray(rewards_list, dtype=np.float64)
     if not np.all(np.isfinite(rewards_array)):
-        # Every method divides by a spread derived from these rewards, so one NaN/Inf reaches the
-        # whole group's advantages and from there the micro-batch gradient.
         raise ValueError(
             f"Non-finite reward in a completion group: {rewards_list}. Fix the reward column — "
             f"training through it silently either zeroes the row's advantage or NaNs the batch, "

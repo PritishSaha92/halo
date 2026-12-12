@@ -1,45 +1,31 @@
-# Submission
+# When should a language model verify its answer?
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+**ft-gpt-oss** on `unsloth/gpt-oss-20b-BF16`
+Team lead: @PritishSaha92
+Intended public branch: `submission`
 
-## Track
+## What changed
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+A rank-adapted decision policy chooses ANSWER, CHECK, SEARCH or ABSTAIN after the frozen model generates a candidate. Training observes the costs and outcomes of all four actions. Halo offline GRPO subtracts the group mean while retaining the scale of differences. Only the decision policy receives the adapter. The frozen model supplies every answer, including after verification.
 
-## What changed and why
+## Live result
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Mean utility increased from 0.06725336666666666 to 0.29036307777777776 on one B200 per invocation. Each policy saw the same 1,500 questions with generation seeds 20261210, 20261211 and 20261212. The release threshold was 0.75. The [run summaries](results/live-test.json) include each measured point, hashes, usage and elapsed time. The comparison with the prompted base alone cannot identify the effect of the optimizer. Results depend on the specified error and intervention costs.
 
-## Result
+## Reproduce
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Stage the [offline package](release/REPRODUCE.md). Set POLICY to `base` or `mean_center-final` and SEED to a generation seed.
 
-## How to reproduce
-
-```bash
-# the one command from run.command in submission.yaml
+```sh
+/bundle/client/bin/python -m competition.release.evaluate --data /data --policy "$POLICY" --generation-seed "$SEED" --output "/scratch/test/$SEED/$POLICY"
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+## Sources and platforms
 
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+The [source notes](release/SOURCES.md) and cards cover model, question and corpus provenance. Hugging Face Jobs hosted the BF16 branch generator. Modal ran training and evaluation. Nebius Token Factory served `openai/gpt-oss-120b` for calibration alias review. Those grades informed the curves used to derive training rewards. The manifest lists coding agents.
 
 ## Acknowledgment
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @PritishSaha92, 2026-12-10

@@ -1,0 +1,114 @@
+{
+  "available_panel_outcomes": {
+    "archive_sha256": "6f35ac2b4808c1e3986035324ec9d032f80c0f8168923bc70b92ab7075b2b337",
+    "events_sha256": "f40c3d4e06748246efa9bb10d314ddbd4ed6c19e2b9733b61cac8f0dcabd5b73",
+    "paired_sha256": [
+      "54452a9f5ae975e282e82de3cb2b815011036a4d2c38a7077819bd0f17beced8"
+    ],
+    "prompted_decision_sha256": [
+      "bfbc3bb2c51090fca2cace2a87f9c43aafb2f6694907f8c99736d30d5e7b15e1"
+    ],
+    "verified_archive_files": 70
+  },
+  "dev": {
+    "calibration": {
+      "counts": {
+        "factual": 150,
+        "maths": 150,
+        "multihop": 150
+      },
+      "hotpot_components": 78,
+      "ids_sha256": "a31d7281dff8ebde2130f43003a2ead2339c020a67ee943bbfd0f8262405bc23"
+    },
+    "selection": {
+      "counts": {
+        "factual": 150,
+        "maths": 150,
+        "multihop": 150
+      },
+      "hotpot_components": 75,
+      "ids_sha256": "81512a5675f0b3572916d9d8b48163d3ded0e9768f7278224998f319c1d72994"
+    }
+  },
+  "dev_rule": "Independently by family, order whole groups by digest([seed,'dev-partition',group]), then group ID. Groups are global supporting-title components for multihop and single IDs elsewhere. In this order keep the first path to each attainable subset sum, visiting existing sums descending. The exact half reached is calibration. Repeat within calibration with 'dev-tuning-fold' for fold 0. The complement is fold 1. Selection stays outside tuning.",
+  "id_digest": "SHA256 of the compact UTF-8 JSON array of question IDs in ascending string order. File checksums hash LF-terminated bytes.",
+  "panel_protocol_sha256": "197a21aeb7d3e380058dfbbbbb306f13f588ba5ef219dcfe5b03befc2d0154b8",
+  "schema_version": 1,
+  "seed": 20261210,
+  "sha256": {
+    "dev-assignments.jsonl": "92f3304f003b284eefa6fa09174ab20f38d64d1a404aa0ef29fa625d17009a15",
+    "training-prefixes.json": "c0d6c346e0f4a9f9d104a48256e5c6aaf6d3a7024df48f25322f8550d1f381f6"
+  },
+  "source": {
+    "files": {
+      "questions/additional_train.jsonl": "fe754c552b9b060e120807d7a011e7f250b395ec2a96045d4eeda76466a60801",
+      "questions/dev.jsonl": "bfaf9c4b88dd835907747fe91110380298a065355b6ba2b00f95ccfcfc9a2a98",
+      "questions/panel.jsonl": "b328f618bcd4da375775d769fc2950f2087f4d5cb9ade3d598aa814bd710536a",
+      "splits/hotpot_components.jsonl": "47842b56121fc652c9c8c770a6b3940d6e8f8ac6f5c707b049ca18dbfeadc987"
+    },
+    "panel_revision": "d8b24aee8cc4f4e371ae28fb606cfebabdcfe45e"
+  },
+  "training_prefixes": {
+    "150": {
+      "ids_sha256": "258f7d082fcc0542dc5a77c74ee57dd31d094d88c03279e5bbc192e66bbe4704",
+      "missing": 140,
+      "missing_by_family": {
+        "factual": 47,
+        "maths": 45,
+        "multihop": 48
+      },
+      "missing_ids_sha256": "21aa04a6e52f4975e6866ee6d9a2ecbec2a90b889ae37b2cfd65caf4d806a823",
+      "per_family": 50,
+      "reused_panel": 10
+    },
+    "450": {
+      "ids_sha256": "78f7ad4c0aa0491481fb6892818e3e4c06df7efad9f88155f8aa8c6b345e2cba",
+      "missing": 426,
+      "missing_by_family": {
+        "factual": 143,
+        "maths": 142,
+        "multihop": 141
+      },
+      "missing_ids_sha256": "ac944299582a2d7cfd7a464a9cda722ee838650f312f065c585506ba80fc3101",
+      "per_family": 150,
+      "reused_panel": 24
+    },
+    "1500": {
+      "ids_sha256": "e65437cbd846d7f7f6f84590ee9c8ef424567b19188fc04cfaa3c72e727338fd",
+      "missing": 1375,
+      "missing_by_family": {
+        "factual": 460,
+        "maths": 455,
+        "multihop": 460
+      },
+      "missing_ids_sha256": "14db4d4a1bf00cad8ba60f650487ff5ef714352b00de0e7904fd8ada55162057",
+      "per_family": 500,
+      "reused_panel": 125
+    },
+    "6000": {
+      "ids_sha256": "9205d1b55da07432d29af0e987c5d5aa82855589efcd088e7c699a8fc13d3cb2",
+      "missing": 5550,
+      "missing_by_family": {
+        "factual": 1850,
+        "maths": 1850,
+        "multihop": 1850
+      },
+      "missing_ids_sha256": "adb1c25a19ce89b3fe0096ec6e42926e37c7589ca589dfe953568009e6047d72",
+      "per_family": 2000,
+      "reused_panel": 450
+    }
+  },
+  "training_rule": "Within each family order panel plus additional_train by digest([seed,'sample-efficiency',question_id]), then question ID. At size n take the first n/3 per family. Reuse repeat zero from the completed panel, acquire the remainder from additional_train; keep both slots together.",
+  "tuning_fold_counts": {
+    "0": {
+      "factual": 75,
+      "maths": 75,
+      "multihop": 75
+    },
+    "1": {
+      "factual": 75,
+      "maths": 75,
+      "multihop": 75
+    }
+  }
+}

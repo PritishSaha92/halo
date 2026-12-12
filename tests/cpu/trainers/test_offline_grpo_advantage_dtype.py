@@ -9,13 +9,14 @@ import torch
 
 from halo.trainers.grpo.objective.advantages import STD_EPS, compute_group_advantages, group_relative_advantages
 
-METHODS = ["z_norm", "minmax", "quantile_norm", "quantile_uniform", "robust"]
+METHODS = ["z_norm", "mean_center", "minmax", "quantile_norm", "quantile_uniform", "robust"]
 
 # Distinct rewards in ascending order, so their ranks are 1..4; spread unevenly, so the methods disagree.
 _ASYMMETRIC = [0.0, 0.2, 0.3, 1.0]
 _RANKS = [1, 2, 3, 4]
 _EXPECTED = {
     "z_norm": [(r - 0.375) / (statistics.stdev(_ASYMMETRIC) + STD_EPS) for r in _ASYMMETRIC],
+    "mean_center": [-0.375, -0.175, -0.075, 0.625],
     "minmax": [-1.0, -0.6, -0.4, 1.0],
     "quantile_norm": [statistics.NormalDist().inv_cdf((k - 0.5) / 4) for k in _RANKS],
     "quantile_uniform": [-1.0, -1 / 3, 1 / 3, 1.0],
@@ -29,6 +30,22 @@ def test_each_method_maps_an_asymmetric_group_to_its_own_advantages(method):
     assert compute_group_advantages(_ASYMMETRIC, method, best_completion_emphasis=0.0) == pytest.approx(
         _EXPECTED[method]
     )
+
+
+@pytest.mark.parametrize(
+    ("rewards", "expected"),
+    [
+        ([1, 0, 0, 0], [0.75, -0.25, -0.25, -0.25]),
+        ([1, 0.99, 0.98, 0.97], [0.015, 0.005, -0.005, -0.015]),
+    ],
+)
+def test_mean_center_preserves_reward_gaps(rewards, expected):
+    assert compute_group_advantages(rewards, "mean_center", best_completion_emphasis=0.0) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("rewards", [[0.1, 0.1, 0.1], [0.1]])
+def test_mean_center_tied_rewards_are_exactly_zero(rewards):
+    assert compute_group_advantages(rewards, "mean_center", best_completion_emphasis=0.0) == [0.0] * len(rewards)
 
 
 def test_advantages_are_clipped_to_ten_either_way():

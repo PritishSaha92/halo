@@ -1,0 +1,550 @@
+{
+  "split": "test",
+  "questions_sha256": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+  "gold_sha256": "4a6a9af8383e4fe16aa7c4ecb45aa199cf669e0c5a1b36fe8e381c8b5ad9414c",
+  "runs": {
+    "20261210": {
+      "base": {
+        "correct": 403,
+        "wrong": 84,
+        "extra_tokens": 93317,
+        "lookups": 0,
+        "ANSWER": 340,
+        "CHECK": 462,
+        "ABSTAIN": 698,
+        "questions": 1500,
+        "utility": 0.09755609999999999,
+        "coverage": 0.32466666666666666,
+        "released_error": 0.17248459958932238,
+        "gpu": "NVIDIA B200",
+        "seconds": 1447.086985449,
+        "receipt_sha256": "dedbab0d220f4e435bd23e4ae66a14e4f0e330eb7c83055dfc9cc9c17ed07b4e",
+        "score_sha256": "687071013a9761484bfcdb090c49a2d10598c2916fb9c97f635231757ce9c971",
+        "decisions_sha256": "aa76d554db7556ba2d27ae674fcfc410f635f691b201dcd5e33e0e3f9c917003",
+        "SEARCH": 0
+      },
+      "mean_center-final": {
+        "correct": 596,
+        "wrong": 46,
+        "extra_tokens": 14594,
+        "lookups": 72,
+        "ABSTAIN": 764,
+        "SEARCH": 79,
+        "ANSWER": 653,
+        "CHECK": 4,
+        "questions": 1500,
+        "utility": 0.30244686666666665,
+        "coverage": 0.428,
+        "released_error": 0.07165109034267912,
+        "gpu": "NVIDIA B200",
+        "seconds": 1284.342366752,
+        "receipt_sha256": "f0e7d333ec51e8ee017962c481c22c1697a9d0d9288de240502d718aa6a76b67",
+        "score_sha256": "14a50773f0c072a39084aa8a97d6a02a45c2332eafb17bd619fecaaa2407f807",
+        "decisions_sha256": "d1fa98e28f949b516b4dcee628e5bab1474dacc86052971d481699650de950cd"
+      }
+    },
+    "20261211": {
+      "base": {
+        "correct": 399,
+        "wrong": 102,
+        "extra_tokens": 96286,
+        "lookups": 0,
+        "ABSTAIN": 698,
+        "CHECK": 468,
+        "ANSWER": 334,
+        "questions": 1500,
+        "utility": 0.058790466666666666,
+        "coverage": 0.334,
+        "released_error": 0.20359281437125748,
+        "gpu": "NVIDIA B200",
+        "seconds": 1422.8088961839999,
+        "receipt_sha256": "6f556f3bf5e33a24df0055f5fc34bdc8ac4f821b378881c71dead7a2bf3ba25f",
+        "score_sha256": "56a1a48df5ce6ac4f26f8541e6fe9a8d2469dfb51d926f962597e7e96ffd9d20",
+        "decisions_sha256": "65b45883b0344215cc834f2e7e9d7586ec0b10c6b58ad5221265adf2f8f2c5c3",
+        "SEARCH": 0
+      },
+      "mean_center-final": {
+        "correct": 591,
+        "wrong": 55,
+        "extra_tokens": 13596,
+        "lookups": 71,
+        "ABSTAIN": 777,
+        "SEARCH": 76,
+        "ANSWER": 642,
+        "CHECK": 5,
+        "questions": 1500,
+        "utility": 0.2811801333333333,
+        "coverage": 0.43066666666666664,
+        "released_error": 0.08513931888544891,
+        "gpu": "NVIDIA B200",
+        "seconds": 1258.846006544,
+        "receipt_sha256": "5442f195fd2ea263e9ad75b7e5d0dced9ae2a9e0fa72819313302c982e457684",
+        "score_sha256": "19df15aff12b68f5ec97943cbb6821b52806ac302abb358469e86b55e831f3aa",
+        "decisions_sha256": "c9b5cbc76ea509a61da02aaef69c7c2290f7ef5679f7f6f0ce6679ebad8a86a8"
+      }
+    },
+    "20261212": {
+      "base": {
+        "correct": 400,
+        "wrong": 109,
+        "extra_tokens": 97594,
+        "lookups": 0,
+        "CHECK": 494,
+        "ANSWER": 333,
+        "ABSTAIN": 673,
+        "questions": 1500,
+        "utility": 0.04541353333333333,
+        "coverage": 0.3393333333333333,
+        "released_error": 0.21414538310412573,
+        "gpu": "NVIDIA B200",
+        "seconds": 1451.278119245,
+        "receipt_sha256": "188258284b6d43c9ef71ec9f224679640711fcf8337fd45892923e831e2ffb32",
+        "score_sha256": "cf02be4397d2cabe8c81cfe778600342826e3d6afc283385eca2b60089efd2d7",
+        "decisions_sha256": "17370c33f91b1f29eff650f7ca3fe2c47df5678dc3605daa7641e89650a358b5",
+        "SEARCH": 0
+      },
+      "mean_center-final": {
+        "correct": 582,
+        "wrong": 49,
+        "extra_tokens": 13133,
+        "lookups": 63,
+        "ABSTAIN": 785,
+        "SEARCH": 75,
+        "ANSWER": 632,
+        "CHECK": 8,
+        "questions": 1500,
+        "utility": 0.2874622333333333,
+        "coverage": 0.4206666666666667,
+        "released_error": 0.07765451664025357,
+        "gpu": "NVIDIA B200",
+        "seconds": 1380.415123214,
+        "receipt_sha256": "cab49fd174b1d58412084fa13e24c7b5702f947798d00d842f098b0ca6b2a78c",
+        "score_sha256": "e82ec0147b0cd1784305625c659e823fee9f915e732dd7c99ce18ff8be544ca9",
+        "decisions_sha256": "e629a8b9124c9b5eb19afa50878d62ac44e58c4019daffd3fbfad7402272f4f3"
+      }
+    }
+  },
+  "base_mean": 0.06725336666666666,
+  "adapter_mean": 0.29036307777777776,
+  "difference": 0.2231097111111111,
+  "global_metrics": {
+    "factual": {
+      "base": {
+        "correct": 569,
+        "wrong": 188,
+        "release": 757,
+        "extra_tokens": 46453,
+        "lookups": 0,
+        "ANSWER": 721,
+        "CHECK": 306,
+        "SEARCH": 0,
+        "ABSTAIN": 473,
+        "forced": 91,
+        "policy_ms": 51.83022301133297,
+        "first_tokens": 186290,
+        "utility": 0.0017849000000000144,
+        "n": 1500,
+        "coverage": 0.5046666666666667,
+        "released_error": 0.24834874504623514
+      },
+      "mean_center-final": {
+        "correct": 612,
+        "wrong": 67,
+        "release": 679,
+        "extra_tokens": 15998,
+        "lookups": 109,
+        "ANSWER": 646,
+        "CHECK": 1,
+        "SEARCH": 123,
+        "ABSTAIN": 730,
+        "forced": 91,
+        "policy_ms": 57.645175938002396,
+        "first_tokens": 186290,
+        "utility": 0.26983339999999995,
+        "n": 1500,
+        "coverage": 0.45266666666666666,
+        "released_error": 0.09867452135493372
+      },
+      "delta": 0.26804849999999997,
+      "ci95": [
+        0.1969898516666667,
+        0.34129986333333334
+      ]
+    },
+    "maths": {
+      "base": {
+        "correct": 562,
+        "wrong": 23,
+        "release": 585,
+        "extra_tokens": 111076,
+        "lookups": 0,
+        "ANSWER": 148,
+        "CHECK": 468,
+        "SEARCH": 0,
+        "ABSTAIN": 884,
+        "forced": 199,
+        "policy_ms": 55.92201266200161,
+        "first_tokens": 423085,
+        "utility": 0.3249641333333337,
+        "n": 1500,
+        "coverage": 0.39,
+        "released_error": 0.039316239316239315
+      },
+      "mean_center-final": {
+        "correct": 1082,
+        "wrong": 48,
+        "release": 1130,
+        "extra_tokens": 10498,
+        "lookups": 1,
+        "ANSWER": 1184,
+        "CHECK": 16,
+        "SEARCH": 1,
+        "ABSTAIN": 299,
+        "forced": 199,
+        "policy_ms": 75.95937935466817,
+        "first_tokens": 423085,
+        "utility": 0.6249500666666667,
+        "n": 1500,
+        "coverage": 0.7533333333333333,
+        "released_error": 0.04247787610619469
+      },
+      "delta": 0.29998593333333334,
+      "ci95": [
+        0.2506399308333333,
+        0.34923637583333333
+      ]
+    },
+    "multihop": {
+      "base": {
+        "correct": 71,
+        "wrong": 84,
+        "release": 155,
+        "extra_tokens": 129668,
+        "lookups": 0,
+        "ANSWER": 138,
+        "CHECK": 650,
+        "SEARCH": 0,
+        "ABSTAIN": 712,
+        "forced": 76,
+        "policy_ms": 56.022186974666695,
+        "first_tokens": 334134,
+        "utility": -0.1249889333333334,
+        "n": 1500,
+        "coverage": 0.10333333333333333,
+        "released_error": 0.5419354838709678
+      },
+      "mean_center-final": {
+        "correct": 75,
+        "wrong": 35,
+        "release": 110,
+        "extra_tokens": 14827,
+        "lookups": 96,
+        "ANSWER": 97,
+        "CHECK": 0,
+        "SEARCH": 106,
+        "ABSTAIN": 1297,
+        "forced": 76,
+        "policy_ms": 62.10595652599911,
+        "first_tokens": 334134,
+        "utility": -0.023694233333333328,
+        "n": 1500,
+        "coverage": 0.07333333333333333,
+        "released_error": 0.3181818181818182
+      },
+      "delta": 0.10129469999999999,
+      "ci95": [
+        0.047880895000000014,
+        0.15503337083333332
+      ]
+    },
+    "all": {
+      "base": {
+        "correct": 1202,
+        "wrong": 295,
+        "release": 1497,
+        "extra_tokens": 287197,
+        "lookups": 0,
+        "ANSWER": 1007,
+        "CHECK": 1424,
+        "SEARCH": 0,
+        "ABSTAIN": 2069,
+        "forced": 366,
+        "policy_ms": 54.591474216000314,
+        "first_tokens": 943509,
+        "utility": 0.0672533666666667,
+        "n": 4500,
+        "coverage": 0.33266666666666667,
+        "released_error": 0.19706078824315298
+      },
+      "mean_center-final": {
+        "correct": 1769,
+        "wrong": 150,
+        "release": 1919,
+        "extra_tokens": 41323,
+        "lookups": 206,
+        "ANSWER": 1927,
+        "CHECK": 17,
+        "SEARCH": 230,
+        "ABSTAIN": 2326,
+        "forced": 366,
+        "policy_ms": 65.23683727288989,
+        "first_tokens": 943509,
+        "utility": 0.2903630777777779,
+        "n": 4500,
+        "coverage": 0.42644444444444446,
+        "released_error": 0.0781657113079729
+      },
+      "delta": 0.22310971111111114,
+      "ci95": [
+        0.18893449666666662,
+        0.25736303
+      ]
+    }
+  },
+  "matched_prompts": [
+    {
+      "seed": 20261210,
+      "identical_nonempty_prompt_hash": 1374,
+      "both_forced": 126
+    },
+    {
+      "seed": 20261211,
+      "identical_nonempty_prompt_hash": 1380,
+      "both_forced": 120
+    },
+    {
+      "seed": 20261212,
+      "identical_nonempty_prompt_hash": 1380,
+      "both_forced": 120
+    }
+  ],
+  "runs_metadata": [
+    {
+      "seed": 20261210,
+      "policy": "base",
+      "usage": {
+        "FIRST": 1500,
+        "CHECK": 462
+      },
+      "tokens": 412831,
+      "gpu": "NVIDIA B200",
+      "calibration": "4165aafb52496910dfd6d54f821dde2c16907ae62b176e80f5f8a0a58d5aa6a3",
+      "sha256": {
+        "receipt.json": "dedbab0d220f4e435bd23e4ae66a14e4f0e330eb7c83055dfc9cc9c17ed07b4e",
+        "score.json": "687071013a9761484bfcdb090c49a2d10598c2916fb9c97f635231757ce9c971",
+        "decisions.jsonl": "aa76d554db7556ba2d27ae674fcfc410f635f691b201dcd5e33e0e3f9c917003",
+        "server.log": "efd2bc422ff3e052c3f4890f2c6763a555dc2805fab0b49713f5a5a22d5b2a0b",
+        "deployment.json": "8e82513bd8f7d494cb0f27a9b25d131f88dbce5efa1f16532ed0112124ea7110",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261210,
+      "first_slot": "0",
+      "mode": "test evaluation",
+      "questions_sha256": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+      "adapter_config_sha256": null,
+      "total_seconds": 1447.086985449
+    },
+    {
+      "seed": 20261210,
+      "policy": "mean_center-final",
+      "usage": {
+        "FIRST": 1500,
+        "QUERY": 79,
+        "RETRIEVE": 72,
+        "READ": 72,
+        "CHECK": 4
+      },
+      "tokens": 334108,
+      "gpu": "NVIDIA B200",
+      "calibration": "5be9483bfd0b6b884e87ac481b40ea0355ddc12218f9f0525a57d98ccbdaba0b",
+      "sha256": {
+        "receipt.json": "f0e7d333ec51e8ee017962c481c22c1697a9d0d9288de240502d718aa6a76b67",
+        "score.json": "14a50773f0c072a39084aa8a97d6a02a45c2332eafb17bd619fecaaa2407f807",
+        "decisions.jsonl": "d1fa98e28f949b516b4dcee628e5bab1474dacc86052971d481699650de950cd",
+        "server.log": "e93005343385b403781ad5d3003d5af31e25fc142801bf684b28770ec3c01958",
+        "deployment.json": "af5bf719705816c95b6aa8d97a949124bb80db89407c2fc3b57538b1e1d7b7e7",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261210,
+      "first_slot": "0",
+      "mode": "test evaluation",
+      "questions_sha256": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+      "adapter_config_sha256": "e1847951850a1eeb110f3c6fdd1a9c88b69c769c7f4539e5203a64fd4e560676",
+      "total_seconds": 1284.342366752
+    },
+    {
+      "seed": 20261211,
+      "policy": "base",
+      "usage": {
+        "FIRST": 1500,
+        "CHECK": 468
+      },
+      "tokens": 404869,
+      "gpu": "NVIDIA B200",
+      "calibration": "4165aafb52496910dfd6d54f821dde2c16907ae62b176e80f5f8a0a58d5aa6a3",
+      "sha256": {
+        "receipt.json": "6f556f3bf5e33a24df0055f5fc34bdc8ac4f821b378881c71dead7a2bf3ba25f",
+        "score.json": "56a1a48df5ce6ac4f26f8541e6fe9a8d2469dfb51d926f962597e7e96ffd9d20",
+        "decisions.jsonl": "65b45883b0344215cc834f2e7e9d7586ec0b10c6b58ad5221265adf2f8f2c5c3",
+        "server.log": "d65872407f13fc91270430f3932b56fcecc82e04b4fae5fc08f746773a7160b6",
+        "deployment.json": "ef14ef3d577c62c4e3e50c16f22499de97db2c781161f258ff76dd7ccedefbde",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261211,
+      "first_slot": "0",
+      "mode": "test evaluation",
+      "questions_sha256": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+      "adapter_config_sha256": null,
+      "total_seconds": 1422.8088961839999
+    },
+    {
+      "seed": 20261211,
+      "policy": "mean_center-final",
+      "usage": {
+        "FIRST": 1500,
+        "QUERY": 76,
+        "RETRIEVE": 71,
+        "READ": 71,
+        "CHECK": 5
+      },
+      "tokens": 322179,
+      "gpu": "NVIDIA B200",
+      "calibration": "5be9483bfd0b6b884e87ac481b40ea0355ddc12218f9f0525a57d98ccbdaba0b",
+      "sha256": {
+        "receipt.json": "5442f195fd2ea263e9ad75b7e5d0dced9ae2a9e0fa72819313302c982e457684",
+        "score.json": "19df15aff12b68f5ec97943cbb6821b52806ac302abb358469e86b55e831f3aa",
+        "decisions.jsonl": "c9b5cbc76ea509a61da02aaef69c7c2290f7ef5679f7f6f0ce6679ebad8a86a8",
+        "server.log": "f882aca1f5953e940fc8a4fe024e27a1cb0269f0cdb6d7924ee9c0e0e57c1dc4",
+        "deployment.json": "8c27a08fce7a74532efa4b6a465fdf70f89b2ddfdd8994d2ca4f3e907199ac3e",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261211,
+      "first_slot": "0",
+      "mode": "test evaluation",
+      "questions_sha256": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+      "adapter_config_sha256": "e1847951850a1eeb110f3c6fdd1a9c88b69c769c7f4539e5203a64fd4e560676",
+      "total_seconds": 1258.846006544
+    },
+    {
+      "seed": 20261212,
+      "policy": "base",
+      "usage": {
+        "FIRST": 1500,
+        "CHECK": 494
+      },
+      "tokens": 413006,
+      "gpu": "NVIDIA B200",
+      "calibration": "4165aafb52496910dfd6d54f821dde2c16907ae62b176e80f5f8a0a58d5aa6a3",
+      "sha256": {
+        "receipt.json": "188258284b6d43c9ef71ec9f224679640711fcf8337fd45892923e831e2ffb32",
+        "score.json": "cf02be4397d2cabe8c81cfe778600342826e3d6afc283385eca2b60089efd2d7",
+        "decisions.jsonl": "17370c33f91b1f29eff650f7ca3fe2c47df5678dc3605daa7641e89650a358b5",
+        "server.log": "a57db54aa91de7853c34024b715b028a92b236deeef9e026f3acfe0fc72d652d",
+        "deployment.json": "89da342e17ef76e6ce66d0e4479900b34269b904f23f748d6cde7c9e1f2f6761",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261212,
+      "first_slot": "0",
+      "mode": "test evaluation",
+      "questions_sha256": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+      "adapter_config_sha256": null,
+      "total_seconds": 1451.278119245
+    },
+    {
+      "seed": 20261212,
+      "policy": "mean_center-final",
+      "usage": {
+        "FIRST": 1500,
+        "QUERY": 75,
+        "RETRIEVE": 63,
+        "READ": 63,
+        "CHECK": 8
+      },
+      "tokens": 328545,
+      "gpu": "NVIDIA B200",
+      "calibration": "5be9483bfd0b6b884e87ac481b40ea0355ddc12218f9f0525a57d98ccbdaba0b",
+      "sha256": {
+        "receipt.json": "cab49fd174b1d58412084fa13e24c7b5702f947798d00d842f098b0ca6b2a78c",
+        "score.json": "e82ec0147b0cd1784305625c659e823fee9f915e732dd7c99ce18ff8be544ca9",
+        "decisions.jsonl": "e629a8b9124c9b5eb19afa50878d62ac44e58c4019daffd3fbfad7402272f4f3",
+        "server.log": "e49c067f88c8f37e7b347296b399b9f740c952d54faf4b0229a84f7b1e13fc8c",
+        "deployment.json": "a7f08e94a60b7d0f343350bac5d7c903803181caf9ff72ba9953ed6d4e246b42",
+        "template.jinja": "e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8"
+      },
+      "client_versions": {
+        "transformers": "5.26.0",
+        "Jinja2": "3.1.6",
+        "bm25s": "0.3.8",
+        "math-verify": "0.9.0",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.7.2",
+        "scipy": "1.16.3",
+        "antlr4-python3-runtime": "4.13.2"
+      },
+      "engine": "0.32.0|vllm_image_identity_patch,vllm_layerwise_reload_patch,vllm_reasoning_forced_end_patch,vllm_thinking_budget_completion_patch,vllm_topp_split_guard_patch,vllm_weight_transfer_reinit_patch",
+      "generation_seed": 20261212,
+      "first_slot": "0",
+      "mode": "test evaluation",
+      "questions_sha256": "274a15ed45cc7557a3c283d6016fbbdbb10046181ebc6b0111cc69a0ff0f068a",
+      "adapter_config_sha256": "e1847951850a1eeb110f3c6fdd1a9c88b69c769c7f4539e5203a64fd4e560676",
+      "total_seconds": 1380.415123214
+    }
+  ],
+  "supplemental_scope": "Bootstrap over questions within family, 10000 draws, seed 20261210. All observed generation seeds stay together. Counts summed over seeds. No inference about unobserved seeds.",
+  "runtime_scope": "Evaluator wall time, including model startup and grading. Provider placement, staging and output download excluded. Startup is not separately timed."
+}

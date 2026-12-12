@@ -88,6 +88,11 @@ def test_offline_grpo_refuses_a_log_prob_floor_no_log_prob_sits_under(knob, valu
         OfflineGRPOConfig(**{knob: value}, **_CPU_OK)
 
 
+def test_offline_grpo_mean_center_is_opt_in():
+    assert OfflineGRPOConfig(**_CPU_OK).advantage_method == "quantile_norm"
+    assert OfflineGRPOConfig(advantage_method="mean_center", **_CPU_OK).advantage_method == "mean_center"
+
+
 def test_offline_grpo_refuses_a_schedule_toward_no_floor():
     with pytest.raises(ValueError, match="initial_min_log_prob=-0.5 schedules min_log_prob, which is unset"):
         OfflineGRPOConfig(min_log_prob=None, initial_min_log_prob=-0.5, **_CPU_OK)

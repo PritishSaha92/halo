@@ -1,0 +1,973 @@
+{
+  "by_family": {
+    "transfer": {
+      "context_repeats": 1000,
+      "contrasts": {
+        "s0/mean_center-final_minus_base": {
+          "ci95": [
+            0.07505898624999999,
+            0.17523607749999995
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.12410964999999997
+        }
+      },
+      "policies": {
+        "base": {
+          "can_rescue": {
+            "ci95": [
+              0.4950000000000003,
+              0.5670000000000004
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.5310000000000004
+          },
+          "can_spoil": {
+            "ci95": [
+              0.009000000000000001,
+              0.027
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.017
+          },
+          "correct_deliveries_per_100_questions": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "correct_delivery": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "coverage": {
+            "ci95": [
+              0.023,
+              0.049
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.035
+          },
+          "extra_tokens": {
+            "ci95": [
+              73.808775,
+              86.99525
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 80.32800000000003
+          },
+          "failed_after_correct": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "first_forced_accuracy": {
+            "ci95": [
+              0.013000000000000001,
+              0.036000000000000004
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.024
+          },
+          "intervention_failure_after_correct": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "known_total_generated_tokens": {
+            "ci95": [
+              230.3603,
+              251.33714999999998
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 240.58999999999995
+          },
+          "latency_ms": {
+            "ci95": [
+              744.62197255,
+              809.35126165
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 776.6262690000001
+          },
+          "released_error": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 1.0
+          },
+          "rescue": {
+            "ci95": [
+              0.0,
+              0.003
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.001
+          },
+          "rescue_rate": {
+            "ci95": [
+              0.0,
+              0.005847953216374265
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0018832391713747634
+          },
+          "searches": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "selected": {
+            "ci95": [
+              0.5260000000000004,
+              0.5990000000000003
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.5620000000000004
+          },
+          "selected_correct": {
+            "ci95": [
+              0.005,
+              0.020000000000000004
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.012
+          },
+          "selected_forced_accuracy": {
+            "ci95": [
+              0.008833922261484094,
+              0.03610108303249097
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.021352313167259773
+          },
+          "share_abstain": {
+            "ci95": [
+              0.40100000000000025,
+              0.4740000000000002
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.43800000000000033
+          },
+          "share_answer": {
+            "ci95": [
+              0.006,
+              0.024
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.014
+          },
+          "share_check": {
+            "ci95": [
+              0.5120000000000002,
+              0.5850000000000003
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.5480000000000004
+          },
+          "share_search": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "spoil": {
+            "ci95": [
+              0.002,
+              0.011000000000000001
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.006
+          },
+          "spoil_rate": {
+            "ci95": [
+              0.125,
+              0.625
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.3529411764705882
+          },
+          "total_generated_tokens": {
+            "ci95": [
+              230.3603,
+              251.33714999999998
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 240.58999999999995
+          },
+          "unknown_total_usage": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "utility": {
+            "ci95": [
+              -0.150968255,
+              -0.07289984749999999
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": -0.10901639999999997
+          },
+          "wrong_release": {
+            "ci95": [
+              0.023,
+              0.049
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.035
+          },
+          "wrong_releases_per_100_questions": {
+            "ci95": [
+              2.3,
+              4.9
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 3.5
+          }
+        },
+        "s0/mean_center-final": {
+          "can_rescue": {
+            "ci95": [
+              0.08800000000000002,
+              0.13700000000000004
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.11200000000000004
+          },
+          "can_spoil": {
+            "ci95": [
+              0.0,
+              0.007
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.003
+          },
+          "correct_deliveries_per_100_questions": {
+            "ci95": [
+              3.6,
+              7.3
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 5.4
+          },
+          "correct_delivery": {
+            "ci95": [
+              0.036000000000000004,
+              0.07300000000000001
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.05400000000000001
+          },
+          "coverage": {
+            "ci95": [
+              0.046,
+              0.085
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.06500000000000002
+          },
+          "extra_tokens": {
+            "ci95": [
+              9.415975,
+              15.036024999999999
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 12.135000000000002
+          },
+          "failed_after_correct": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "first_forced_accuracy": {
+            "ci95": [
+              0.013000000000000001,
+              0.036000000000000004
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.024
+          },
+          "intervention_failure_after_correct": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 9458,
+            "estimate": 0.0
+          },
+          "known_total_generated_tokens": {
+            "ci95": [
+              163.58169999999998,
+              181.49282499999998
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 172.397
+          },
+          "latency_ms": {
+            "ci95": [
+              538.0892844000001,
+              594.38921475
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 565.771337
+          },
+          "released_error": {
+            "ci95": [
+              0.0704225352112676,
+              0.2916666666666667
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.16923076923076918
+          },
+          "rescue": {
+            "ci95": [
+              0.041,
+              0.079
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.05900000000000002
+          },
+          "rescue_rate": {
+            "ci95": [
+              0.4069767441860465,
+              0.6428571428571428
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.5267857142857142
+          },
+          "searches": {
+            "ci95": [
+              0.083,
+              0.13000000000000003
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.10600000000000004
+          },
+          "selected": {
+            "ci95": [
+              0.10500000000000002,
+              0.15800000000000003
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.13100000000000006
+          },
+          "selected_correct": {
+            "ci95": [
+              0.043000000000000003,
+              0.082
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.06200000000000002
+          },
+          "selected_forced_accuracy": {
+            "ci95": [
+              0.3628214646314663,
+              0.5813953488372093
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.47328244274809156
+          },
+          "share_abstain": {
+            "ci95": [
+              0.8420000000000005,
+              0.8950000000000005
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.8690000000000007
+          },
+          "share_answer": {
+            "ci95": [
+              0.007,
+              0.027
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.016
+          },
+          "share_check": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "share_search": {
+            "ci95": [
+              0.09100000000000001,
+              0.14100000000000001
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.11500000000000005
+          },
+          "spoil": {
+            "ci95": [
+              0.0,
+              0.005
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.002
+          },
+          "spoil_rate": {
+            "ci95": [
+              0.0,
+              1.0
+            ],
+            "defined_bootstrap_draws": 9458,
+            "estimate": 0.6666666666666666
+          },
+          "total_generated_tokens": {
+            "ci95": [
+              163.58169999999998,
+              181.49282499999998
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 172.397
+          },
+          "unknown_total_usage": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.0
+          },
+          "utility": {
+            "ci95": [
+              -0.0157716,
+              0.042821965
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.01509325
+          },
+          "wrong_release": {
+            "ci95": [
+              0.004,
+              0.019000000000000003
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 0.011
+          },
+          "wrong_releases_per_100_questions": {
+            "ci95": [
+              0.4,
+              1.9000000000000001
+            ],
+            "defined_bootstrap_draws": 10000,
+            "estimate": 1.1
+          }
+        }
+      },
+      "questions": 500
+    }
+  },
+  "pooled": {
+    "context_repeats": 1000,
+    "contrasts": {
+      "s0/mean_center-final_minus_base": {
+        "ci95": [
+          0.07505898624999999,
+          0.17523607749999995
+        ],
+        "defined_bootstrap_draws": 10000,
+        "estimate": 0.12410964999999997
+      }
+    },
+    "policies": {
+      "base": {
+        "can_rescue": {
+          "ci95": [
+            0.4950000000000003,
+            0.5670000000000004
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.5310000000000004
+        },
+        "can_spoil": {
+          "ci95": [
+            0.009000000000000001,
+            0.027
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.017
+        },
+        "correct_deliveries_per_100_questions": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "correct_delivery": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "coverage": {
+          "ci95": [
+            0.023,
+            0.049
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.035
+        },
+        "extra_tokens": {
+          "ci95": [
+            73.808775,
+            86.99525
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 80.32800000000003
+        },
+        "failed_after_correct": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "first_forced_accuracy": {
+          "ci95": [
+            0.013000000000000001,
+            0.036000000000000004
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.024
+        },
+        "intervention_failure_after_correct": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "known_total_generated_tokens": {
+          "ci95": [
+            230.3603,
+            251.33714999999998
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 240.58999999999995
+        },
+        "latency_ms": {
+          "ci95": [
+            744.62197255,
+            809.35126165
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 776.6262690000001
+        },
+        "released_error": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 1.0
+        },
+        "rescue": {
+          "ci95": [
+            0.0,
+            0.003
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.001
+        },
+        "rescue_rate": {
+          "ci95": [
+            0.0,
+            0.005847953216374265
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0018832391713747634
+        },
+        "searches": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "selected": {
+          "ci95": [
+            0.5260000000000004,
+            0.5990000000000003
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.5620000000000004
+        },
+        "selected_correct": {
+          "ci95": [
+            0.005,
+            0.020000000000000004
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.012
+        },
+        "selected_forced_accuracy": {
+          "ci95": [
+            0.008833922261484094,
+            0.03610108303249097
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.021352313167259773
+        },
+        "share_abstain": {
+          "ci95": [
+            0.40100000000000025,
+            0.4740000000000002
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.43800000000000033
+        },
+        "share_answer": {
+          "ci95": [
+            0.006,
+            0.024
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.014
+        },
+        "share_check": {
+          "ci95": [
+            0.5120000000000002,
+            0.5850000000000003
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.5480000000000004
+        },
+        "share_search": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "spoil": {
+          "ci95": [
+            0.002,
+            0.011000000000000001
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.006
+        },
+        "spoil_rate": {
+          "ci95": [
+            0.125,
+            0.625
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.3529411764705882
+        },
+        "total_generated_tokens": {
+          "ci95": [
+            230.3603,
+            251.33714999999998
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 240.58999999999995
+        },
+        "unknown_total_usage": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "utility": {
+          "ci95": [
+            -0.150968255,
+            -0.07289984749999999
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": -0.10901639999999997
+        },
+        "wrong_release": {
+          "ci95": [
+            0.023,
+            0.049
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.035
+        },
+        "wrong_releases_per_100_questions": {
+          "ci95": [
+            2.3,
+            4.9
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 3.5
+        }
+      },
+      "s0/mean_center-final": {
+        "can_rescue": {
+          "ci95": [
+            0.08800000000000002,
+            0.13700000000000004
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.11200000000000004
+        },
+        "can_spoil": {
+          "ci95": [
+            0.0,
+            0.007
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.003
+        },
+        "correct_deliveries_per_100_questions": {
+          "ci95": [
+            3.6,
+            7.3
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 5.4
+        },
+        "correct_delivery": {
+          "ci95": [
+            0.036000000000000004,
+            0.07300000000000001
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.05400000000000001
+        },
+        "coverage": {
+          "ci95": [
+            0.046,
+            0.085
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.06500000000000002
+        },
+        "extra_tokens": {
+          "ci95": [
+            9.415975,
+            15.036024999999999
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 12.135000000000002
+        },
+        "failed_after_correct": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "first_forced_accuracy": {
+          "ci95": [
+            0.013000000000000001,
+            0.036000000000000004
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.024
+        },
+        "intervention_failure_after_correct": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 9458,
+          "estimate": 0.0
+        },
+        "known_total_generated_tokens": {
+          "ci95": [
+            163.58169999999998,
+            181.49282499999998
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 172.397
+        },
+        "latency_ms": {
+          "ci95": [
+            538.0892844000001,
+            594.38921475
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 565.771337
+        },
+        "released_error": {
+          "ci95": [
+            0.0704225352112676,
+            0.2916666666666667
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.16923076923076918
+        },
+        "rescue": {
+          "ci95": [
+            0.041,
+            0.079
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.05900000000000002
+        },
+        "rescue_rate": {
+          "ci95": [
+            0.4069767441860465,
+            0.6428571428571428
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.5267857142857142
+        },
+        "searches": {
+          "ci95": [
+            0.083,
+            0.13000000000000003
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.10600000000000004
+        },
+        "selected": {
+          "ci95": [
+            0.10500000000000002,
+            0.15800000000000003
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.13100000000000006
+        },
+        "selected_correct": {
+          "ci95": [
+            0.043000000000000003,
+            0.082
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.06200000000000002
+        },
+        "selected_forced_accuracy": {
+          "ci95": [
+            0.3628214646314663,
+            0.5813953488372093
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.47328244274809156
+        },
+        "share_abstain": {
+          "ci95": [
+            0.8420000000000005,
+            0.8950000000000005
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.8690000000000007
+        },
+        "share_answer": {
+          "ci95": [
+            0.007,
+            0.027
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.016
+        },
+        "share_check": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "share_search": {
+          "ci95": [
+            0.09100000000000001,
+            0.14100000000000001
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.11500000000000005
+        },
+        "spoil": {
+          "ci95": [
+            0.0,
+            0.005
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.002
+        },
+        "spoil_rate": {
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "defined_bootstrap_draws": 9458,
+          "estimate": 0.6666666666666666
+        },
+        "total_generated_tokens": {
+          "ci95": [
+            163.58169999999998,
+            181.49282499999998
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 172.397
+        },
+        "unknown_total_usage": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.0
+        },
+        "utility": {
+          "ci95": [
+            -0.0157716,
+            0.042821965
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.01509325
+        },
+        "wrong_release": {
+          "ci95": [
+            0.004,
+            0.019000000000000003
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 0.011
+        },
+        "wrong_releases_per_100_questions": {
+          "ci95": [
+            0.4,
+            1.9000000000000001
+          ],
+          "defined_bootstrap_draws": 10000,
+          "estimate": 1.1
+        }
+      }
+    },
+    "questions": 500
+  },
+  "scope": "SimpleQA normalized match, local frozen corpus, paired slots 0 and 1"
+}

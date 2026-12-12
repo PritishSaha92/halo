@@ -1,0 +1,27 @@
+{
+  "schema": "fresh-maths-v1",
+  "source": "seeded parametric generator",
+  "seed": 81219012,
+  "count": 100,
+  "template_counts": {
+    "probability": 25,
+    "progression": 25,
+    "remainder": 25,
+    "area": 25
+  },
+  "sha256": {
+    "questions.jsonl": "f75a90a4bb433187bcac1dac5678bd5e9ca2a70edab27a20e5b1209d11c26f63",
+    "gold.jsonl": "048cd490ac72a88f4d7e23017712f4a8194010668aa8cd3a9f59e674a3498db9"
+  },
+  "key_check": "Independent repeated modular multiplication, explicit arithmetic sequence sum, polygon shoelace area and enumeration over sequential draws without replacement.",
+  "verified_keys": 100,
+  "frozen_questions_checked": {
+    "questions/panel.jsonl": 450,
+    "questions/additional_train.jsonl": 5550,
+    "questions/dev.jsonl": 900
+  },
+  "cross_set_matches": {},
+  "prior_81217_12_matches": {},
+  "within_template_duplicates_or_near": {},
+  "criterion": "NFKC trigram Jaccard >= 0.85 or exact normalized match; counts of items matching earlier items"
+}

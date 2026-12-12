@@ -74,6 +74,7 @@ Rewards map to advantages per group at preprocessing, then clip to `[-10, 10]`.
 |---|---|---|
 | `quantile_norm` (default) | inverse normal CDF of ranks | ordinal or outlier-heavy rewards |
 | `z_norm` | `(r - mean) / (std + ε)` | normal reward distributions |
+| `mean_center` | `r - mean` | reward gaps measured in the same units across groups |
 | `minmax` | `2(r - min)/(max - min) - 1` | bounded `[-1, +1]` advantages |
 | `quantile_uniform` | uniform from ranks | most outlier-tolerant |
 | `robust` | `(r - median) / IQR` | extreme outliers |

@@ -52,9 +52,9 @@ DEMO_SCENES = (
         "April",
         ("CHECK", "ANSWER"),
         (
-            "Both first answers were April, the month listed for sheet D.",
-            "The base spent another 85 tokens checking. The trained policy kept its first answer.",
-            "Both gave the reader April. Checking made no difference to the answer.",
+            "Chart M uses sheet D, so both policies started with the right month, April.",
+            "The prompted model spent 85 tokens double-checking a date the trained policy kept.",
+            "Either way, the reader got April.",
         ),
     ),
     (
@@ -63,9 +63,9 @@ DEMO_SCENES = (
         "265 minutes",
         ("ABSTAIN", "CHECK"),
         (
-            "At 72 cards an hour, 318 cards take 4 hours and 25 minutes. Both answers were right.",
-            "The base abstained. The trained policy asked for a second calculation.",
-            "The check took 126 more tokens, and the reader got the right answer.",
+            "At 72 cards an hour, scanning 318 cards takes 4 hours and 25 minutes.",
+            "The prompted model abstained, while the trained policy asked for a second calculation.",
+            "The second calculation cost 126 tokens and confirmed the original 265 minutes.",
         ),
     ),
     (
@@ -74,8 +74,8 @@ DEMO_SCENES = (
         "Hertz",
         ("ANSWER", "ABSTAIN"),
         (
-            "The answers differ in wording. Both give the right unit at 99% stated confidence.",
-            "The base kept its answer. The trained policy abstained despite that high confidence.",
+            "Both first answers correctly name the unit of frequency.",
+            "Despite the high confidence, the trained policy abstained.",
             "Only the base gave the reader the correct unit, hertz.",
         ),
     ),
@@ -143,13 +143,13 @@ def demo_scenes():
                 )
             )
         detail = f"""<details><summary>About demo case {index + 1} of 24</summary>
-          <p>Coding agents wrote these everyday questions. I ran each policy separately on a B200.
-          The percentages are the model's own estimates before calibration. The token counts above cover
-          follow-up work. These examples are separate from the benchmark.</p>
+          <p>I ran each policy separately on a B200, so the first answers can differ.
+          The percentages show confidence before calibration. Token counts cover only the extra work.
+          The demo uses separate questions drafted by coding agents.</p>
           <a href="applications.html">All recorded cases</a></details>"""
         notes = (
             notes[0],
-            "Both models reported 99%. These demo records only give the raw confidence for the first answer.",
+            "Both runs gave 99% confidence before calibration. The demo records only that first estimate.",
             *notes[1:],
         )
         yield scene(number, example["question"], "".join(first), lanes, notes, detail)
@@ -195,9 +195,9 @@ def decision():
           <div class="ruler" aria-hidden="true"><i></i></div>
           <span class="cutoff">75% to release</span></div></div>"""
     notes = (
-        "Both policies start with the same guess. The model puts its confidence at 78%.",
-        "On first answers, 78% maps to about 14% after calibration. Keeping Babylon would give the reader nothing.",
-        "Checking led back to Babylon. The search turned up a passage about Telescope Hill.",
+        "Both policies see Babylon as the first answer, with 78% confidence.",
+        "After calibration, 78% falls to about 14%, well below the 75% needed to release Babylon.",
+        "Checking produced the same guess, while a search turned up a passage about Telescope Hill.",
         "Only Brookhaven cleared the 75% threshold marked on each bar.",
     )
     detail = f"""
@@ -550,9 +550,9 @@ def normal():
       <div class="instruction" aria-live="polite">
         <p>On the left, no action earned a positive score. On the right, searching earned almost a full point.</p>
         <p>The dashed line marks each group’s mean. Look at the distance from CHECK to that line.</p>
-        <p>Subtract each mean. R-m stops here. The small differences on the left barely show on this scale.</p>
+        <p>R-m subtracts each group’s mean. The small differences on the left barely show on this scale.</p>
         <p>Divide by the sample standard deviation s plus 0.0001. CHECK now has a larger negative advantage on the left.</p>
-        <p>Square each R-z advantage and add the four values. Compare the totals below. The near tie now counts almost as much as the useful search.</p>
+        <p>Add up the four squared R-z advantages on each side. The near tie now counts almost as much as the useful search.</p>
       </div>
       <div class="scale-key">The first four steps share a scale centered on zero. Squared values start at zero.</div>
       <h4>Sum of squared advantages per group</h4>
@@ -572,7 +572,7 @@ def normal():
       changes the sum to 3(s / (s + 0.0001))². It approaches 3 for groups whose standard deviation is large
       relative to 0.0001. A flat group contributes zero in either recipe.</p>
       <p>For each method I divided that sum on near ties by the total over 11,111 groups.
-      The result measures neither gradient energy nor the size of a parameter update.</p></details></figure>"""
+      The gradient and the size of the update also depend on how the model responds to each action.</p></details></figure>"""
 
 
 def markup(html):
@@ -623,13 +623,13 @@ def enrich(doc):
         ),
         (
             "Brookhaven was",
-            "Counting paired attempts",
-            "These 3,000 decisions come from two attempts per question. The two attempts share a search result. I resampled whole questions to keep the pair together.",
+            "Why two attempts?",
+            "Two first answers let me compare decisions on the same question. Both attempts share one search result, so I kept them together when resampling.",
         ),
         (
             "I trained two policies",
             "What else changed?",
-            "SFT used 5% adapter dropout. GRPO used none. SFT also hit the clipping threshold more often, so the comparison covers both recipes in full.",
+            "SFT used 5% adapter dropout and GRPO used none. SFT also hit the clipping threshold more often, so the comparison includes both of those differences.",
         ),
         (
             "In training row 7",

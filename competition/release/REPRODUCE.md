@@ -25,7 +25,9 @@ On the staging host, run this command from the checkout root. Keep the SHA-256 d
 python -m competition.verification.judge_client --cache /scratch/wheels --output /scratch/client.tar
 ```
 
-Use the serving image `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1`. Mount the archive at `/data/client.tar`, set `CLIENT_SHA256` to the recorded digest and choose a new client directory. Run the installer once during preparation.
+Use `cr.hf.co/whitecircle/halo:vllm-0.32.0-1.3.1` for serving. If the pull fails, use `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.1`. I used the ECR image for the scored runs. Both registries returned the same manifest on December 13.
+
+Mount the archive at `/data/client.tar`, set `CLIENT_SHA256` to the recorded digest and choose a new client directory. Run the installer once during preparation.
 
 ```sh
 bash competition/verification/prepare-judge-client.sh /data/client.tar "$CLIENT_SHA256" /bundle/client
@@ -70,7 +72,7 @@ For the separate maths check, add `--cohort fresh`, use generation seed 20261210
 
 ## Train
 
-To repeat training, use the Halo Blackwell 1.3.1 training image on one node with eight B200s. Mount the checkout at `/workspace`, put it first on `PYTHONPATH` and run from there. Use the same local base and tokenizer snapshot. The assembled `/data/export` directory must contain `manifest.json`, `audit.jsonl`, `sft.jsonl` and `grpo.jsonl`.
+To repeat training on one node with eight B200s, use `cr.hf.co/whitecircle/halo:blackwell-1.3.1` or its mirror `public.ecr.aws/whitecircle/halo:blackwell-1.3.1`. Mount the checkout at `/workspace`, put it first on `PYTHONPATH` and run from there. Use the same local base and tokenizer snapshot. The assembled `/data/export` directory must contain `manifest.json`, `audit.jsonl`, `sft.jsonl` and `grpo.jsonl`.
 
 ```sh
 python -m competition.release.train --export /data/export --run-root /scratch/selected

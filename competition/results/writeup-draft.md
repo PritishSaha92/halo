@@ -117,6 +117,8 @@ On the Telescope Hill question, keeping Babylon would have scored zero because t
 
 I trained two policies on the same 11,111 decisions. In supervised fine-tuning (SFT), the model learns which action to imitate. It gets the same label whether the chosen action won by a tenth of a point or a full point. For R-m I used Halo's offline [GRPO](https://arxiv.org/abs/2402.03300) trainer. I subtracted the group's mean utility from each action's score and trained on the four differences, called advantages.
 
+[CoBRA](https://arxiv.org/abs/2609.00967) estimates how much a tool helps by comparing outcomes with and without it. [When Should LLMs Search?](https://arxiv.org/abs/2607.05752) uses paired runs to teach search routing, and [AWA-RL](https://arxiv.org/abs/2607.10738) adjusts the reward for abstaining as a search agent learns. I started one step later, with an answer already on the page, and compared all four choices at fixed prices.
+
 ### How I built the training groups
 
 I started with two first answers for each of 6,000 questions. That gave me 12,000 attempts, of which 889 were unusable.
@@ -322,9 +324,13 @@ The Git commits identify the original research records. The six receipt hashes r
 
 ## Platforms used
 
+I timed the seed 0 trainers directly. For seeds 1 and 2 I counted the full worker allocations. These measurements cover different stages, so I report them separately.
+
 | Platform | What I used it for | Scope |
 |---|---|---|
-| Modal | Training and checkpoint scoring | The overnight replication used 107 min 54 s on eight B200s (863.2 GPU-minutes) and 19 min 1 s on one B200 (19.02 GPU-minutes). These figures exclude the initial seed-zero runs. |
+| Modal | Seed 0 training | Across SFT, R-m and R-z, the trainers ran for 84.87 minutes on eight B200s (678.93 GPU-minutes). This includes the R-m recovery. |
+| Modal | Seed 0 scoring | Scoring the base and six checkpoints on both development splits and the 64 ordinary requests took 11.10 minutes on one B200. |
+| Modal | Training seeds 1 and 2 | The training workers used 107 min 54 s on eight B200s (863.2 GPU-minutes). Scoring used 19 min 1 s on one B200 (19.02 GPU-minutes). Both times include earlier attempts. |
 | Modal | Live evaluation | Each run used one B200. Across three generation seeds, the evaluator took 72.02 minutes for the base and 65.39 for R-m. These are elapsed times from startup through grading, with the inputs staged. |
 | Hugging Face Jobs | Generating branch outcomes with the frozen BF16 model | The study used 6,000 training questions. The separate held-out jobs covered 1,500 primary questions and 500 SimpleQA questions. |
 | Nebius Token Factory | Checking answer aliases with `openai/gpt-oss-120b` | The review covered 578 calibration cases. Accepted aliases affected the confidence curves I used to calculate training rewards. |

@@ -67,6 +67,8 @@ The [Halo GPT-OSS cookbook](https://whitecircle.com/halo/docs/cookbooks/halo-gpt
 - **Regularization.** The SFT adapter modules logged dropout probability 0.05. The offline GRPO trainer zeroed it after wrapping the model, including in R-z. Keep the original trainer defaults when reproducing these runs. Matching dropout across methods would require a separate experiment.
 - **Recovery.** The three SFT runs finished at 348 updates each. The three R-m runs and the single R-z run finished at 1,390 each. R-m seed 0 resumed from 1,325 after reaching 1,335. The ten replayed steps count once in the final history.
 
-## Interpreting server shutdown
+## Interpreting timing and shutdown
+
+All six official vLLM server logs recorded Triton compilation during inference. The evaluator clock includes these costs. The reported elapsed times describe the complete workload on staged inputs. Warm throughput could differ.
 
 The base runs at generation seeds 20261211 and 20261212 and the short base rehearsal logged `EngineDeadError` during server teardown after request processing completed. All three had complete decision files and verified scores. The live summaries use the original receipts. The separate full rehearsal still changed 15 action choices.

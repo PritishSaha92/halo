@@ -1,0 +1,415 @@
+"""Build the static article from the checked-in release records."""
+
+import argparse
+import json
+import math
+import shutil
+from pathlib import Path
+
+import markdown
+from bs4 import BeautifulSoup
+
+SITE = Path(__file__).resolve().parent
+RESULTS = SITE.parent
+ROOT = RESULTS.parent
+PUBLIC = "https://github.com/PritishSaha92/halo/blob/submission/competition/"
+PAGES = {
+    "results/writeup-draft.md": "index",
+    "results/rehearsal.md": "rehearsal",
+    "results/README.md": "runs",
+    "results/research.md": "study",
+    "results/evidence.md": "evidence",
+    "release/SOURCES.md": "sources",
+    "release/REPRODUCE.md": "reproduce",
+    **{f"release/cards/{name}.md": name for name in ("model", "evaluation", "training", "corpus")},
+}
+ACTIONS = ("ANSWER", "CHECK", "SEARCH", "ABSTAIN")
+
+
+def read(name):
+    return json.loads((RESULTS / name).read_bytes())
+
+
+def signed(x, digits):
+    return f"{x:+.{digits}f}".replace("-", "−")
+
+
+def switch(name, choices, selected):
+    buttons = "".join(
+        f'<button type="button" data-view="{i}" aria-pressed="{str(i == selected).lower()}">{title}</button>'
+        for i, title in enumerate(choices)
+    )
+    return f'<div class="switch" role="group" aria-label="{name}">{buttons}</div>'
+
+
+def decision():
+    case = read("telescope-hill.json")
+    paths = case["branches"]
+    choices = case["decisions"]
+    if choices["base"]["prompt_sha256"] != choices["selected"]["prompt_sha256"]:
+        raise ValueError("The example requires a common decision prompt")
+    values = read("site/example.json")
+    if case["context_id"] != values["context_id"]:
+        raise ValueError("Example changed")
+    rows, lanes = [], []
+    for action, (stated, calibrated) in zip(ACTIONS[:3], values["confidence"], strict=True):
+        branch = paths[action]
+        extra = branch["generated_tokens"] if action != "ANSWER" else 0
+        issued = branch["searches"]
+        release = calibrated >= 0.75
+        delivered = branch["answer"] if release else "Withheld"
+        reward = (1 if branch["correct"] else -3) if release else 0
+        utility = reward - extra * 0.00005 - issued * 0.05
+        text = f"{utility:+.5f}".replace("-", "−") if utility else "0"
+        rows.append(
+            f"<tr><th>{action}</th><td>{stated:.2f}</td><td>{calibrated:.4f}</td>"
+            f"<td>{extra}</td><td>{issued}</td><td>{delivered}</td><td>{text}</td></tr>"
+        )
+        if action == "ANSWER":
+            continue
+        base = action == choices["base"]["action"]
+        if not base and action != choices["selected"]["action"]:
+            raise ValueError("Unexpected demonstration path")
+        title = "Prompted base" if base else "Trained policy"
+        note = "no lookup" if not issued else "one lookup"
+        lanes.append(f"""<div class="route {"base" if base else "trained"}">
+          <div class="choose"><small>{title}</small><strong>{action}</strong>
+          <span>+{extra} tokens · {note}</span></div>
+          <div class="release"><span>Candidate · {branch["answer"]}</span>
+          <div class="meter" aria-hidden="true"><i style="width:{100 * calibrated}%"></i></div>
+          <span>{calibrated:.3f} calibrated</span>
+          <strong>{delivered}</strong></div></div>""")
+    return f"""<figure class="pathway" data-state="2">
+      <div class="line"><small>One saved attempt · HotpotQA</small>
+      {switch("Focus on a step", ["First answer", "Choice", "Release"], 2)}</div>
+      <div class="first">First answer <b>{paths["ANSWER"]["answer"]}</b>
+      <span>{paths["ANSWER"]["generated_tokens"]} tokens · frozen model</span></div>
+      <svg class="fork" viewBox="0 0 600 45" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M300 0 Q300 16 267 16 L174 17 Q150 17 150 40 M144 33 L150 41 156 33"/>
+        <path d="M300 0 Q300 16 333 16 L426 15 Q450 15 450 40 M444 33 L450 41 456 33" stroke="#00675e"/>
+      </svg><div class="routes">{"".join(lanes)}</div>
+      <p class="focus-note" aria-live="polite">The tick marks 0.75. Only Brookhaven reached the reader.</p>
+      <details><summary>See all four actions and their costs</summary>
+      <table><thead><tr><th>Action</th><th>Stated</th><th>Calibrated</th>
+      <th>Extra tokens</th><th>Lookups</th><th>Delivered</th><th>Utility</th></tr></thead>
+      <tbody>{"".join(rows)}<tr><th>ABSTAIN</th><td>—</td><td>—</td><td>0</td><td>0</td><td>Withheld</td><td>0</td></tr></tbody></table>
+      <p>The first 203 tokens were common to all four actions. CHECK cost 503 × 0.00005.
+      SEARCH earned 1 − 92 × 0.00005 − 0.05. Both candidates named Babylon were withheld.</p>
+      <a href="telescope-hill.json">Branch record</a> · <a href="site/example.json">Calibration and training examples</a></details>
+      </figure>"""
+
+
+def live():
+    metrics = read("live-test.json")["global_metrics"]
+    rows = []
+    for family, label in [("all", "All"), ("factual", "Factual"), ("multihop", "Multi-hop"), ("maths", "Maths")]:
+        m = metrics[family]
+        x, y = m["base"], m["mean_center-final"]
+        if x["n"] != y["n"] or x["first_tokens"] != y["first_tokens"]:
+            raise ValueError("Live populations differ")
+        cells = []
+        for key in ["correct", "wrong"]:
+            delta = 100 * (y[key] - x[key]) / x["n"]
+            pos = 24 + delta * 2
+            if not 0 <= pos <= 100:
+                raise ValueError("Delivery change outside chart")
+            color = "gain" if (delta > 0) == (key == "correct") else "loss"
+            cells.append(f"""<div class="change {color}"><b>{signed(delta, 2)}</b>
+             <div class="stem" aria-hidden="true"><i style="left:{min(24, pos)}%;width:{abs(delta) * 2}%"></i>
+             <em style="left:{pos}%"></em></div><span>{x[key]:,} → {y[key]:,}</span></div>""")
+        rows.append(f'<div class="delivery"><strong>{label}</strong>{"".join(cells)}</div>')
+    return f"""<figure class="live"><small>01 &nbsp; Live · R-m minus prompted base</small>
+    <h3>Change in deliveries per 100 decisions</h3>
+    <div class="delivery head"><span></span><b>Correct</b><b>Wrong</b></div>{"".join(rows)}
+    <p>Ticks mark zero. Counts below each line show base → R-m.</p>
+    <details><summary>What contributed to the utility gain?</summary>
+    <p>567 more correct releases added 0.126 per decision. Avoiding 145 errors added another 0.09667.
+    The 245,874 saved tokens were worth 12.2937 points and the 206 lookups cost 10.30.
+    Divide the remaining 1.9937 by 4,500 to get 0.00044 per decision.</p>
+    <a href="live-test.json">Original measurements</a></details></figure>"""
+
+
+def intervals(rescue):
+    d = read("paired.json")
+    rows = []
+    if rescue:
+        title = "How much more often did R-m search when it could correct an error?"
+        subtitle = "02 &nbsp; Paired test · SEARCH choices"
+        low, high, scale, digits = -10, 40, 100, 2
+        ticks = [-10, 0, 10, 20, 30, 40]
+        left, unit = "Confidence", "Percentage points"
+        for i, group in enumerate(d["rescue_by_first_confidence"]["pooled"]["SEARCH"]):
+            x = group["policies"][d["selected"]]
+            a, b = group["bin"]
+            label = f"[{a:.1f}, {b:.1f}{']' if i == 4 else ')'}"
+            num = (
+                f"{x['selected_rescue_slots']}/{group['rescue_slots']} vs "
+                f"{x['selected_nonrescue_slots']}/{group['nonrescue_slots']}"
+            )
+            rows.append((label, num, x["rescue_minus_nonrescue_selection_rate"]))
+        desc = "Counts show search choices among correctable errors first, then among other errors."
+    else:
+        title = "Utility difference by training seed"
+        subtitle = "03 &nbsp; Paired test · R-m minus SFT"
+        low, high, scale, digits = -0.02, 0.08, 1, 5
+        ticks = [-0.02, 0, 0.02, 0.04, 0.06, 0.08]
+        left, unit = "Seed", "Utility per decision"
+        contrasts = d["primary"]["pooled"]["contrasts"]
+        for i in range(3):
+            key = next(k for k in contrasts if k.startswith(f"s{i}/mean_center-") and f"_minus_s{i}/sft-" in k)
+            rows.append((str(i), "", contrasts[key]))
+        rows.append(("Mean", "", contrasts["mean_center_minus_sft"]))
+        desc = "The shaded band runs from −0.005 to +0.005. Positive values favor R-m."
+
+    def pct(x):
+        return 100 * (x - low) / (high - low)
+
+    grid = "".join(f'<i class="gridline" style="left:{pct(t)}%"></i>' for t in ticks)
+    labels = "".join(f'<span style="left:{pct(t)}%">{t:g}</span>' for t in ticks)
+    if not rescue:
+        grid += f'<i class="band" style="left:{pct(-0.005)}%;width:10%"></i>'
+    grid += f'<i class="zero" style="left:{pct(0)}%"></i>'
+    out = []
+    for label, num, values in rows:
+        a, b = [scale * x for x in values["ci95"]]
+        x = scale * values["estimate"]
+        if not low <= a <= x <= b <= high:
+            raise ValueError("Interval outside chart")
+        out.append(f"""<div class="interval"><div><b>{label}</b><span>{num}</span></div>
+          <div class="plot" aria-hidden="true">{grid}<i class="ci" style="left:{pct(a)}%;width:{pct(b) - pct(a)}%"></i>
+          <i class="point" style="left:{pct(x)}%"></i></div>
+          <div><b>{signed(x, digits)}</b><span>[{signed(a, digits)}, {signed(b, digits)}]</span></div></div>""")
+    return f"""<figure class="forest"><small>{subtitle}</small><h3>{title}</h3>
+       <div class="interval head"><b>{left}</b><div class="axis" aria-hidden="true">{labels}</div><b>Estimate [95%]</b></div>
+       {"".join(out)}<p>{unit}. {desc}</p></figure>"""
+
+
+def sensitivity():
+    vals = read("fixed-decisions.json")["penalty"]["curve"]
+    path = " ".join(f"{v['penalty'] * 100:.2f},{150 - v['estimate'] * 1250:.4f}" for v in vals)
+    return f"""<figure class="pricing" data-state="1">
+    <div class="line"><small>Exploratory · fixed decisions</small>
+    {switch("Penalty for a mistake", ["1.5", "3", "6"], 1)}</div>
+    <h3>How much does R-m gain over SFT?</h3>
+    <svg viewBox="-66 -12 700 244" role="img" aria-label="The utility difference rises from minus 0.028 at zero to plus 0.098 at six. The line crosses zero at 1.33.">
+    <path d="M0 25H600 M0 87.5H600 M0 200H600" stroke="#dde1e2"/>
+    <path d="M0 150H600" stroke="#777"/>
+    <g fill="#4f5661" font-size="19"><text x="-60" y="31">+0.10</text><text x="-60" y="94">+0.05</text>
+    <text x="-24" y="156">0</text><text x="0" y="225">0</text><text x="294" y="225">3</text><text x="589" y="225">6</text></g>
+    <polyline points="{path}" fill="none" stroke="#00675e" stroke-width="3"/>
+    <circle cx="132.604" cy="150" r="5" fill="#191d22"/>
+    <path d="M74 83 Q129 85 132 138 l-6 -9 m6 9 5 -10" fill="none" stroke="#444" stroke-width="1.6"/>
+    <text x="21" y="74" font-size="19">Tie at 1.33</text>
+    <line class="rule" x1="300" x2="300" y1="106.06" y2="200" stroke="#00675e" stroke-dasharray="5 5"/>
+    <circle class="price-dot" cx="300" cy="106.06" r="8" fill="#00675e" stroke="white" stroke-width="2"/></svg>
+    <div class="prices" aria-live="polite">{"".join(f'<p data-option="{i}" data-value="{v["estimate"]}">Penalty {v["penalty"]:g} · <b>{signed(v["estimate"], 5)}</b> utility per decision</p>' for i, v in enumerate(vals[j] for j in (30, 60, 120)))}</div>
+    <p>Same 233 fewer correct and 189 fewer wrong deliveries at every penalty. Training used 3.</p></figure>"""
+
+
+def normal():
+    data = read("site/example.json")
+    if tuple(data["action_order"]) != ACTIONS:
+        raise ValueError("Training action order changed")
+    groups = []
+    for number, group in enumerate(data["groups"]):
+        u = group["utilities"]
+        mean = sum(u) / len(u)
+        m = [v - mean for v in u]
+        sd = math.sqrt(sum(v * v for v in m) / 3)
+        z = [v / (sd + 0.0001) for v in m]
+        rows = []
+        for i, action in enumerate(ACTIONS):
+            stems = []
+            for v in (m[i], z[i]):
+                width = abs(v) * 30
+                stems.append(
+                    f'<td>{signed(v, 6)}<span class="vector" aria-hidden="true">'
+                    f'<i style="left:{50 - (width if v < 0 else 0)}%;width:{width}%"></i></span></td>'
+                )
+            rows.append(f"<tr><th>{action}</th><td>{u[i]:.5f}</td>{''.join(stems)}</tr>")
+        groups.append(f"""<div data-option="{number}"><p>Training row {group["row"]} · Mean {mean:.6f} · Spread {max(u) - min(u):.5f}</p>
+        <table><thead><tr><th>Action</th><th>Utility</th><th>R-m</th><th>R-z</th></tr></thead>
+        <tbody>{"".join(rows)}</tbody></table></div>""")
+    return f"""<figure class="norm" data-state="0">
+      <div class="line"><small>04 &nbsp; Training · four actions</small>
+      {switch("Utility spread", ["Near tie", "Larger spread"], 0)}</div>
+      <h3>The same four utilities, centered and scaled</h3>
+      <svg viewBox="0 0 560 72" aria-hidden="true" class="operation">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1L9 5 1 9" stroke="#5a6573" fill="none"/></marker></defs>
+      <g text-anchor="middle" font-size="16"><text x="55" y="56">Utility</text>
+      <text x="171" y="19">Subtract mean</text><text x="272" y="56" fill="#00675e">R-m</text>
+      <text x="391" y="19">Divide by s + 0.0001</text><text x="512" y="56" fill="#825717">R-z</text></g>
+      <path d="M95 49 Q164 39 238 48" marker-end="url(#arrow)" stroke="#5a6573" stroke-width="1.8" fill="none"/><path d="M305 49 Q391 40 474 48" marker-end="url(#arrow)" stroke="#5a6573" stroke-width="1.8" fill="none"/></svg>
+      <div aria-live="polite">{"".join(groups)}</div>
+      <p>Both columns use the same scale. For R-z, s is the sample standard deviation.</p>
+      <h4>Share of squared advantage from near ties</h4>
+      <div class="energy"><b>R-m</b><div><i style="width:{data["shares"][0] / 0.06 * 100}%"></i></div><b>{data["shares"][0]:.6%}</b></div>
+      <div class="energy z"><b>R-z</b><div><i style="width:{data["shares"][1] / 0.06 * 100}%"></i></div><b>{data["shares"][1]:.3%}</b></div>
+      <p>The vertical tick marks the 5.63% of training groups that were near ties. R-m's share is too small to see at this scale.</p>
+      <details><summary>Where the weighting comes from</summary>
+      <p>For four actions, summing squared deviations from the mean gives 3s². Dividing each deviation by s + 0.0001
+      changes the sum to 3(s / (s + 0.0001))². It approaches 3 for groups whose standard deviation is large
+      relative to 0.0001. A flat group contributes zero in either recipe.</p>
+      <p>For each method I divided that sum on near ties by the total over 11,111 groups.
+      The result measures neither gradient energy nor the size of a parameter update.</p></details></figure>"""
+
+
+def markup(html):
+    return BeautifulSoup(html, "html.parser")
+
+
+def enrich(doc):
+    def replace(href, html):
+        a = doc.find("a", href=href)
+        if a is None:
+            raise ValueError(f"Missing anchor {href}")
+        a.find_parent("p").replace_with(markup(html))
+
+    replace("telescope-hill.json", decision())
+    for i, chart in enumerate((live(), intervals(True), sensitivity(), normal()), start=1):
+        replace(f"figures/figure-{i}.png", chart)
+    table = next(t for t in doc.find_all("table") if "Training seed" in t.get_text())
+    table.insert_before(markup(intervals(False)))
+    collapse(table, "Show both utilities for each seed")
+    for h in list(doc.find_all("h3")):
+        if h.text in (
+            "How I chose the checkpoint",
+            "Fresh questions, evidence and ordinary requests",
+            "Evidence and grading",
+            "Ordinary requests and serving differences",
+        ):
+            wrap_section(h)
+    for h in doc.select("h2"):
+        if h.text == "How the five predictions held up":
+            h.insert_before(markup('<div class="appendix" id="methods">Methods &amp; records</div>'))
+    for par in doc.select("p"):
+        if par.get_text().startswith("Figure "):
+            par["class"] = "caption"
+    doc.h1.insert_before(
+        markup('<div class="eyebrow">White Circle Halo Competition &nbsp; / &nbsp; GPT-OSS post-training</div>')
+    )
+    byline = doc.h1.find_next_sibling("p")
+    byline["class"] = "byline"
+    byline.append(markup(" <span>December 2026</span>"))
+    doc.h1.find_next_sibling("p", class_=None)["class"] = "lead"
+    doc.select_one('a[href="explorer.html"]')["class"] = "play"
+
+
+def collapse(table, label):
+    disclosure = markup(f"<details><summary>{label}</summary></details>").details
+    table.wrap(disclosure)
+
+
+def wrap_section(h):
+    disclosure = markup(f"<details><summary>{h.text}</summary></details>").details
+    h.insert_before(disclosure)
+    for sib in list(h.next_siblings):
+        if sib.name in ("h2", "h3"):
+            break
+        disclosure.append(sib.extract())
+    h.decompose()
+
+
+def render(src, name, out):
+    path = ROOT / src
+    text = path.read_text(encoding="utf-8-sig")
+    if text.startswith("---\n"):
+        text = text.split("---\n", 2)[2]
+    doc = markup(markdown.markdown(text, extensions=["tables", "fenced_code", "toc"]))
+    article = name == "index"
+    if article:
+        enrich(doc)
+    for a in doc.select("a[href],img[src]"):
+        attr = "src" if a.name == "img" else "href"
+        url = a[attr]
+        if url.startswith(("https://", "#")):
+            continue
+        rel, _, fragment = url.partition("#")
+        target = (path.parent / rel).resolve()
+        key = target.relative_to(ROOT.resolve()).as_posix()
+        if not target.exists():
+            raise FileNotFoundError(key)
+        if key in PAGES:
+            result = PAGES[key] + ".html"
+        elif target.is_dir():
+            result = "index.html#where-the-improvement-came-from"
+        elif target.suffix in (".json", ".html", ".png"):
+            result = (
+                target.relative_to(RESULTS.resolve()).as_posix()
+                if target.is_relative_to(RESULTS.resolve())
+                else target.name
+            )
+            (out / result).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(target, out / result)
+        else:
+            result = PUBLIC + key
+        a[attr] = result + ("#" + fragment if fragment else "")
+    for t in doc.select("table"):
+        t.wrap(markup('<div class="scroll" tabindex="0"></div>').div)
+    for code in doc.select("pre"):
+        code["tabindex"] = 0
+    title = doc.h1.get_text()
+    nav = """<header><nav><a class="brand" href="index.html"><svg width="29" height="26" viewBox="0 0 29 26" aria-hidden="true">
+       <path d="M4 13H10Q14 13 14 9V6Q14 4 17 4H24M10 13Q14 13 14 17V20Q14 22 17 22H24" fill="none" stroke="currentColor" stroke-width="2"/>
+       <circle cx="4" cy="13" r="3"/><circle cx="24" cy="4" r="3" fill="#00675e"/><circle cx="24" cy="22" r="3"/></svg> Pritish Saha</a>
+       <a href="index.html#where-the-improvement-came-from">Results</a>
+       <a href="reproduce.html">Reproduce</a><a class="demo" href="explorer.html">Try the demo ↗</a></nav></header>"""
+    page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} · Pritish Saha</title><link rel="stylesheet" href="style.css">
+<script defer src="charts.js"></script></head>
+<body class="{"paper" if article else "reference"}"><a class="skip" href="#content">Skip to article</a>{nav}
+<main id="content">{doc}</main>
+<footer><a href="index.html">Article</a><a href="runs.html">Live runs</a><a href="study.html">Paired study</a>
+<a href="evidence.html">Evidence</a><a href="rehearsal.html">Rerun</a><a href="sources.html">Sources</a>
+<a href="index.html#cite-this">Cite this</a></footer></body></html>"""
+    (out / f"{name}.html").write_bytes(page.encode())
+
+
+def build(out):
+    out.mkdir(parents=True, exist_ok=True)
+    if any(out.iterdir()):
+        raise ValueError("Choose an empty output directory")
+    for source, name in PAGES.items():
+        render(source, name, out)
+    for file in ("style.css", "charts.js", "README.md"):
+        shutil.copyfile(SITE / file, out / file)
+    for file in ("explorer.html", "applications.html"):
+        text = (RESULTS / file).read_text(encoding="utf8")
+        back = '<a href="index.html" style="color:#00675e">← Back to the article</a>'
+        if file == "explorer.html":
+            text = text.replace("<nav><small>GPT-OSS-20B &nbsp; / &nbsp; Halo</small>", "<nav>" + back)
+            text = text.replace("--paper:#faf9f5", "--paper:white").replace("--teal:#006f63", "--teal:#00675e")
+            text = text.replace("</style>", "@media(max-width:380px){#actions{grid-template-columns:1fr}}\n</style>")
+            text = text.replace(
+                "<section>",
+                "<noscript>Enable JavaScript to choose an action. <a href='applications.html'>Read the recorded cases</a>.</noscript><section>",
+                1,
+            )
+        else:
+            text = text.replace("<header><small>HALO / GPT-OSS-20B &middot; PRIVATE REPLAY</small>", "<header>" + back)
+            text = text.replace("#f8f6f1", "white").replace(
+                "</style>", "select{max-width:100%}body{overflow-wrap:anywhere}</style>"
+            )
+        if back not in text:
+            raise ValueError("Missing article link on " + file)
+        (out / file).write_bytes(text.encode())
+    for png in (RESULTS / "figures").glob("figure-*.png"):
+        shutil.copyfile(png, out / png.name)
+    for f in out.glob("*.html"):
+        doc = markup(f.read_text(encoding="utf8"))
+        for el in doc.select("[href],[src]"):
+            url = el.get("href", el.get("src"))
+            if url.startswith("https://"):
+                continue
+            path, _, fragment = url.partition("#")
+            target = out / path if path else f
+            if not target.is_file() or (fragment and not markup(target.read_text(encoding="utf8")).find(id=fragment)):
+                raise ValueError(f"Broken link {f.name}: {url}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    build(parser.parse_args().output)

@@ -2,168 +2,135 @@
 
 Team lead: @PritishSaha92
 
-When gpt-oss-20b gets a question wrong, asking it to check its work can give you the same wrong answer twice. I wanted to see whether it could learn when to check, when to look for evidence and when to leave a question unanswered.
+If a model has the wrong town in mind, what will it learn by reading the same question again?
 
-I trained a small adapter to make that decision. The same frozen model wrote the answers in both versions of the system. In the baseline I prompted it to choose an action. In the trained version I turned the adapter on for that choice alone.
+I tried this on a HotpotQA question about a hamlet near Telescope Hill in Suffolk County. The model thought the town was Babylon. When I prompted it to decide what to do next, it spent another 503 tokens checking its answer and came back with Babylon again. Its confidence was too low for the answer to reach the reader.
 
-I compared the two policies on 1,500 questions at three generation seeds. The trained system delivered **12.6 more correct answers and 3.2 fewer wrong answers per 100 decisions** than the prompted base. Over 4,500 decisions the base asked for a check 1,424 times, compared with 17 for the trained policy.
+I trained a small adapter to make just that decision. Given the same first attempt, it chose to search Wikipedia. The frozen model read the evidence and answered Brookhaven, this time correctly.
 
-[Try the demo](explorer.html) · [See the six live runs](README.md) · [Reproduce the evaluation](../release/REPRODUCE.md)
+[Inspect the Telescope Hill example](telescope-hill.json)
 
-## The cost of checking an answer
+I picked that example after scoring because it shows what a useful search looks like. Most of the time the trained policy did something less conspicuous. Across the live evaluation it checked its own answer 17 times, down from 1,424. Per 100 decisions, readers got **12.6 more correct answers and 3.2 fewer wrong ones**.
 
-On a HotpotQA question about Telescope Hill, the model named Babylon as the town containing a nearby hamlet in Suffolk County. The prompted policy asked the model to reconsider, which used another 503 tokens without changing the answer. The trained policy searched the local index instead and got the correct answer, Brookhaven, with one lookup and 92 generated tokens.
+I wanted to understand how much of that gain came from picking good questions to verify. Could a simpler rule do as well? And when you train the policy, does it help to tell it how much better one action was than the others?
 
-I chose [this example](telescope-hill.json) after scoring. In a live run I see only the outcome of the action the policy takes. To compare all four choices on exactly the same first attempt, I ran a separate paired study and saved each action's outcome.
+## What reaches the reader
 
-The six live runs supply the headline numbers. The paired study uses the same 1,500 questions, so the two sets of results aren't independent.
+I used the frozen gpt-oss-20b model to write every answer. After the first attempt, the policy sees the question, the proposed answer, its stated confidence and the costs of four actions. It gets no task label, grading key or preview of the other outcomes.
 
-## How I trained the policy
-
-The policy sees the question, the proposed answer, the model's stated confidence and the cost of each action. I used four possible actions.
-
-| Action | What happens |
+| Action | What happens next |
 |---|---|
-| ANSWER | Keep the first answer as the candidate for release. |
-| CHECK | Ask the same model to review its answer once. |
-| SEARCH | Have the model write a query, retrieve passages from a local index and read them to produce a candidate. |
+| ANSWER | Keep the first candidate. |
+| CHECK | Ask the model to reconsider once without outside evidence. |
+| SEARCH | Write a query, search a local index of 400,000 passages and read the results. |
 | ABSTAIN | Withhold the answer. |
 
-The policy has no access to the grading key, the task label or the outcomes of the other actions. I trained a rank-32 LoRA adapter to score the four action names. For each action I summed the teacher-forced log probabilities of its full completion and took the highest score. I switched the adapter off for every other step, including writing queries and reading evidence.
+The prompted base scores those four choices directly. For the trained policy I turn on a rank-32 LoRA adapter just long enough to make the choice. I sum the log probabilities of the tokens in each complete action response and take the highest score. I turn the adapter off before the model checks an answer, writes a query or reads a passage.
 
-### When an answer reaches the user
+I chose a task where a mistake costs three times as much as a correct answer is worth. Withholding earns zero. If the probability of being right is *p*, the expected payoff from releasing an answer is p − 3(1 − p), or 4p − 3. That gives a release threshold of 0.75.
 
-I assigned one point to a correct answer, a penalty of three points to a wrong answer and zero to withholding. If the chance of being right is *p*, releasing an answer has an expected reward of *4p − 3*, which breaks even at 0.75. Each lookup costs 0.05, as does every thousand extra generated tokens. Failed attempts count toward those costs.
+I used 450 calibration questions to estimate how often each stated confidence was right, fitting separate curves for first answers, checks and searches. I release a candidate if its calibrated confidence is at least 0.75. Even a failed attempt costs 0.05 per thousand extra generated tokens and 0.05 per lookup actually made.
 
-I used 450 calibration questions to fit three isotonic curves, one each for first answers, checks and searches. Each curve maps the model's stated confidence to an estimate of how often that kind of answer is right. The system releases a candidate only if its calibrated confidence reaches 0.75. I reserved another 450 questions for model selection.
+## Where the improvement came from
 
-The distinction between choosing ANSWER and releasing an answer matters when reading the training data. Of the 8,123 supervised examples labelled ANSWER, **3,091 would result in no answer reaching the user**. On those examples the first answer falls below the threshold, so ANSWER and ABSTAIN both earn zero at no additional cost. The tie rule favors ANSWER.
+I chose TriviaQA to test whether the model could look up a missing fact and HotpotQA to test whether it could connect several pieces of evidence. MATH-500 gave it a reason to check a calculation even when looking up a Wikipedia passage might be of little use.
 
-### What each training method saw
+I ran each policy live on the same 1,500 questions at three generation seeds, with one first attempt per question. Both policies saw identical decision prompts on 4,134 attempts and had to abstain on the same 366 others.
 
-For each of 6,000 training questions, I generated two first answers and shared one search outcome between them. In 889 of the 12,000 attempts there was no usable first answer, so the system had to abstain. That left 11,111 decisions for training. I kept forced abstentions in the evaluation counts.
+[![Live delivery outcomes per 100 decisions](figures/figure-1.png)](figures/figure-1.png)
 
-For supervised fine-tuning (SFT), I gave the model one label per decision. I picked the cheapest action within 0.02 of the best observed utility. For offline GRPO, I gave it the measured utilities of all four actions. Each action appears exactly once in a group, so there's no randomness in which actions enter the group. The utilities still depend on a single execution of CHECK and SEARCH.
+*Figure 1. Live evaluation. Each family accounts for 1,500 decisions per policy across seeds. A wrong answer counts only if the system delivered it.*
 
-I compared two ways of using those utilities. The mean-centered version, **R-m**, subtracts the group mean from each utility. The normalized version, **R-z**, also divides by the group's sample standard deviation plus 0.0001. When the four outcomes are close, that division can give a small difference considerably more weight.
+The two parts of the headline came from different questions. Maths accounted for 520 of the 567 additional correct deliveries. It also produced 25 more mistakes. On factual and multi-hop questions together, the system delivered 170 fewer wrong answers.
 
-[Liu et al. (2025)](https://arxiv.org/abs/2503.20783) removed division by the group reward standard deviation in Dr. GRPO and also changed response-length normalization. I tested the first of those ideas on four fixed action utilities under Halo's offline objective.
+The trained policy, which I'll call R-m, chose SEARCH 230 times and made 206 lookups. The base never searched. [Coverage](README.md) rose from 33.27% to 42.64%, while error among releases fell from 19.71% to 7.82%. Both generated 943,509 tokens on first answers. Verification took 287,197 additional tokens for the base and 41,323 for R-m. That's **20.0% fewer generated tokens overall**. This count excludes input tokens and the scoring of action names.
+
+Mean utility rose from 0.067253 to 0.290363, a gain of +0.223110 [95% interval 0.188934, 0.257363]. Almost all of it came from the answers people received. After charging for lookups, cheaper verification accounted for just 0.00044 of the gain. The [six live runs](live-test.json) took at most 24.19 minutes each on one B200, from startup through grading with the inputs already staged.
+
+## Did the policy know when to search?
+
+The base never searched, so the live comparison alone couldn't tell me whether R-m picked the right questions to search on. To compare policies on exactly the same opportunities, I saved two first attempts per question and the outcomes of all four actions. This paired study uses the same test questions as the live runs. It has 3,000 slots, including 226 forced abstentions, and one shared search outcome per question.
+
+I first shuffled R-m's actions within each family, preserving how often it chose each one. Utility fell from 0.29123 to 0.15565. That tells me placement mattered, but the shuffle also moved the abstentions.
+
+A stronger comparison is a supervised router trained to predict each action's value. Given the same information as R-m, it scored 0.27112. A router that also knew the family scored 0.27929. I don't know yet whether the selected adapter beats either router. Both intervals for the differences include zero.
+
+| Comparator | R-m minus comparator [95% interval] |
+|---|---:|
+| Random within family | +0.13558 [0.10456, 0.16671] |
+| Same inputs | +0.02011 [−0.00596, 0.04600] |
+| Same inputs plus family | +0.01194 [−0.01489, 0.03860] |
+
+The [full paired tables](paired.json) also give a different comparison. Averaged across training seeds, R-m led the same-input router by +0.02367 [0.00054, 0.04678] and the family-aware router by +0.01550 [−0.00804, 0.03926]. I used the selected checkpoint for the deployment comparison.
+
+For a narrower test, I looked only at wrong first answers. Within each of five calibrated first-answer confidence ranges I had fixed in advance, did R-m search more often when the saved search produced the right candidate? I used the grades to identify those cases only after saving the policy decisions.
+
+[![Frequency of SEARCH on correctable and other first mistakes, by confidence](figures/figure-2.png)](figures/figure-2.png)
+
+*Figure 2. Registered paired analysis. In the lowest confidence range R-m searched on 10 of 150 errors it could correct and 24 of 466 it couldn't. A correct candidate can still be withheld.*
+
+All five estimates point in the same direction. The largest difference rests on just 16 correctable errors in the 0.6–0.8 bin. Only the highest bin's interval narrowly excludes zero, and the intervals apply to each bin separately. CHECK was too rare for a reliable comparison.
+
+In an [exploratory replay](fixed-decisions.json), I kept every abstention and replaced the 139 searches and 12 checks with ANSWER. At the original release threshold, verification had added 34 correct deliveries and three wrong ones. Its estimated gain was +0.117 per intervention [−0.205, 0.436], or +0.00590 over all decisions [−0.01027, 0.02194]. The uncertainty is large enough that I can't separate a small benefit from a small loss overall.
+
+## What the policy learned from four outcomes
+
+For each of 6,000 training questions I generated two first attempts. I excluded 889 unusable attempts from training, leaving 11,111 decisions. I tried two ways to teach the adapter from them.
+
+With supervised fine-tuning (SFT), I gave it one label, the cheapest action within 0.02 of the best measured utility. ANSWER won 8,123 times. Of those, 3,091 would deliver nothing. Below the release threshold, keeping the original candidate and abstaining both earn zero at no additional cost. The tie rule prefers ANSWER.
+
+With Halo's offline GRPO I supplied the four utilities. Every group contains each action once. That removes randomness in which actions enter a group, although the measured outcomes still depend on one execution of CHECK and SEARCH. R-m subtracts the group mean from each utility. The size of the gap survives.
 
 ### How I chose the checkpoint
 
 I recorded the five predictions and training procedure on December 11 (`0703f037`). Time and compute allowed three training seeds for SFT and R-m, but only seed 0 for R-z. Before running the extra seeds, I limited selection to SFT and R-m in the [recorded amendment](#provenance) (`a3103a84`).
 
-For each seed I kept the final checkpoint unless the first epoch scored higher on development utility. To qualify, a training method could exceed the strongest eligible control's error rate among released answers by at most one percentage point. Only R-m qualified. I chose its median seed by development utility, seed 0, and locked the final adapter and calibration. The December 12 evaluation protocol (`ff117e04`) was in place before I opened the test set.
+I reserved another 450 development questions for selection. For each seed I kept the final checkpoint unless the first epoch scored higher on development utility. To qualify, a training method could exceed the strongest eligible control's error rate among released answers by at most one percentage point. Within 0.005 of the best eligible mean I would prefer SFT. Only R-m qualified. I chose its median seed by development utility, seed 0, and locked the final adapter and calibration. The December 12 evaluation protocol (`ff117e04`) was in place before I opened the test set.
 
-## Results from the six live runs
+### What R-m gave up
 
-I chose TriviaQA to test whether the model could look up a missing fact and HotpotQA to test whether it could connect several pieces of evidence. MATH-500 gave it a reason to check a calculation even when a Wikipedia lookup might be of little use. Each live run covered 500 questions from each family, with one first answer per question. Across the three generation seeds, the two policies received identical prompts on all 4,134 usable attempts, as verified by token hashes. Both had to abstain on the same 366 remaining attempts.
-
-[![Correct, wrong and withheld outcomes per 100 decisions](figures/figure-1.png)](figures/figure-1.png)
-
-*Figure 1. Across 4,500 decisions per policy, wrong answers fell from 295 to 150. I calculated the reduction of 3.22 per 100 from the counts before rounding the two bars.*
-
-| Across three generation seeds | Prompted base | R-m |
-|---|---:|---:|
-| Correct deliveries | 1,202 | 1,769 |
-| Wrong deliveries | 295 | 150 |
-| Coverage | 33.27% | 42.64% |
-| Error among deliveries | 19.71% | 7.82% |
-| CHECK / SEARCH | 1,424 / 0 | 17 / 230 |
-| Executed lookups | 0 | 206 |
-| Extra generated tokens | 287,197 | 41,323 |
-| Generated tokens including first answers | 1,230,706 | 984,832 |
-| Sum of evaluator seconds | 4,321.17 | 3,923.60 |
-| Mean utility | 0.067253 | 0.290363 |
-
-Mean utility increased by **0.223110** [95% interval +0.188934, +0.257363]. The trained policy spent 85.6% fewer tokens on verification. Since both systems also generated 943,509 tokens for their first answers, the saving across all generated tokens was 20.0%. These totals exclude the input tokens and the tokens used to score the four actions.
-
-The slowest run took 24.19 minutes on one B200. I timed model startup through grading with the inputs already staged. The clock excluded placement and downloads.
-
-## How much did the choice of questions matter?
-
-The prompted base never searched, even though it had access to the same index as R-m. For the second and third registered predictions I compared R-m with simpler policies that could also use search. I scored each policy on two saved first attempts per question, for 3,000 decisions in all.
-
-The selected adapter scored 0.29123. A supervised router that used the same information scored 0.27112, and a router that also knew the task family scored 0.27929. The estimated differences in favor of R-m were +0.02011 [−0.00596, +0.04600] and +0.01194 [−0.01489, +0.03860]. Both intervals include zero, so I don't know yet whether the adapter improves on either router.
-
-When I assigned actions at random within each family while matching R-m's action frequencies, utility fell to 0.15565. R-m did better than that random allocation, but the comparison alone can't tell me whether the gain came from choosing when to verify or when to abstain.
-
-[![Selection differences among initially wrong answers at similar confidence](figures/figure-2.png)](figures/figure-2.png)
-
-*Figure 2. Each bin compares the search rate on wrong first answers that a search could correct with the rate on other wrong first answers at similar confidence.*
-
-I fixed the five confidence bins in advance and saved the decisions before using the grades to identify which errors a search could correct. In all five bins, R-m searched more frequently on the errors it could correct. Only the interval for the highest bin excluded zero. The intervals apply to each bin separately, so the evidence for this pattern is limited.
-
-### What if the policy kept its abstentions and skipped verification?
-
-In an exploratory analysis, I replaced the 151 CHECK and SEARCH choices with ANSWER and kept the original release rule. The policy would have delivered 34 fewer correct answers and three fewer wrong ones. After costs, the estimated benefit of verification was +0.117 per intervention [−0.205, +0.436], or +0.00590 averaged over all 3,000 decisions.
-
-Most of the advantage over the prompted base survived that change. I can't tell from this sample how much checking alone contributed, since R-m chose CHECK just 12 times in the paired study.
-
-## Learning from all four outcomes
-
-I had a different reason for comparing R-m with SFT. Both trained on the same first attempts, but SFT saw only which action to imitate. The fifth registered prediction was that the policy trained on all four utilities would do better, particularly when the predicted gap between actions was large.
+Against SFT the trade-off reversed. At every training seed, R-m delivered fewer correct answers as well as fewer mistakes. Over 9,000 paired decisions it gave up 233 correct answers to avoid 189 wrong ones. At three points per mistake, that was a good exchange.
 
 | Training seed | SFT | R-m | Difference [95% interval] |
 |---|---:|---:|---:|
-| 0 | 0.25639 | 0.29123 | +0.03484 [+0.00951, +0.06095] |
-| 1 | 0.25657 | 0.28261 | +0.02603 [+0.00036, +0.05242] |
-| 2 | 0.26595 | 0.31054 | +0.04459 [+0.01729, +0.07230] |
-| Equal mean | 0.25964 | 0.29479 | **+0.03515 [+0.01459, +0.05629]** |
+| 0 | 0.25639 | 0.29123 | +0.03484 [0.00951, 0.06095] |
+| 1 | 0.25657 | 0.28261 | +0.02603 [0.00036, 0.05242] |
+| 2 | 0.26595 | 0.31054 | +0.04459 [0.01729, 0.07230] |
+| Mean | 0.25964 | 0.29479 | +0.03515 [0.01459, 0.05629] |
 
-The lower end of the interval for the paired mean clears the +0.005 margin I set in advance. The gain was smaller than the +0.08928 I saw on development. At all three training seeds, R-m delivered fewer correct answers as well as fewer wrong ones than SFT. On average, it gave up 2.59 correct answers per 100 decisions to avoid 2.10 errors.
+*Figure 3. Registered R-m minus SFT comparison. The lower end of the interval for the mean clears the +0.005 margin I set in advance.*
 
-For the paired intervals I drew 10,000 bootstrap samples of whole questions within each family, keeping both first attempts, all policies and all paired training seeds together. These intervals describe uncertainty over questions for the seeds I ran. When I grouped multi-hop questions by connected supporting titles and resampled those groups, the estimated gain on that family was +0.02444 [−0.00378, +0.05259].
+I resampled whole questions within each family 10,000 times at seed 20261210, keeping both attempts and all three training seeds together. The intervals describe uncertainty over questions for these seeds. When I grouped related HotpotQA questions by supporting titles, the multi-hop estimate was +0.02444 [−0.00378, 0.05259].
 
-### How the price of an error changes the comparison
+### If mistakes cost less
 
-My [registered cost check](paired.json) varied the token and lookup prices one at a time, halving or doubling each while keeping the penalty for a wrong answer at 3.
+The estimated break-even penalty was **1.33 correct answers per error** [0.85, 2.07]. I recalculated the value of the recorded decisions without changing the 0.75 gate. This exploratory calculation can't tell us what a model trained at a different penalty would do.
 
-[![Sensitivity of utility to the price of a wrong delivery](figures/figure-3.png)](figures/figure-3.png)
+[![Exploratory revaluation with decisions fixed](figures/figure-3.png)](figures/figure-3.png)
 
-*Figure 3. In an exploratory calculation, the two policies broke even when a wrong answer cost about **1.33 correct answers** [0.85, 2.07], including the cost of verification.*
+## How much weight should a near tie get?
 
-I calculated that point by changing the value assigned to each recorded error. At a penalty of 1.5, R-m led SFT by +0.00365. At 6, the difference was +0.09815. Both policies had trained with a penalty of 3, and I kept their decisions and the 0.75 release threshold fixed. Training for a different cost could change which actions either policy chooses.
+In one training example, keeping the original candidate and abstaining each earned zero. Checking cost 0.00975 and searching cost 0.00415. The ranking is clear, but there's very little at stake.
 
-### How normalization changed the weight of close calls
+A second GRPO recipe, R-z, divides the centered utilities by the group's sample standard deviation plus 0.0001. Under mean centering the disadvantage of CHECK is −0.006275. After scaling it is about −1.33.
 
-[![Weight assigned to training groups with nearly tied outcomes](figures/figure-4.png)](figures/figure-4.png)
+[![Two ways to weight a four-action group](figures/figure-4.png)](figures/figure-4.png)
 
-*Figure 4. For the fourth registered prediction, I measured the share of total squared advantage assigned to groups whose highest and lowest utilities differed by less than 0.05. This measures the weight assigned to the advantages. It doesn't tell us how large the gradients were or how much the model learned.*
+*Figure 4. The 625 groups whose best and worst utilities were less than 0.05 apart contributed 0.000673% of squared advantage under R-m and 5.466% under R-z. This measures weighting before gradients are computed.*
 
-Only 625 of the 11,111 training groups met that definition. Under mean centering, those groups accounted for 0.000673% of total squared advantage. Under z-normalization they accounted for 5.466%. Dividing by the standard deviation gives non-flat groups nearly equal weight when the standard deviation is large relative to 0.0001. It also raised the mean absolute advantage from 0.544 to 0.770 at the same learning rate.
+I went back to the [training audit](../release/cards/training.md) to see which decisions landed in that narrow range. All 625 had an unsuccessful SEARCH status, 324 marked `parse_error` and 301 marked `truncated`. They came from 378 questions because both attempts can share a search. This exploratory count describes the training data. It doesn't tell us which stage of the search failed.
 
-My hypothesis is that a single unusually good or bad CHECK or SEARCH outcome can reverse the order of two closely matched actions. Normalization would give that difference more weight. I don't know yet how frequently that happens. This explanation is exploratory. With only one R-z run, the seed-0 difference of +0.01439 [−0.00759, +0.03737] leaves the comparison unresolved.
+Mean absolute advantage also increased from 0.544 to 0.770. I suspect normalization can amplify accidental differences between single executions of close alternatives. I haven't tested that hypothesis. With just one R-z seed, the R-m advantage was +0.01439 [−0.00759, 0.03737]. Either ordering is plausible.
 
-### Other differences between the training runs
-
-SFT used 5% LoRA dropout, while Halo disabled dropout for both GRPO variants. All seven runs used the same gradient clipping threshold of 1.0. The [optimizer records](rehearsal.md#training-recipe-checks) show how often the global gradient norm exceeded it.
-
-| Method | Seed 0 | Seed 1 | Seed 2 |
-|---|---:|---:|---:|
-| SFT | 19 of 348 | 13 of 348 | 19 of 348 |
-| R-m | 0 of 1,390 | 4 of 1,390 | 0 of 1,390 |
-| R-z | 2 of 1,390 | No run | No run |
-
-I can compare the two recipes I ran, but I can't tell how much of the difference came from the extra supervision, the regularization or the optimizer.
-
-## How the five predictions held up
-
-I knew the result of the initial panel study (`a4ec98b8`) when I recorded the December 11 predictions. I tested the other four on held-out questions.
-
-| Prediction | What I found |
-|---|---|
-| There's room to improve on confidence and task family alone. | On the initial panel, an oracle that could see the outcomes gained +0.41685 over that control. A deployed policy never gets to see those outcomes in advance. |
-| The trained policy beats the strongest deployable control. | Both comparisons with supervised routers include zero, so the result is unresolved. |
-| At similar confidence, the policy selects errors that verification can correct. | SEARCH followed that pattern in all five bins. Only one interval excluded zero, and CHECK was too rare to assess reliably. |
-| Keeping the size of the utility gaps matches or beats z-normalization. | One paired seed leaves both the direction and size of the difference uncertain. |
-| R-m beats SFT overall, with a larger gain when the predicted gap is large. | The overall gain cleared the registered margin. At predicted gaps of at least 0.02, the gain was +0.05167. Below 0.02 it was +0.00825 [−0.01744, +0.03281], too uncertain to establish practical parity. |
+[Liu et al. (2025)](https://arxiv.org/abs/2503.20783) removed division by group standard deviation in Dr. GRPO and also changed response-length normalization. I tested the first idea on four fixed actions under Halo's offline objective.
 
 ## Where the result could fail
 
-### Error rates on new questions
+SFT used 5% LoRA dropout, while both GRPO recipes used zero. All used a gradient clipping threshold of 1.0. SFT crossed it on 19, 13 and 19 of 348 updates across seeds. R-m crossed it on 0, 4 and 0 of 1,390. R-z crossed it twice. These [recipe differences](rehearsal.md#training-recipe-checks) leave open how much of the result came from supervision, regularization or the optimizer.
 
-The selected policy missed two [registered error targets](research.md#risk-and-coverage) on the paired test. The cutoff fitted for a 5% target gave 42.47% coverage and 7.77% error among released answers. At the 10% target, coverage was 46.93% and error was 11.08%. I kept the original cutoffs for both. The live runs used the separate 0.75 release rule.
+The policy also missed two error targets. On the paired test the cutoff fitted for 5% error gave 7.77% at 42.47% coverage. The 10% target gave 11.08% at 46.93% coverage. I kept both cutoffs unchanged. The live runs used the separate 0.75 rule.
+
+### Fresh questions, evidence and ordinary requests
 
 I also ran the two additional checks specified in the December 12 protocol. On 100 freshly generated maths questions, utility rose from 0.226759 to 0.519302. Only 74 pairs had identical usable prompts and another four forced both systems to abstain. The remaining 22 differed in input or eligibility. I haven't tested freshly generated factual or multi-hop questions.
 
@@ -181,19 +148,37 @@ In the registered check on 64 ordinary requests (`9c49c959`), I left the adapter
 
 Halo and vLLM disagreed on 12 of 399 development choices across seven policies. They agreed on all 57 choices for the selected checkpoint. The [paired analysis](research.md) gives the details of the controls, failures and release thresholds.
 
-## Trying the policy on ordinary questions
+## Try the recorded decisions
 
-The [demo](explorer.html) replays 24 examples that coding agents drafted for this exploratory trial. In one, both systems worked out that scanning 318 cards at 72 per hour takes 265 minutes. The base withheld that answer, while R-m requested a check and released it. On another question R-m withheld "hertz", the correct unit of frequency, even though the model had stated 99% confidence.
+On a question about scanning 318 cards at 72 per hour, both systems worked out that it would take 265 minutes. The base withheld that answer. R-m asked for a check and delivered it. In another case R-m withheld "hertz", the right unit of frequency, despite 99% stated confidence.
 
-Compared with the base, R-m got four more of the answerable cases right and lost two that the base had answered correctly. Both systems withheld all eight answers when the question lacked enough information. In six cases the two systems started with different answers. In another five, the answers matched but the confidence scores differed.
+[Try the 24 examples](explorer.html)
 
-These were written examples, separate from the test set and from user traffic. I recorded the responses on a B200. The browser displays the recordings without running the model, so the demo won't tell you how long inference takes.
+Coding agents drafted these cases. I recorded the two systems on a B200. R-m gained four correct deliveries and lost two on the answerable examples. Both withheld all eight underspecified answers. The first answers differed in six cases and the stated confidence alone differed in another five. The demo replays those responses in your browser.
 
 ## How I worked with coding agents
 
-I came up with the research question and directed the engineering in stages. For each stage I specified the inputs, the comparison I wanted and the checks that had to pass before the next step. For example, before opening the test set I required a record tying the selected adapter to its training seed, checkpoint and calibration. That gave me a way to trace the reported scores back to the exact weights used in each run.
+I chose the research question, directed the experiments in stages and set the checks and spending limits for each run. Codex and Claude Code helped write and debug the pipeline, run experiments, prepare figures and edit the article.
 
-Codex and Claude Code helped implement the pipeline, test recovery from interrupted runs, check the saved records against each other, prepare figures and edit this article. I decided which experiments to run, what to train and how to evaluate it.
+When a worker stopped at step 1,335, the last verified checkpoint was at 1,325. We resumed there and counted the ten repeated updates once. A clean rehearsal also caught an unpinned NCCL requirement injected by the serving image. Isolating the installer let us keep the dependency hash checks. During review, I also separated the exploratory break-even calculation from the cost checks listed in the research plan.
+
+## What I'd try next
+
+- Match dropout between SFT and R-m and measure how often each still hits the shared clipping threshold.
+- Repeat R-z across paired seeds to see whether the difference in weighting changes the answers readers get.
+- Generate fresh factual questions with acceptable aliases and known corpus coverage, so I can distinguish a bad search decision from missing evidence.
+
+## How the five predictions held up
+
+I knew the result of the initial panel study (`a4ec98b8`) when I recorded the December 11 predictions. I tested the other four on held-out questions.
+
+| Prediction | What I found |
+|---|---|
+| There's room to improve on confidence and task family alone. | On the initial panel, an oracle that could see the outcomes gained +0.41685 over that control. A deployed policy never gets to see those outcomes in advance. |
+| The trained policy beats the strongest deployable control. | Both intervals for the selected checkpoint include zero, so the result is unresolved. |
+| At similar confidence, the policy selects errors that verification can correct. | SEARCH followed that pattern in all five bins. Only one interval excluded zero, and CHECK was too rare to assess reliably. |
+| Keeping the size of the utility gaps matches or beats z-normalization. | One paired seed leaves both the direction and size of the difference uncertain. |
+| R-m beats SFT overall, with a larger gain when the predicted gap is large. | The overall gain cleared the registered margin. At predicted gaps of at least 0.02, the gain was +0.05167. Below 0.02 it was +0.00825 [−0.01744, +0.03281], too uncertain to establish practical parity. |
 
 ## Platforms used
 

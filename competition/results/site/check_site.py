@@ -1,0 +1,111 @@
+"""Run with Python 3.12+, Markdown 3.10.2 and beautifulsoup4 4.15.0.
+
+From the checkout run python competition/results/site/check_site.py.
+Build with python competition/results/site/build.py PATH_TO_EMPTY_DIRECTORY.
+Only the output directory goes to the static Space. The demo uses recorded cases.
+Supply --audit PATH_TO_EXPORT/audit.jsonl for the optional training-data check.
+"""
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import build
+
+
+def check_audit(path):
+    data = build.read("site/example.json")
+    examples = {g["row"]: g["utilities"] for g in data["groups"]}
+    energy = [0.0, 0.0]
+    total = [0.0, 0.0]
+    errors = {}
+    ids = set()
+    n = 0
+    with path.open("rb") as source:
+        for r in map(json.loads, source):
+            if r["status"] != "exported":
+                continue
+            assert r["training_row"] == n
+            u = [r["utilities"][a] for a in build.ACTIONS]
+            if n in examples:
+                assert examples.pop(n) == u
+            n += 1
+            # The two prices are integral in units of 1/20,000.
+            ticks = [round(x * 20000) for x in u]
+            near = max(ticks) - min(ticks) < 1000
+            if near:
+                ids.add(r["context_id"].rsplit("/a", 1)[0])
+                status = r["branch_status"]["SEARCH"]
+                errors[status] = errors.get(status, 0) + 1
+            ss = sum((x - sum(u) / 4) ** 2 for x in u)
+            for i, v in enumerate([ss, ss / (math.sqrt(ss / 3) + 0.0001) ** 2]):
+                total[i] += v
+                if near:
+                    energy[i] += v
+    assert not examples and n == 11111
+    assert len(ids) == 378 and errors == {"parse_error": 324, "truncated": 301}
+    for i in range(2):
+        assert math.isclose(energy[i] / total[i], data["shares"][i], rel_tol=1e-10)
+
+
+def check_site(graded):
+    test = build.read("live-test.json")
+    a, b = (test["global_metrics"]["all"][k] for k in ("base", "mean_center-final"))
+    assert a["n"] == b["n"] == 4500
+    assert a["first_tokens"] == b["first_tokens"] == 943509
+    assert a["extra_tokens"] - b["extra_tokens"] == 245874
+    assert b["correct"] - a["correct"] == 567 and a["wrong"] - b["wrong"] == 145
+    assert b["lookups"] - a["lookups"] == 206
+    for item, key in [(a, "base_mean"), (b, "adapter_mean")]:
+        u = item["correct"] - 3 * item["wrong"] - 0.00005 * item["extra_tokens"] - 0.05 * item["lookups"]
+        assert math.isclose(u / item["n"], test[key], abs_tol=1e-12)
+    paired = build.read("paired.json")
+    fixed = build.read("fixed-decisions.json")
+    # The digest identifies the input JSONL shared by the reports.
+    prov = paired["provenance"]
+    assert prov["paired_sha256"] == fixed["paired_sha256"]
+    assert prov["frozen_choices_digest"] == fixed["choices_digest"]
+    if graded:
+        assert hashlib.sha256(graded.read_bytes()).hexdigest() == fixed["paired_sha256"]
+    hashes = build.read("site/example.json")["calibration_sha256"]
+    for label, key in [("base", "base"), ("mean_center-final", paired["selected"])]:
+        assert hashes[label] == prov["policies"][key]["calibration_sha256"]
+    contrasts = paired["primary"]["pooled"]["contrasts"]
+    primary = contrasts["mean_center_minus_sft"]
+    assert primary["ci95"][0] > 0.005
+    curve = fixed["penalty"]["curve"]
+    assert [x["penalty"] for x in curve] == [i * 0.05 for i in range(121)]
+    assert math.isclose(curve[60]["estimate"], primary["estimate"], abs_tol=1e-12)
+    assert round(fixed["penalty"]["equal_utility"]["estimate"], 2) == 1.33
+    with TemporaryDirectory() as directory:
+        out = Path(directory)
+        build.build(out)
+        index = build.markup((out / "index.html").read_text(encoding="utf8"))
+        assert len(list(out.glob("*.html"))) == 13
+        assert len(index.select("figure")) == 6 and len(index.select(".switch button")) == 8
+        assert len(index.select(".ci")) == 9
+        assert [x.text for x in index.select(".release strong")] == ["Withheld", "Brookhaven"]
+        assert [x.text for x in index.select(".energy b:last-child")] == ["0.000673%", "5.466%"]
+        assert "Team lead: @PritishSaha92" in index.get_text()
+        assert not index.select('script[src^="http"],iframe')
+        try:
+            build.build(out)
+        except ValueError as error:
+            assert "empty output" in str(error)
+        else:
+            raise AssertionError("Build accepted a nonempty destination")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Enable Python assertions for the release checks")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--audit", type=Path)
+    parser.add_argument("--graded", type=Path, help="Optional graded paired input JSONL")
+    args = parser.parse_args()
+    check_site(args.graded)
+    if args.audit:
+        check_audit(args.audit)

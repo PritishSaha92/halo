@@ -1,0 +1,53 @@
+{
+  "context_id": "hotpot:5ab56ed0554299637185c597/a0",
+  "method": "Linear interpolation of the frozen branch curves at the stated confidence. Rows use zero-based training_row in the export audit. Both vectors use the action order below.",
+  "action_order": [
+    "ANSWER",
+    "CHECK",
+    "SEARCH",
+    "ABSTAIN"
+  ],
+  "calibration_sha256": {
+    "base": "4165aafb52496910dfd6d54f821dde2c16907ae62b176e80f5f8a0a58d5aa6a3",
+    "mean_center-final": "5be9483bfd0b6b884e87ac481b40ea0355ddc12218f9f0525a57d98ccbdaba0b"
+  },
+  "confidence": [
+    [
+      0.78,
+      0.13636363636363635
+    ],
+    [
+      0.7,
+      0.11904761904761904
+    ],
+    [
+      0.99,
+      0.9198473282442748
+    ]
+  ],
+  "groups": [
+    {
+      "row": 7,
+      "utilities": [
+        0.0,
+        -0.00975,
+        -0.00415,
+        0.0
+      ]
+    },
+    {
+      "row": 0,
+      "utilities": [
+        0.0,
+        -0.0041,
+        0.94485,
+        0.0
+      ]
+    }
+  ],
+  "shares": [
+    6.733523747513698e-06,
+    0.05465539967115197
+  ],
+  "grpo_sha256": "ef6677f4bae39c96af08251842b9da2e5a7a446efdfb9ad367893b3ce5efc647"
+}

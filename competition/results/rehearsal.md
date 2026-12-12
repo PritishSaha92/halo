@@ -56,3 +56,17 @@ SEED=20261210
 ```
 
 The base smoke test used 16 answerable application examples and four format examples, including the three above. All 20 completed in 167.71 evaluator seconds. The automated grader marked 12 right, two wrong and six withheld. Its two misses were “The Nile River” versus “Nile” and “south tank” versus “south”. These natural-language variants expose strict matching limitations. The keys and scores were retained as run. This small diagnostic checks file handling across families. It supplies no estimate of independent generalization.
+
+## Training recipe checks
+
+The [Halo GPT-OSS cookbook](https://whitecircle.com/halo/docs/cookbooks/halo-gpt-oss-cookbook) describes several layouts and training objectives. These runs used offline action groups, with all four rewards supplied before training. They required no online rollout server. The [training command](../release/REPRODUCE.md) resolves the dataset and policy template for this task.
+
+- **Base and hardware.** All seven training runs used the same 20B BF16 revision, Halo 1.3.1 and eight B200s per node. The loaded layers used grouped matrix multiplication, four experts per rank and top-four routing. The trainer used FlashAttention 4 and retained the pretrained attention sinks. The rank-32 adapters targeted the query and value projections only. The frozen experts require no adapter merge.
+- **Supervision.** The policy template has SHA-256 `e3b2abb21eebd7612a55bce19d3b246b4eeba752099e6877b4d230467bfddbd8`. SFT consumed precomputed token IDs and labels. Only the closed final-channel marker, action and return token contributed to the loss. The reader verified 11,111 rows including 11 long maths inputs. The first batch probe in each SFT run found seven supervised tokens in the sampled row. The trainer and all six live runs agreed on the template digest. The [serving comparison](writeup-draft.md#where-the-result-could-fail) still has numerical limitations.
+- **Router.** All arms used `moe_balancing: none`. SFT had router logits off. Offline GRPO requested router logits, which cost memory, but computed the objective from action log probabilities without adding the model's router loss. The checkpoint's 0.9 coefficient was inactive. No expert balancing was applied.
+- **Regularization.** The SFT adapter modules logged dropout probability 0.05. The offline GRPO trainer zeroed it after wrapping the model, including in R-z. Keep the original trainer defaults when reproducing these runs. Matching dropout across methods would require a separate experiment.
+- **Recovery.** The three SFT runs finished at 348 updates each. The three R-m runs and the single R-z run finished at 1,390 each. R-m seed 0 resumed from 1,325 after reaching 1,335. The ten replayed steps count once in the final history.
+
+## Interpreting server shutdown
+
+The base runs at generation seeds 20261211 and 20261212 and the short base rehearsal logged `EngineDeadError` during server teardown after request processing completed. All three had complete decision files and verified scores. The live summaries use the original receipts. The separate full rehearsal still changed 15 action choices.

@@ -104,7 +104,7 @@ Only 625 of 11,111 groups had a maximum minus minimum utility below 0.05. They a
 
 *Exploratory hypothesis.* When a single CHECK or SEARCH outcome decides a near tie, z-normalization may amplify a chance difference that mean centering leaves small. The data do not establish how frequently the rankings reverse on repetition. With R-z available only at seed 0, the R-m minus R-z utility difference of +0.01439 [−0.00759, +0.03737] remains unresolved.
 
-SFT learned one hard label, with ANSWER comprising 8,123 of 11,111 targets. GRPO received all four utilities. The comparison supports these recipes at their measured settings. It cannot distinguish the value of richer supervision from the optimizer's contribution.
+SFT learned one hard label, with ANSWER comprising 8,123 of 11,111 targets. GRPO received all four utilities. The [recipe checks](rehearsal.md#training-recipe-checks) also showed a difference in regularization. SFT used 5% LoRA dropout. Halo disabled dropout for both offline GRPO variants. The paired result compares the complete recipes. It cannot separate the contributions of richer supervision, dropout and the optimizer.
 
 ## 6. Five predictions, including the misses
 

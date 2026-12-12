@@ -39,6 +39,8 @@ def check_audit(path):
             ticks = [round(x * 20000) for x in u]
             near = max(ticks) - min(ticks) < 1000
             if near:
+                assert r["utilities"]["ANSWER"] == r["utilities"]["ABSTAIN"] == 0
+                assert r["utilities"]["CHECK"] < 0 and r["utilities"]["SEARCH"] < 0
                 ids.add(r["context_id"].rsplit("/a", 1)[0])
                 status = r["branch_status"]["SEARCH"]
                 errors[status] = errors.get(status, 0) + 1
@@ -149,7 +151,23 @@ def check_site(graded):
         ]
         assert [el.text for el in index.select(".exclusive b")] == ["749", "327"]
         assert len(index.select(".sidenote")) == 6
-        assert len(index.select("#what-i-learned + .scroll tbody tr")) == 5
+        assert index.select_one("#what-i-learned + p")
+        assert index.select_one("#why-train-on-all-four-scores-instead-of-one-label")
+        rows = index.select("#live-scores-costs-and-runtime tbody tr")
+        for i, policy in enumerate(("base", "mean_center-final")):
+            metrics = live["global_metrics"]["all"][policy]
+            minutes = sum(run[policy]["seconds"] for run in live["runs"].values()) / 60
+            assert [row.select("td")[i + 1].text for row in rows] == [
+                f"{metrics['release']:,}",
+                f"{metrics['coverage']:.2%}",
+                f"{metrics['released_error']:.2%}",
+                str(metrics["SEARCH"]),
+                str(metrics["lookups"]),
+                f"{metrics['first_tokens']:,}",
+                f"{metrics['extra_tokens']:,}",
+                f"{metrics['utility']:.6f}",
+                f"{minutes:.2f}",
+            ]
         assert [el.text for el in index.select(".effect dd")] == ["+34", "+3", "+24,128", "+122"]
         assert [el.text for el in index.select(".bin-rate b")] == ["6.67%", "5.15%"]
         assert [el.text for el in index.select(".net")] == ["−0.02515 utility", "+0.94540 utility"]

@@ -617,12 +617,12 @@ def enrich(doc):
             "I fitted a curve on 450 calibration questions. For first answers, a stated 78% maps to 13.6%. Checks and searches have their own curves.",
         ),
         (
-            "I chose TriviaQA",
+            "I ran both policies on the same 1,500",
             "Counting live attempts",
-            "I ran 1,500 questions at three generation seeds. Each policy faced the same 4,500 attempts, including 366 forced abstentions.",
+            "Each family contributed 500 questions. With three runs per question, each family had the same weight in the averages.",
         ),
         (
-            "Brookhaven was",
+            "I picked Telescope Hill because",
             "Why two attempts?",
             "Two first answers let me compare decisions on the same question. Both attempts share one search result, so I kept them together when resampling.",
         ),
@@ -639,7 +639,7 @@ def enrich(doc):
         (
             "The error targets",
             "Same totals, different decisions",
-            "In a separate rerun, 15 actions changed. Four correct answers disappeared and four others took their place. The original run counts toward the reported result.",
+            "The action changed on 15 of 1,374 eligible attempts, even though the inputs and action token IDs matched. I kept the original run in the reported mean.",
         ),
     )
     for i, (prefix, title, note) in enumerate(notes, 1):

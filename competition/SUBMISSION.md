@@ -1,20 +1,29 @@
-# When should a language model verify its answer?
+# When should a language model trust its own answer?
 
-**ft-gpt-oss** on `unsloth/gpt-oss-20b-BF16`
 Team lead: @PritishSaha92
-Intended public branch: `submission`
+
+| Track | Model | Public fork branch |
+|---|---|---|
+| `ft-gpt-oss` | `unsloth/gpt-oss-20b-BF16` | `submission` |
 
 ## What changed
 
-I trained an adapter to make one decision after gpt-oss proposes an answer. Should it keep the answer, check it, search for evidence or abstain? The frozen model still writes every answer. I used Halo offline GRPO with all four action utilities. Following [Liu et al. (Dr. GRPO)](https://arxiv.org/abs/2503.20783), I subtracted the group mean without dividing by the reward standard deviation. I kept Halo’s length treatment.
+I trained an adapter to decide what to do with an answer that gpt-oss has already written. It can keep the answer, ask for a second look, search Wikipedia or abstain. The frozen model writes every answer, including any revision.
+
+For each example I gave Halo's offline GRPO trainer the measured utility of all four actions. I borrowed one idea from [Liu et al. (Dr. GRPO)](https://arxiv.org/abs/2503.20783). I subtracted the group mean without dividing by the reward standard deviation, so a narrow win carried less weight. I kept Halo's treatment of response length.
 
 ## Live result
 
-Mean utility increased from 0.06725336666666666 to 0.29036307777777776 on one B200 per invocation. Each policy saw the same 1,500 questions with generation seeds 20261210, 20261211 and 20261212. The release threshold was 0.75. The [run summaries](results/live-test.json) include each measured point, hashes, usage and elapsed time. The comparison with the prompted base alone cannot identify the effect of the optimizer. Results depend on the specified error and intervention costs.
+| Policy | Mean utility per question |
+|---|---:|
+| Prompted base | 0.06725336666666666 |
+| Trained policy | 0.29036307777777776 |
+
+I ran each policy on the same 1,500 questions at generation seeds 20261210, 20261211 and 20261212. Each run used one B200. Both policies withheld candidates below 0.75 calibrated confidence. The score charges three points for a wrong answer, so the size of the gain depends on how much a mistake costs. The [live runs](results/README.md) compare complete systems. The [paired study](results/research.md) compares training recipes on the same first answers.
 
 ## Reproduce
 
-Download the [pinned snapshots](release/SOURCES.md#assembly-from-snapshots). Restore the TriviaQA rows by upstream ID and check the file hashes. Stage the [offline package](release/REPRODUCE.md). Set POLICY to `base` or `mean_center-final` and SEED to a generation seed.
+[Assemble the inputs](release/SOURCES.md#assembly-from-snapshots), then [prepare the offline client](release/REPRODUCE.md#offline-client). Run once per seed with `POLICY=base` and once with `POLICY=mean_center-final`. Set `SEED` to the generation seed each time.
 
 ```sh
 /bundle/client/bin/python -m competition.release.evaluate --data /data --policy "$POLICY" --generation-seed "$SEED" --output "/scratch/test/$SEED/$POLICY"
@@ -22,7 +31,7 @@ Download the [pinned snapshots](release/SOURCES.md#assembly-from-snapshots). Res
 
 ## Sources and platforms
 
-The [source notes](release/SOURCES.md) and cards cover model, question and corpus provenance. Hugging Face Jobs ran the BF16 branch generator. On Modal, the overnight replication used 107 min 54 s on eight B200s and 19 min 1 s on one B200. The six live evaluations each used one B200. Nebius Token Factory ran `openai/gpt-oss-120b` on 578 calibration alias cases. Those grades affected training rewards through calibration. The manifest lists the coding agents.
+Hugging Face Jobs generated the candidate answers. The overnight replication on Modal used eight B200s for 107 min 54 s and one B200 for 19 min 1 s. On Nebius Token Factory, `openai/gpt-oss-120b` reviewed 578 calibration cases for answer aliases. Those judgments affected the confidence curves used to compute training rewards. The [source notes](release/SOURCES.md) cover the models and data. The [manifest](submission.yaml) lists the coding agents.
 
 ## Acknowledgment
 

@@ -1,10 +1,12 @@
 # What changed on identical first answers?
 
-The [live runs](README.md) compare the selected policy with the prompted base. Here I compare mean-centered offline GRPO (R-m) with supervised fine-tuning (SFT). I used the same 1,500 questions, but saved two initial attempts per question and the outcomes of all available actions. The policies could see the current candidate and its stated confidence along with the question, action menu and costs. I used the saved outcomes to grade their choices afterwards.
+I wanted to compare two ways of teaching the policy when to verify. Supervised fine-tuning (SFT) gives it a single action to imitate. Mean-centered offline GRPO (R-m) gives it the measured utility of all four actions.
 
-Each policy faced 3,000 decisions, including 226 unusable first answers that forced abstention. The two attempts on each question shared one SEARCH outcome. Of 1,500 queries, 1,248 reached the index. When scoring a decision I charged for the work its chosen action would require.
+I used the same 1,500 questions as the [live evaluation](README.md) and saved two first attempts per question. At decision time each policy saw the question, candidate, stated confidence, action menu and costs. I used the saved outcomes to score its choice afterwards.
 
-## A smaller gain than on development
+The 3,000 decisions include 226 unusable first answers that forced abstention. Both attempts on each question shared a SEARCH outcome. Of 1,500 queries, 1,248 reached the index. I charged each decision for the work its chosen action would require.
+
+## How did the training recipes compare?
 
 | Training seed | SFT utility | R-m utility | R-m minus SFT [95% interval] | Correct, SFT to R-m | Wrong, SFT to R-m |
 |---|---:|---:|---:|---:|---:|
@@ -40,7 +42,7 @@ I chose checkpoints on development data before opening the test set. For R-m see
 | Replace CHECK and SEARCH with ANSWER | 0.28533 | +0.00590 [-0.01027, +0.02194] |
 | Z-normalized GRPO at seed zero | 0.27684 | +0.01439 [-0.00759, +0.03737] |
 
-The final R-m adapter from seed 0 scored 0.29123. The strongest deployable control on development was a supervised router that also knew the task family. The interval for the difference includes zero, and on multi-hop questions that router led by 0.02098.
+The final R-m adapter from seed 0 scored 0.29123. The strongest control I found on the development set was a supervised router that also knew the task family. Its overall difference from R-m was too small to resolve on test. On multi-hop questions the router led by 0.02098.
 
 The adapter outperformed a random allocation with the same action frequencies. When I kept its abstentions and replaced only CHECK and SEARCH with ANSWER, the difference was small and uncertain. Those comparisons answer different questions. A policy can choose well when to abstain even if its checks and searches add little.
 
@@ -86,6 +88,6 @@ I compared the two scoring engines on 57 eligible development decisions per poli
 
 ## Revaluing the recorded choices
 
-In this exploratory calculation, I held the policies, release threshold and verification costs fixed. Across 9,000 paired decisions R-m delivered 233 fewer correct answers and 189 fewer wrong ones than SFT. Including verification costs, the two methods break even at an error penalty of 1.326 correct answers [95% interval 0.848, 2.072]. The point estimate exceeds the +0.005 practical margin above 1.564. Both policies trained with a penalty of three. Retraining at another penalty could change their decisions.
+Across 9,000 paired decisions R-m gave up 233 correct answers to avoid 189 mistakes. What price would make that exchange worthwhile? I kept the recorded decisions, release threshold and verification costs fixed. The estimated break-even penalty was 1.326 correct answers per mistake [95% interval 0.848, 2.072]. The estimated gain clears the +0.005 practical margin when the penalty exceeds 1.564. This calculation is exploratory. Both policies trained with a penalty of three, and a different penalty during training could change their decisions.
 
 The selected checkpoint intervened on 151 of 3,000 paired decisions, choosing SEARCH 139 times and CHECK 12 times. Keeping the first answer on those decisions would have cost 34 correct releases and avoided three errors. After accounting for verification costs, the estimated gain was +0.117 per intervention [−0.205, +0.436], or +0.00590 per decision overall. There were too few checks to conclude that checking is harmful. The [calculation](fixed-decisions.json) uses saved outcomes. The live runs recorded 247 interventions in 4,500 decisions on a different set of first attempts.

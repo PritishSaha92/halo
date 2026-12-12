@@ -13,7 +13,7 @@ for (const group of document.querySelectorAll(".switch")) {
       figure.querySelector(".focus-note").textContent = [
         "Both policies saw Babylon and a stated confidence of 0.78. The first-answer curve mapped that to 0.136.",
         "Checking produced the same answer. Searching let the reader consult a passage about Telescope Hill.",
-        "The tick marks 0.75. Only Brookhaven reached the reader."
+        "The tick marks the 0.75 threshold. The system released only Brookhaven."
       ][index];
     }
     if (figure.classList.contains("pricing")) {

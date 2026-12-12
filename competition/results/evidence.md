@@ -1,8 +1,10 @@
-# Secondary evidence stress test
+# What happens when the search results change?
 
-I tested four versions of the same search index on 150 factual and 150 multi-hop questions. I fixed both policies before changing the index. The selected policy reached the index on only 23 distinct questions, and adding distractors changed the evidence the reader saw on just ten. Utility fell by 0.02833 relative to the original index. The pointwise 95% interval sat just below zero. With several conditions and only ten questions exposed to the change, I would be cautious about generalizing that result.
+I changed the search index for 150 factual and 150 multi-hop questions. The main constraint on this experiment was how rarely the policy used it. R-m reached the index on only 23 questions. When I added distractors, the reader saw different passages on just ten.
 
-I used the same two first attempts per question in every condition and resampled whole questions to estimate the paired differences. Utility includes the cost of failed attempts. The withheld count includes voluntary abstentions, forced abstentions and candidates below the release threshold. The exposure table counts distinct questions. The other tables count decisions.
+With distractors, utility fell by 0.02833 relative to the original index. The pointwise 95% interval fell just below zero. I tried several conditions, and with only ten questions exposed to this change I'd be cautious about generalizing the result.
+
+I fixed both policies before changing the index. I kept the same two first attempts per question and resampled whole questions for the paired intervals. The exposure table counts questions. The other tables count decisions. A withheld answer can mean that the policy abstained, the first answer was unusable or a candidate fell below the release threshold. Failed attempts still count toward cost.
 
 | Policy and condition | Utility | Difference from full [95% CI] | Correct | Wrong | Withheld | Coverage | Released error | Lookups | Extra tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

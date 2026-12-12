@@ -1,6 +1,6 @@
-# Live command rehearsal and fresh question format
+# What changed when I reran the evaluator?
 
-I repeated the evaluation on one B200 with networking disabled, using the same adapter, calibration, base model, tokenizer, questions and index. I staged the inputs without previous predictions and installed the client from a local wheel bundle. The evaluator had no Hub, GitHub or grading-service keys. This checks whether the command works once the files are in place. Public download access needs a separate check.
+I reran the selected adapter on the same 1,500 questions. The totals matched, but the policy changed its mind on 15 decisions. Four questions that got a correct answer the first time went unanswered on the second run.
 
 ## Full rerun at generation seed 20261210
 
@@ -15,9 +15,11 @@ I repeated the evaluation on one B200 with networking disabled, using the same a
 | Utility | 0.302447 | 0.302564 |
 | Evaluator seconds | 1,284.3 | 1,285.3 |
 
-Although both runs returned the same number of correct and wrong answers, the top action changed on 15 decisions. All 1,374 eligible prompts had matching token hashes and action token IDs. The remaining 126 attempts forced abstention. On the 15 changes, the original gap between the two highest action scores had a median of 0.191 and a maximum of 1.026.
+I used one B200 with external networking disabled. I staged the same adapter, calibration, base model, tokenizer, questions and index, installed the client from a local wheel bundle and supplied no previous predictions or service credentials. This checks the command once the inputs are in place. It leaves anonymous downloads untested.
 
-Four correct answers were withheld on the rerun, while four previously withheld answers were released correctly. The same 46 decisions were wrong. The small increase in utility comes entirely from two fewer lookups and 1,523 fewer extra tokens, or (2 × 0.05 + 1,523 × 0.00005) / 1,500.
+All 1,374 eligible prompts had matching token hashes and action token IDs. The other 126 attempts forced abstention. On the 15 decisions that changed, the original gap between the two highest action scores had a median of 0.191 and a maximum of 1.026.
+
+Four other questions went the opposite way. The model supplied a correct answer where it had previously withheld one. The same 46 decisions were wrong. The small increase in utility comes entirely from two fewer lookups and 1,523 fewer extra tokens, or (2 × 0.05 + 1,523 × 0.00005) / 1,500.
 
 After accounting for the different template and adapter paths, the two deployments had identical recorded settings. I haven't isolated the source of the score differences. I kept the original measurement in the [three-seed comparison](README.md) and report this repeat separately.
 
@@ -29,7 +31,7 @@ After accounting for the different template and adapter paths, the two deploymen
 
 ## Bring your own questions
 
-Use a separate copy of the [assembled data](../release/SOURCES.md) at `/data`. Replace only the two files under `fresh/`. Keep the original primary files intact. Use new IDs and disjoint questions. Predeclare acceptable answers before generating any responses. UTF-8 JSON Lines requires one object per line. The optional `split` field is `fresh`.
+Work on a separate copy of the [assembled data](../release/SOURCES.md#assembly-from-snapshots) mounted at `/data`. Replace only `fresh/questions.jsonl` and `fresh/gold.jsonl`. Choose new IDs and questions outside the original set. Save one UTF-8 JSON object per line. If you include the optional `split` field, set it to `fresh`.
 
 For factual questions, list acceptable variants in `aliases` alongside the canonical `answer` before inference. For example, if both "United States" and "USA" are valid, put one in `answer` and the other in `aliases`. Multi-hop grading uses normalized exact match against the single reference, so specify the desired answer form in the question. Keep keys separate and unchanged once generation starts.
 
@@ -57,7 +59,7 @@ SEED=20261210
 /bundle/client/bin/python -m competition.release.evaluate --data /data --cohort fresh --policy "$POLICY" --generation-seed "$SEED" --output "/scratch/fresh/$SEED/$POLICY"
 ```
 
-The base smoke test used 16 answerable application examples and four format examples, including the three above. All 20 completed in 167.71 evaluator seconds. The automated grader marked 12 right, two wrong and six withheld. Its two misses were "The Nile River" versus "Nile" and "south tank" versus "south". These natural-language variants expose strict matching limitations. The keys and scores were retained as run. This small diagnostic checks file handling across families. It supplies no estimate of independent generalization.
+I tried the base model on 16 answerable application questions and four format examples, including the three above. All 20 finished in 167.71 seconds. The grader counted 12 correct, two wrong and six withheld. It rejected "The Nile River" for "Nile" and "south tank" for "south". I kept the original keys and scores. I used these cases to check file handling and grading across families, so I wouldn't use the score to estimate performance on new questions.
 
 ## Training recipe checks
 
@@ -72,6 +74,6 @@ The [Halo GPT-OSS cookbook](https://whitecircle.com/halo/docs/cookbooks/halo-gpt
 
 ## Interpreting timing and shutdown
 
-All six official vLLM server logs recorded Triton compilation during inference. The evaluator clock includes these costs. The reported elapsed times describe the complete workload on staged inputs. Warm throughput could differ.
+Triton compiled kernels during inference in all six vLLM runs. The reported times include that work. A server that has already compiled those kernels may run faster.
 
 The base runs at generation seeds 20261211 and 20261212 and the short base rehearsal logged `EngineDeadError` during server teardown after request processing completed. All three had complete decision files and verified scores. The live summaries use the original receipts. The separate full rehearsal still changed 15 action choices.

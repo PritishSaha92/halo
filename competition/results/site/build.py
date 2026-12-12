@@ -88,7 +88,7 @@ def decision():
         <path d="M300 0 Q300 16 267 16 L174 17 Q150 17 150 40 M144 33 L150 41 156 33"/>
         <path d="M300 0 Q300 16 333 16 L426 15 Q450 15 450 40 M444 33 L450 41 456 33" stroke="#00675e"/>
       </svg><div class="routes">{"".join(lanes)}</div>
-      <p class="focus-note" aria-live="polite">The tick marks 0.75. Only Brookhaven reached the reader.</p>
+      <p class="focus-note" aria-live="polite">The tick marks the 0.75 threshold. The system released only Brookhaven.</p>
       <details><summary>See all four actions and their costs</summary>
       <table><thead><tr><th>Action</th><th>Stated</th><th>Calibrated</th>
       <th>Extra tokens</th><th>Lookups</th><th>Delivered</th><th>Utility</th></tr></thead>
@@ -133,7 +133,7 @@ def intervals(rescue):
     d = read("paired.json")
     rows = []
     if rescue:
-        title = "How much more often did R-m search when it could correct an error?"
+        title = "When a search could fix a mistake, did R-m use it?"
         subtitle = "02 &nbsp; Paired test · SEARCH choices"
         low, high, scale, digits = -10, 40, 100, 2
         ticks = [-10, 0, 10, 20, 30, 40]
@@ -147,7 +147,7 @@ def intervals(rescue):
                 f"{x['selected_nonrescue_slots']}/{group['nonrescue_slots']}"
             )
             rows.append((label, num, x["rescue_minus_nonrescue_selection_rate"]))
-        desc = "Counts show search choices among correctable errors first, then among other errors."
+        desc = "The first fraction counts searches on mistakes that a search could fix. The second covers the other mistakes."
     else:
         title = "Utility difference by training seed"
         subtitle = "03 &nbsp; Paired test · R-m minus SFT"
@@ -203,7 +203,7 @@ def sensitivity():
     <line class="rule" x1="300" x2="300" y1="106.06" y2="200" stroke="#00675e" stroke-dasharray="5 5"/>
     <circle class="price-dot" cx="300" cy="106.06" r="8" fill="#00675e" stroke="white" stroke-width="2"/></svg>
     <div class="prices" aria-live="polite">{"".join(f'<p data-option="{i}" data-value="{v["estimate"]}">Penalty {v["penalty"]:g} · <b>{signed(v["estimate"], 5)}</b> utility per decision</p>' for i, v in enumerate(vals[j] for j in (30, 60, 120)))}</div>
-    <p>Same 233 fewer correct and 189 fewer wrong deliveries at every penalty. Training used 3.</p></figure>"""
+    <p>R-m gave up 233 correct answers to avoid 189 mistakes. Only the price changes here. Both policies trained at 3.</p></figure>"""
 
 
 def normal():
@@ -400,7 +400,7 @@ def build(out):
                 1,
             )
         else:
-            text = text.replace("<header><small>HALO / GPT-OSS-20B &middot; PRIVATE REPLAY</small>", "<header>" + back)
+            text = text.replace("<header><small>HALO / GPT-OSS-20B &middot; RECORDED CASES</small>", "<header>" + back)
             text = text.replace("#f8f6f1", "white").replace(
                 "</style>", "select{max-width:100%}body{overflow-wrap:anywhere}</style>"
             )

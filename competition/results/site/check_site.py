@@ -184,6 +184,10 @@ def check_site(graded):
             assert point[1:] == [row["estimate"], *row["ci95"]]
         assert points[-1][0] == float(slider["max"])
         assert index.select_one("details#how-to-reproduce #provenance")
+        downloads = index.find("summary", string="Figure downloads and data").parent
+        numbered = [a["href"] for a in downloads.select("a") if a.text[0].isdigit()]
+        assert numbered == ["figure-1.png", "figure-2.png", "#paired-by-seed", "figure-4.png"]
+        assert downloads.select_one('a[href="figure-3.png"]').text == "Exploratory penalty sensitivity"
         assert len(index.select(".ci")) == 9
         assert [x.text for x in index.select(".energy b:last-child")] == ["0.000673%", "5.466%"]
         assert "Team lead: @PritishSaha92" in index.get_text()

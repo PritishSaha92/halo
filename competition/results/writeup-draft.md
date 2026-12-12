@@ -12,7 +12,7 @@ On a HotpotQA question about Telescope Hill, the prompted model spent 503 tokens
 
 [Try the 24 recorded examples](explorer.html) to see how often you'd make the same call.
 
-I picked Telescope Hill after scoring and paraphrased the question here. The other tabs show everyday examples from the demo, including a case where the trained policy withheld a perfectly good answer about a pendulum.
+I picked Telescope Hill after scoring and paraphrased the question here. For a case where the trained policy withheld a correct answer, try the pendulum question in the demo.
 
 ## Where the improvement came from
 

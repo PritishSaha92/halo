@@ -778,8 +778,8 @@ def render(src, name, out):
         links = markup(
             "<details><summary>Figure downloads and data</summary>"
             '<p><a href="figure-1.png">1. Live deliveries</a> · <a href="figure-2.png">2. Search choices</a>'
-            ' · <a href="#paired-by-seed">3. Paired seeds</a> · <a href="figure-3.png">3. Penalty sensitivity</a>'
-            ' · <a href="figure-4.png">4. Advantage weights</a></p>'
+            ' · <a href="#paired-by-seed">3. Paired seeds</a> · <a href="figure-4.png">4. Advantage weights</a></p>'
+            '<p><a href="figure-3.png">Exploratory penalty sensitivity</a></p>'
             '<p><a href="live-test.json">Live runs</a> · <a href="paired.json">Paired estimates</a>'
             ' · <a href="fixed-decisions.json">Fixed decisions</a> · <a href="site/example.json">Worked examples</a></p></details>'
         )

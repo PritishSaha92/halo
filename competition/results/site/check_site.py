@@ -87,10 +87,10 @@ def check_site(graded):
         build.build(out)
         index = build.markup((out / "index.html").read_text(encoding="utf8"))
         assert len(list(out.glob("*.html"))) == 13
-        assert len(index.select("figure")) == 8 and len(index.select(".switch button")) == 8
+        assert len(index.select("figure")) == 8 and len(index.select(".switch button")) == 7
         assert not index.select("details figure")
-        assert len(index.select(".lesson [data-step]")) == 4
-        assert len(index.select(".instruction p")) == 8
+        assert len(index.select(".lesson [data-step]")) == 5
+        assert len(index.select(".instruction p")) == 5
         assert [v.text for v in index.select(".variants dd")] == [
             "1,138",
             "94",
@@ -120,6 +120,29 @@ def check_site(graded):
                         metrics["forced"] if action == "ABSTAIN" else 0
                     )
         assert [v.text for v in index.select("#transitions tr[data-outcome=total] td")] == ["1,497", "1,919", "+422"]
+        assert [int(td.text.replace(",", "")) for td in index.select(".nine td")] == [
+            1082,
+            13,
+            107,
+            9,
+            66,
+            220,
+            678,
+            71,
+            2254,
+        ]
+        assert [el.text for el in index.select(".exclusive b")] == ["749", "327"]
+        assert len(index.select(".sidenote")) == 6
+        assert len(index.select("#what-i-learned + .scroll tbody tr")) == 5
+        assert [el.text for el in index.select(".effect dd")] == ["+34", "+3", "+24,128", "+122"]
+        assert [el.text for el in index.select(".bin-rate b")] == ["6.67%", "5.15%"]
+        assert [el.text for el in index.select(".net")] == ["−0.02515 utility", "+0.94540 utility"]
+        assert len(index.select(".calibrate")) == 1
+        assert len(index.select(".mark")) == 8
+        for box in index.select(".mark"):
+            values = json.loads(box["data-values"])
+            assert len(values) == 5
+            assert all(0 <= v <= 100 for _, v in values)
         scenes = index.select(".pathway .scene")
         assert len(scenes) == len(index.select(".case-picker button")) == 4
         assert index.select_one(".pathway .pause")
@@ -131,7 +154,7 @@ def check_site(graded):
             [(503, 92), (85, 0), (0, 126), (0, 0)],
             strict=True,
         ):
-            assert len(scene.select(".focus-note span")) == 3
+            assert len(scene.select(".focus-note span")) == 4
             assert tuple(x.text for x in scene.select(".choose strong")) == actions
             assert tuple(x.text for x in scene.select(".release strong")) == answers
             assert tuple(int(x.text.split()[0]) for x in scene.select(".choose span")) == costs

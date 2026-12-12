@@ -28,11 +28,13 @@ I awarded one point for a correct answer, deducted three for a mistake and gave 
 
 ### How could it abstain more and answer more?
 
-When I matched the runs by question and seed, I found 930 attempts where the base tried to answer but fell below the threshold. R-m had just 231. Subtract the 257 extra abstentions and 20 extra failed actions from that difference of 699 and you get the 422 extra answers.
+On 749 attempts, R-m gave an answer where the base stayed quiet. On 327 it did the reverse. That's where the extra 422 answers came from.
 
 [Explore the matched decisions](site/transitions.csv)
 
-Maths accounts for 520 of the 567 extra correct answers. Look at the 590 cases where the base abstained and R-m kept its first answer. Readers got 528 right answers, 19 mistakes and nothing on the other 43. Across all maths attempts, mistakes rose by 25.
+Why did that happen despite the extra abstentions? The base tried to answer but fell below the confidence threshold 930 times. R-m did that only 231 times. Those 699 fewer withholdings outweighed 257 extra abstentions and 20 extra failed actions.
+
+The biggest change was in maths. R-m delivered 520 more correct answers and made 25 more mistakes. On the 590 attempts where the base abstained and R-m kept its first answer, readers got 528 right answers, 19 mistakes and nothing on the other 43.
 
 On factual questions, R-m often went the other way. It abstained 173 times when the base chose ANSWER, avoiding 109 mistakes at the cost of 26 correct answers. The other 38 stayed hidden either way.
 
@@ -75,7 +77,7 @@ In an exploratory replay I kept every R-m abstention, replaced 139 searches and 
 
 [Compare verification on and off](fixed-decisions.json)
 
-Those 151 interventions added 34 correct answers and three mistakes. After costs, the gain across 3,000 attempts was **+0.00590 per decision**. The 95% interval spans −0.01027 to +0.02194, so I don't know whether verification would pay off on another set of questions.
+Those 151 interventions helped on balance, but the interval includes zero. I don't know whether checking and searching would pay off on another set of questions.
 
 ### Could a simpler policy do as well?
 
@@ -99,7 +101,7 @@ I shuffled R-m's actions within each family, preserving how often it chose each 
 
 ## Did the policy know when to search?
 
-I grouped wrong first answers by confidence. Within each group, did R-m search more often on mistakes a search could fix?
+I grouped wrong first answers by calibrated confidence. Within each group, did R-m search more often on mistakes a search could fix?
 
 [![Frequency of SEARCH on correctable and other first mistakes, by confidence](figures/figure-2.png)](figures/figure-2.png)
 
@@ -170,9 +172,9 @@ Scaling raised the mean absolute advantage from 0.544 to 0.770. These numbers de
 
 ## Where the result could fail
 
-I'd be careful about attributing the SFT result to the training objective alone. I used 5% adapter dropout for SFT and none for GRPO. SFT also hit the gradient clipping threshold more often.
-
 The error targets didn't always hold up. A cutoff targeting 5% error on calibration questions gave 7.77% on the paired test, with 42.47% coverage.
+
+I also saw small differences between the training and serving engines. Even rerunning the same serving command changed some individual decisions. The totals alone would have hidden that.
 
 ### Training differences and missed error targets
 
@@ -208,7 +210,17 @@ I tried the two policies on 24 short requests, including a gallery floor plan, a
 
 Coding agents drafted these cases. I recorded the two systems on a B200. The first answers differed in six cases and the stated confidence alone differed in another five. The demo replays those responses in your browser.
 
-## What I'd try next
+## What I learned
+
+| Question | What the experiments showed |
+|---|---|
+| Did readers get better answers? | On the live test, 12.6 more correct answers and 3.2 fewer mistakes per 100 attempts. |
+| How much did verification add? | Keeping abstentions fixed, the estimated gain was +0.00590 per decision. The interval includes zero. |
+| Did R-m beat SFT? | Yes, by +0.03515 on average across three training seeds. The recipes also differed in dropout and clipping. |
+| Did scaling the advantages help? | One R-z seed leaves that unresolved. |
+| Could a simpler router do as well? | The selected checkpoint's lead over the router was too uncertain to tell. |
+
+### What I'd try next
 
 I'd use R-m over the prompted model at a three-point penalty. What surprised me was how close I got just by keeping its abstentions. I'm less sure that I'd choose it over the simpler router.
 

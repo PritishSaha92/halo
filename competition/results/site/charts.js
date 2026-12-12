@@ -8,7 +8,7 @@ function replay(figure, select) {
   const cases = figure.querySelectorAll("[data-case]");
   const source = figure.querySelector(".source");
   const original = source.textContent;
-  const dwell = [4000, 3700, 4800];
+  const dwell = [3600, 4600, 3800, 4600];
   let playing = !reduced.matches;
   let visible = false;
   let timer, started, remaining;
@@ -70,14 +70,14 @@ function replay(figure, select) {
   });
   reduced.addEventListener("change", () => {
     playing = false;
-    step(2);
+    step(3);
   });
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= 0.3;
     sync();
   }, { threshold: [0, 0.3] }).observe(figure);
   document.addEventListener("visibilitychange", sync);
-  step(playing ? 0 : 2);
+  step(playing ? 0 : 3);
 
   return (index) => {
     playing = false;
@@ -119,20 +119,11 @@ for (const group of document.querySelectorAll(".switch")) {
   const buttons = group.querySelectorAll("button");
   const options = figure.querySelectorAll("[data-option]");
   function select(index) {
-    const previous = figure.dataset.state;
     figure.dataset.state = index;
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.view === index));
     }
     for (const option of options) option.hidden = option.dataset.option !== index;
-    if (figure.classList.contains("norm") && previous !== index && !reduced.matches) {
-      const before = options[previous].querySelectorAll(".vector i");
-      options[index].querySelectorAll(".vector i").forEach((bar, i) => {
-        const start = before[i].style;
-        bar.animate([{ left: start.left, width: start.width },
-          { left: bar.style.left, width: bar.style.width }], {duration: 420, easing: "ease-out"});
-      });
-    }
   }
   let choose = select;
   if (figure.classList.contains("pathway")) choose = replay(figure, select);
@@ -164,6 +155,26 @@ function explore(figure) {
       row.cells[2].textContent = format(b);
       row.cells[3].textContent = (b > a ? "+" : "") + format(b - a);
     }
+    const index = outcome => outcome === "correct" ? 0 : outcome === "wrong" ? 1 : 2;
+    const matrix = Array.from({length: 3}, () => [0, 0, 0]);
+    for (const row of subset) matrix[index(row[4])][index(row[5])] += Number(row[6]);
+    const values = matrix.flat();
+    figure.querySelectorAll(".nine td").forEach((cell, i) => cell.textContent = format(values[i]));
+    const [[,, priorRight], [fixed, wrong, avoided], [right, errors]] = matrix;
+    const counts = [[right, errors], [priorRight, avoided]];
+    figure.querySelectorAll(".exclusive").forEach((bar, i) => {
+      const [x,y] = counts[i];
+      bar.querySelector("b").textContent = format(x + y);
+      bar.querySelector("span").textContent = x + " correct and " + y + " wrong";
+      bar.querySelectorAll("i").forEach((item,j) => item.style.width = counts[i][j] / 8 + "%");
+    });
+    const gained = right + errors, lost = priorRight + avoided;
+    const delta = gained - lost;
+    figure.querySelector(".balance b").textContent = gained + " − " + lost + " = "
+      + (delta < 0 ? "−" : "") + Math.abs(delta) + " answers";
+    figure.querySelector(".balance p").textContent = "Of the " + (fixed + wrong + avoided)
+      + " mistakes the base released, R-m withheld " + avoided + ", corrected " + fixed
+      + " and was also wrong on " + wrong + ".";
     const matches = subset.filter(row => row[2] === from.value && row[3] === to.value);
     const total = size(matches);
     const output = figure.querySelector("output");
@@ -226,6 +237,17 @@ function walkthrough(figure) {
     for (const group of figure.querySelectorAll(".instruction")) {
       Array.from(group.children).forEach((p, i) => p.setAttribute("aria-hidden", String(i + 1 !== phase)));
     }
+    for (const bar of figure.querySelectorAll(".mark")) {
+      const [label, end] = JSON.parse(bar.dataset.values)[phase - 1];
+      const origin = phase === 5 ? 0 : 50;
+      bar.querySelector("span").textContent = phase === 5 ? label.replace("+", "") : label;
+      const stem = bar.querySelector("i");
+      stem.style.width = Math.abs(end - origin) + "%";
+      stem.style.left = Math.min(end, origin) + "%";
+    }
+    for (const basis of figure.querySelectorAll(".basis")) {
+      basis.textContent = JSON.parse(basis.dataset.labels)[phase - 1];
+    }
     if (phase === steps.length) stop();
   }
   steps.forEach((button, i) => button.addEventListener("click", () => {
@@ -247,9 +269,25 @@ function walkthrough(figure) {
   show(1);
 }
 
+const entrance = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add("entered");
+    entrance.unobserve(entry.target);
+  }
+}, {threshold: 0.25});
+document.querySelectorAll(".worked").forEach(el => entrance.observe(el));
+
 document.querySelectorAll("#transitions").forEach(explore);
 document.querySelectorAll("#verification").forEach(compare);
 document.querySelectorAll(".norm").forEach(walkthrough);
+
+const wide = window.matchMedia("(min-width: 1380px)");
+function positionNotes() {
+  document.querySelectorAll(".sidenote details").forEach(note => note.open = wide.matches);
+}
+wide.addEventListener("change", positionNotes);
+positionNotes();
 
 function revealAnchor() {
   const target = document.getElementById(location.hash.slice(1));

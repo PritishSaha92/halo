@@ -1,0 +1,52 @@
+{
+  "action_rewards": 44444,
+  "best_minus_second_best_utility": {
+    "exact_ties_for_best": 3091,
+    "mean": 0.28758386283862836,
+    "median": 0.0046,
+    "p90": 0.9463
+  },
+  "checked_against_native": false,
+  "eligible_groups": 11111,
+  "export_manifest_sha256": "14d4ff554624d88af90be2bdb05b12d889091211988f07fa637457d50fc0f535",
+  "export_revision": "1bac61d462457ca53ac2a55898b3fd3c07e37925",
+  "forced_abstentions_excluded": 889,
+  "groups_at_cutoff": 0,
+  "groups_at_or_above_cutoff": 10486,
+  "groups_below_cutoff": 625,
+  "groups_with_equal_utilities": 0,
+  "grpo_sha256": "ef6677f4bae39c96af08251842b9da2e5a7a446efdfb9ad367893b3ce5efc647",
+  "methods": {
+    "mean_center": {
+      "fraction_at_or_above_cutoff": 0.9999932664762525,
+      "fraction_below_cutoff": 6.733523747513698e-06,
+      "mean_absolute_advantage_per_completion": 0.5437243486184862,
+      "squared_advantage_at_or_above_cutoff": 28312.856358776247,
+      "squared_advantage_below_cutoff": 0.19064657437500002,
+      "total_squared_advantage": 28313.04700535062
+    },
+    "z_norm": {
+      "fraction_at_or_above_cutoff": 0.9453446003288482,
+      "fraction_below_cutoff": 0.05465539967115197,
+      "mean_absolute_advantage_per_completion": 0.7696327701775406,
+      "squared_advantage_at_or_above_cutoff": 31416.866775292372,
+      "squared_advantage_below_cutoff": 1816.376175863942,
+      "total_squared_advantage": 33233.24295115631
+    }
+  },
+  "normalization": {
+    "advantage_clip": [
+      -10,
+      10
+    ],
+    "z_norm_ddof": 1,
+    "z_norm_epsilon": 0.0001
+  },
+  "schema": "halo-offline-grpo-advantage-report-v1",
+  "scope": "One pass over unique eligible training contexts before token aggregation or optimizer updates.",
+  "spread_cutoff_exclusive": 0.05,
+  "trainer_settings": {
+    "best_completion_emphasis": 0.0,
+    "drop_degenerate_groups": false
+  }
+}

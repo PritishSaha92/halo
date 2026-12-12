@@ -11,7 +11,7 @@ tags:
 
 # Choosing when to verify with gpt-oss-20b
 
-White Circle Halo Competition · GPT-OSS post-training track · Model card draft
+White Circle Halo Competition · GPT-OSS post-training track · Model card
 
 This rank-32 LoRA adapter chooses one action after the frozen answerer proposes an answer and states its confidence. The four actions keep the answer (ANSWER), request one review (CHECK), retrieve evidence and read it (SEARCH), or withhold the answer (ABSTAIN). The frozen model performs the actual answering, reviewing, querying and reading. The adapter serves only the decision step.
 
@@ -41,3 +41,7 @@ Each row aggregates 4,500 decisions on the same 1,500 questions. The calibrated 
 ## Interpretation and limits
 
 On the 900 development-selection slots this checkpoint delivered 376 correct and 40 wrong answers. The other 484 slots had no release. These results were used for selection. A small ordinary-prompt check scored 62 of 64 with the adapter enabled and 61 of 64 for the base. It cannot rule out regressions. Strict numerical agreement between trainer and serving scores failed during smoke testing. Keep the deployment settings fixed and report any action flips. The cost coefficients represent one research preference. Applications with different error costs require separate validation.
+
+## Package layout
+
+The two adapter files are at the repository root. Place them in the evaluation package's `adapter/` directory. The evaluation data provide the deployment calibration. Retain the original Apache 2.0 notices for the [BF16 base](https://huggingface.co/unsloth/gpt-oss-20b-BF16) when using those weights. This adapter contains no base weights.

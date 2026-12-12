@@ -28,3 +28,11 @@ The [primary run log](live-test.json) and [generated maths log](live-fresh.json)
 * [Paired study](research.md) compares policies on identical saved outcomes. It covers three training seeds, supervision, calibration and the SimpleQA diagnostic.
 * [Evidence study](evidence.md) measures what happened when retrieval changed on 300 questions.
 * Download [the interactive application trial](applications.html) and open it in a browser. It compares saved responses on 24 original scenarios. The prompted base got 11 of 16 answerable requests right and R-m got 13. Both withheld all eight requests with insufficient information. Four cases improved and two worsened. First answers differed in 11 cases. This is a curated illustration, with no live inference or claims about actual user traffic.
+
+## Explore the decisions
+
+[Try the decision explorer](explorer.html) by downloading the HTML and opening it locally. Choose an action on 24 illustrative cases, compare both recorded policies, then change the cost of a wrong answer on the separate paired study. No inference runs in the browser.
+
+The base generated 943,509 first-answer tokens and 287,197 additional tokens, or 1,230,706 total. The selected system generated 943,509 and 41,323 respectively, or 984,832 total. That is 85.6% fewer extra tokens and 20.0% fewer generated tokens overall. Input and action-scoring tokens are outside this measure. Summed evaluator time across the three seeds fell from 4,321.17 to 3,923.60 seconds. These staged timings include startup, generation, action scoring and grading. They exclude artifact downloads and placement.
+
+See the [fixed-decision analysis](fixed-decisions.json) for the cost and intervention estimates and the [four figures](figures/) for the measured comparisons.

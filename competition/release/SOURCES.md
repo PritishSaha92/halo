@@ -12,3 +12,24 @@ The cards record the revisions and transformations. Preserve all upstream attrib
 | SimpleQA | The [mirror](https://huggingface.co/datasets/basicv8vc/SimpleQA) lists MIT. Keep the transfer cohort distinct from primary evaluation and review upstream notices before any release. |
 
 A reproducible [local reconstruction](rebuild.py) is available for auditing the split and retrieval inputs. It does not confer redistribution rights or resolve any competition requirement for public data. Keep publication pending until the data review is complete.
+
+## Assembly from snapshots
+
+Use clean snapshot directories named `model`, `training`, `evaluation` and `corpus` below one directory. Use the exact revisions associated with the submission. With Python 3.12 from the checkout root, run the following before mounting the output at `/data`.
+
+```sh
+python -m competition.release.assemble "$SNAPSHOTS" "$SCRATCH/data"
+```
+
+The command copies only the 20 evaluation inputs and four training files listed in [the inventory](package-sha256.json). It verifies size and SHA-256, excludes saved decisions and requires a new destination. The serving image, client and base model snapshot are separate. See [reproduction](REPRODUCE.md).
+
+## Alternative source-linked input format
+
+This procedure is for the version with upstream IDs in place of TriviaQA source questions. It requires a matching linked package with `export/` and `test/` subdirectories. The normal full snapshots need no such step. With the pinned source reader dependencies installed, stage the upstream files once, outside timed inference.
+
+```sh
+HF_HUB_DISABLE_IMPLICIT_TOKEN=1 hf download mandarjoshi/trivia_qa --repo-type dataset --revision 0f7faf33a3908546c6fd5b73a660e0f8ff173c2f --include 'rc.wikipedia/*.parquet' --local-dir "$SCRATCH/trivia"
+python -m competition.release.restore_questions "$LINKED" "$SCRATCH/trivia/rc.wikipedia" "$SCRATCH/restored"
+```
+
+Use the restored `export/` under the training snapshot and `test/` under the evaluation snapshot. Keep the other files identical. A missing ID, wrong number of shards or changed output digest invalidates the build. This route replaces source questions and corresponding grading keys. Candidate answers are still model outputs. It does not address rights in any other material or establish organizer acceptance of linked inputs.

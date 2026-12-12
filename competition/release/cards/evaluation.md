@@ -1,6 +1,6 @@
 # English question answering with selective verification
 
-White Circle Halo Competition · Evaluation dataset card draft
+White Circle Halo Competition · Evaluation dataset card
 
 The registered primary evaluation contains 1,500 distinct questions. Each family contributes 500. Use a separate file of grading keys, joined by question ID after model decisions and release. The reserved 500-question SimpleQA transfer cohort is reported separately. Neither cohort participates in fitting or selecting a policy.
 
@@ -16,3 +16,13 @@ Question records contain question ID, split, family and text. The policy sees th
 The live evaluation uses one first answer per question, slot zero, and three matched generation seeds for both policies. Report each run and the mean utility per decision. A separate paired study keeps two first answers per question and all sampled interventions. Resample entire questions to account for dependence. Report answer coverage and released error together. Released error is undefined at zero coverage.
 
 The index pools evidence pages from multiple splits. Retrieval performance on a fresh corpus can differ. Do not use held-out results to change retrieval, calibration, policy choice or scoring. Verify distribution rights, version pins and attribution for each source before publication.
+
+## Package layout
+
+Use `test/questions.jsonl` and `test/gold.jsonl` for the primary evaluation. `fresh/` contains a separate 100-item generated maths diagnostic. Replace both fresh files together to evaluate new questions. Keep the two policy calibration files at the package root. Add the separate model files under `adapter/` and the retrieval package under `retrieval/`. The separate SimpleQA study is summarized for context. This package contains no SimpleQA evaluation split.
+
+## Source notices
+
+The [HotpotQA authors](https://hotpotqa.github.io/) distribute their questions and processed paragraphs under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This project selects records, changes the format and adds task-specific annotations or retrieval indices. Preserve the attribution and share-alike terms on covered material. The [TriviaQA authors](https://nlp.cs.washington.edu/triviaqa/) disclaim ownership of the collected questions and documents. The [Hub metadata](https://huggingface.co/datasets/mandarjoshi/trivia_qa) lists the license as unknown. No blanket license is asserted for third-party material.
+
+Maths sources include [Hendrycks et al., MATH](https://github.com/hendrycks/math) and its subsets. Retain source notices. Rights in individual contest questions may vary.

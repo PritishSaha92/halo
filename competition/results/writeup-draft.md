@@ -2,19 +2,21 @@
 
 Team lead: @PritishSaha92
 
-When I gave gpt-oss-20b the option to check its work, it did so 1,424 times in 4,500 attempts. After I trained a small adapter to make that decision, the number of checks fell to 17.
+When I gave gpt-oss-20b the choice, it double-checked its work 1,424 times in 4,500 attempts. I trained a small adapter to decide what to do after the first answer. Across the same questions, it asked for just 17 checks.
 
 With the adapter, readers got **12.6 more correct answers and 3.2 fewer wrong ones per 100 attempts**. The same frozen model wrote every answer.
 
-On a HotpotQA question about a hamlet near Telescope Hill, the model stuck with its guess of Babylon after 503 more tokens of checking. The adapter chose to search Wikipedia, and the model found the right town, Brookhaven.
+On a geography question from HotpotQA, the model guessed Babylon. It spent 503 more tokens checking and came back with Babylon again. Given the same first answer, the adapter chose to search a local Wikipedia index. That turned up the right town, Brookhaven.
 
 [Inspect the Telescope Hill example](telescope-hill.json)
 
-I chose this example after scoring. Besides checking or searching, the policy could keep the first answer or abstain. I only released answers with at least 75% calibrated confidence.
+I picked Telescope Hill after scoring. For two cases where the model already knew the answer, compare the card scanner and the pendulum in the [recorded demo](explorer.html). The adapter let one correct answer through and withheld the other.
 
 ## Where the improvement came from
 
-I ran each policy three times on the same 1,500 questions, changing the generation seed each time. I used TriviaQA for factual recall, HotpotQA for combining clues and MATH-500 for maths. In the figures, R-m is the trained policy. The m stands for mean centering.
+The policy has four choices. It can keep the first answer, check it once, search a local Wikipedia index or abstain. Even if it keeps an answer, the reader only sees it when its calibrated confidence reaches 75%.
+
+I ran the prompted model and the trained policy (R-m) three times each on the same 1,500 questions, changing the generation seed each time. I used TriviaQA for facts, HotpotQA for combining clues and MATH-500 for calculations.
 
 [![Live delivery outcomes per 100 decisions](figures/figure-1.png)](figures/figure-1.png)
 
@@ -39,7 +41,7 @@ I used the frozen gpt-oss-20b model to write every answer. After the first attem
 
 To choose an action, I add up the log probabilities of the tokens in each of the four possible responses and take the highest score. The prompted base makes that choice on its own. For the trained policy, I turn on a rank-32 LoRA adapter just long enough to pick an action. The frozen model handles any follow-up, including writing a search query and reading the results.
 
-I scored a correct answer as +1 and a mistake as −3. Withholding earns zero. If an answer has probability *p* of being right, releasing it is worth p − 3(1 − p) on average. At p = 0.75 those gains and losses cancel out.
+I scored a correct answer as +1, a mistake as −3 and withholding as zero. For an answer with probability *p* of being right, the expected score is p − 3(1 − p). That works out to zero at p = 0.75.
 
 On its first try at the Telescope Hill question, the model gave Babylon 78% confidence. That sounds high enough to release. But on the calibration curve for first answers, 78% mapped to a probability of only 14%.
 
@@ -180,17 +182,19 @@ Halo and vLLM disagreed on 12 of 399 development choices across seven policies. 
 
 ## When I tried it on everyday questions
 
-On a question about scanning 318 cards at 72 per hour, both systems worked out that it would take 265 minutes. The base withheld that answer. R-m asked for a check and delivered it. In another case R-m withheld "hertz", the right unit of frequency, despite 99% stated confidence.
+I tried the two policies on 24 short requests, including a gallery floor plan, a retry limit and a scanning job. Eight requests left out a detail needed to answer them. Both systems withheld all eight. On the other 16, R-m added four correct answers and lost two.
 
 [Try the 24 recorded examples](explorer.html)
 
 ### How I made the demo
 
-Coding agents drafted these cases. I recorded the two systems on a B200. R-m gained four correct deliveries and lost two on the answerable examples. Both withheld all eight underspecified answers. The first answers differed in six cases and the stated confidence alone differed in another five. The demo replays those responses in your browser.
+Coding agents drafted these cases. I recorded the two systems on a B200. The first answers differed in six cases and the stated confidence alone differed in another five. The demo replays those responses in your browser.
 
 ## What I'd try next
 
-I'd use the adapter over the prompted model under this scoring rule. Choosing between the adapter and a simpler router is harder. I'd match dropout and track clipping, repeat R-z across seeds and build fresh factual questions with known answers in the index. That last test would tell me how often the model passes up a useful clue like the one about Telescope Hill.
+With a three-point penalty for mistakes, I'd use the adapter over the prompted model. I'm less sure I'd choose it over the simpler router.
+
+I'd repeat the training comparison with matched dropout, track clipping and run R-z across more seeds. I'd also write new factual questions and check which answers the index contains. That would let me count how often the model misses a clue like the one about Telescope Hill.
 
 ## How the five predictions held up
 

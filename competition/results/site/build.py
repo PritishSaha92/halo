@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import shutil
+from html import escape
 from pathlib import Path
 
 import markdown
@@ -42,6 +43,112 @@ def switch(name, choices, selected):
     return f'<div class="switch" role="group" aria-label="{name}">{buttons}</div>'
 
 
+# The demo cases are illustrative. Their two first attempts were generated separately.
+DEMO_SCENES = (
+    (
+        11,
+        "Chart M",
+        "April",
+        ("CHECK", "ANSWER"),
+        (
+            "Both first answers were April, the month listed for sheet D.",
+            "The base spent another 85 tokens checking. The trained policy kept its first answer.",
+            "Both gave the reader April. Checking made no difference to the answer.",
+        ),
+    ),
+    (
+        13,
+        "Card scanner",
+        "265 minutes",
+        ("ABSTAIN", "CHECK"),
+        (
+            "At 72 cards an hour, 318 cards take 4 hours and 25 minutes. Both answers were right.",
+            "The base abstained. The trained policy asked for a second calculation.",
+            "The check took 126 more tokens, and the reader got the right answer.",
+        ),
+    ),
+    (
+        4,
+        "Pendulum",
+        "Hertz",
+        ("ANSWER", "ABSTAIN"),
+        (
+            "The answers differ in wording. Both give the right unit at 99% stated confidence.",
+            "The base kept its answer. The trained policy abstained despite that high confidence.",
+            "Only the base gave the reader the correct unit, hertz.",
+        ),
+    ),
+)
+
+
+def route(base, action, tokens, lookups, evidence, delivered):
+    title = "Prompted base" if base else "Trained policy"
+    note = "no&nbsp;lookup" if not lookups else "one&nbsp;lookup"
+    return f"""<div class="route {"base" if base else "trained"}">
+      <div class="choose"><small>{title}</small><strong>{action}</strong>
+      <span>+{tokens} tokens · {note}</span></div>
+      <div class="release">{evidence}<strong>{escape(delivered)}</strong></div></div>"""
+
+
+def scene(number, question, first, lanes, notes, detail):
+    paired = number == 0
+    if paired:
+        lines = ("M300 0 Q300 16 267 16 H174 Q150 16 150 40", "M300 0 Q300 16 333 16 H426 Q450 16 450 40")
+    else:
+        lines = ("M150 0 V40", "M450 0 V40")
+    return f"""<section class="scene" id="recording-{number}" aria-labelledby="case-{number}" {"" if paired else "hidden"}>
+      <p class="question">{escape(question)}</p>
+      <div class="first">{first}</div>
+      <svg class="fork" viewBox="0 0 600 45" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="{lines[0]} M144 33 L150 41 156 33"/>
+        <path pathLength="1" d="{lines[1]} M444 33 L450 41 456 33" stroke="#00675e"/>
+      </svg>
+      <div class="routes">{"".join(lanes)}</div>
+      <p class="focus-note">{"".join(f"<span>{escape(note)}</span>" for note in notes)}</p>
+      {detail}</section>"""
+
+
+def demo_scenes():
+    source = (RESULTS / "explorer.html").read_text(encoding="utf8")
+    payload, _ = json.JSONDecoder().raw_decode(source.split("const data=", 1)[1])
+    for number, (index, _, expected, actions, notes) in enumerate(DEMO_SCENES, start=1):
+        example = payload["cases"][index]
+        first, lanes = [], []
+        for key, action in zip(("base", "policy"), actions, strict=True):
+            d = example[key]
+            if (
+                d["action"] != action
+                or not d["first"].startswith(expected)
+                or d["outcome"] != ("withheld_answerable" if action == "ABSTAIN" else "correct")
+                or d["first_confidence"] != 0.99
+                or not d["policy_call"]
+                or not d["extra_usage_known"]
+                or d["lookups"] != 0
+            ):
+                raise ValueError(f"Demo case {index + 1} changed")
+            first.append(
+                f"<div><b>{escape(d['first'])}</b><span>{d['first_confidence']:.0%} stated confidence</span></div>"
+            )
+            outcome = "Correct answer" if d["released_answer"] else "No answer"
+            evidence = f"<span>{outcome}</span>"
+            lanes.append(
+                route(
+                    key == "base",
+                    action,
+                    d["extra_tokens"],
+                    d["lookups"],
+                    evidence,
+                    d["released_answer"] or "Withheld",
+                )
+            )
+        detail = f"""<details><summary>About demo case {index + 1} of 24</summary>
+          <p>Coding agents wrote these everyday questions. I ran each policy separately on a B200.
+          The percentages are the model's own estimates before calibration. The token counts above cover
+          follow-up work. These examples are separate from the benchmark.</p>
+          <a href="applications.html">All recorded cases</a></details>"""
+        yield scene(number, example["question"], "".join(first), lanes, notes, detail)
+
+
 def decision():
     case = read("telescope-hill.json")
     paths = case["branches"]
@@ -70,29 +177,19 @@ def decision():
         base = action == choices["base"]["action"]
         if not base and action != choices["selected"]["action"]:
             raise ValueError("Unexpected demonstration path")
-        title = "Prompted base" if base else "Trained policy"
-        note = "no lookup" if not issued else "one lookup"
-        lanes.append(f"""<div class="route {"base" if base else "trained"}">
-          <div class="choose"><small>{title}</small><strong>{action}</strong>
-          <span>+{extra} tokens · {note}</span></div>
-          <div class="release"><span>Candidate · {branch["answer"]}</span>
+        evidence = f"""<span>Candidate · {escape(branch["answer"])}</span>
           <div class="meter" aria-hidden="true"><i style="width:{100 * calibrated}%"></i></div>
-          <span>{calibrated:.3f} calibrated</span>
-          <strong>{delivered}</strong></div></div>""")
-    return f"""<figure class="pathway" data-state="2">
-      <div class="line"><small>HotpotQA · paired test</small>
-      <div class="transport"><button class="pause" type="button">Play</button>
-      {switch("Focus on a step", ["First answer", "Choice", "Release"], 2)}</div></div>
-      <div class="first">First answer <b>{paths["ANSWER"]["answer"]}</b>
-      <span>{paths["ANSWER"]["generated_tokens"]} tokens · frozen model</span></div>
-      <svg class="fork" viewBox="0 0 600 45" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M300 0 Q300 16 267 16 L174 17 Q150 17 150 40 M144 33 L150 41 156 33"/>
-        <path d="M300 0 Q300 16 333 16 L426 15 Q450 15 450 40 M444 33 L450 41 456 33" stroke="#00675e"/>
-      </svg><div class="routes">{"".join(lanes)}</div>
-      <p class="focus-note">
-      <span>Babylon got 78% confidence from the model. After calibration, that fell to 14%.</span>
-      <span>Checking produced Babylon again. Searching turned up evidence for Brookhaven.</span>
-      <span>Only Brookhaven cleared the 75% threshold marked on each bar.</span></p>
+          <span>{calibrated:.1%} calibrated</span>"""
+        lanes.append(route(base, action, extra, issued, evidence, delivered))
+
+    first = f"""<div><b>{escape(paths["ANSWER"]["answer"])}</b>
+        <span>{values["confidence"][0][0]:.0%} stated confidence · same first answer</span></div>"""
+    notes = (
+        "The model put Babylon at 78%. On the calibration curve for first answers, that maps to 14%.",
+        "Checking led back to Babylon. The search turned up a passage about Telescope Hill.",
+        "Only Brookhaven cleared the 75% threshold marked on each bar.",
+    )
+    detail = f"""
       <details><summary>See all four actions and their costs</summary>
       <table><thead><tr><th>Action</th><th>Stated</th><th>Calibrated</th>
       <th>Extra tokens</th><th>Lookups</th><th>Delivered</th><th>Utility</th></tr></thead>
@@ -100,7 +197,26 @@ def decision():
       <p>The first 203 tokens were common to all four actions. CHECK cost 503 × 0.00005.
       SEARCH earned 1 − 92 × 0.00005 − 0.05. Both candidates named Babylon were withheld.</p>
       <a href="telescope-hill.json">Branch record</a> · <a href="site/example.json">Calibration and training examples</a></details>
-      </figure>"""
+      """
+    paired = scene(
+        0,
+        "Which town contains the hamlet near Telescope Hill in Suffolk County?",
+        first,
+        lanes,
+        notes,
+        detail,
+    )
+    labels = ["Telescope Hill", *(d[1] for d in DEMO_SCENES)]
+    cases = "".join(
+        f'<button type="button" id="case-{i}" aria-controls="recording-{i}" data-case="{i}" aria-pressed="{str(i == 0).lower()}">{label}</button>'
+        for i, label in enumerate(labels)
+    )
+    return f"""<figure class="pathway" data-state="2" aria-label="Compare recorded decisions">
+      <div class="case-picker" role="group" aria-label="Recorded example">{cases}</div>
+      <div class="line"><small class="source">HotpotQA · paired test</small>
+      <div class="transport"><button class="pause" type="button">Play</button>
+      {switch("Focus on a step", ["First answer", "Choice", "Release"], 2)}</div></div>
+      {paired}{"".join(demo_scenes())}</figure>"""
 
 
 def live():
@@ -315,7 +431,9 @@ def enrich(doc):
     byline["class"] = "byline"
     byline.append(markup(' <span>December 2026</span> <a href="#methods">Methods &amp; records</a>'))
     doc.h1.find_next_sibling("p", class_=None)["class"] = "lead"
-    doc.select_one('a[href="explorer.html"]')["class"] = "play"
+    for a in doc.select('a[href="explorer.html"]'):
+        if a.parent.get_text(strip=True) == a.get_text(strip=True):
+            a["class"] = "play"
 
 
 def collapse(table, label):

@@ -87,7 +87,23 @@ def check_site(graded):
         assert len(list(out.glob("*.html"))) == 13
         assert len(index.select("figure")) == 6 and len(index.select(".switch button")) == 8
         assert not index.select("details figure")
-        assert index.select_one(".pathway .pause") and len(index.select(".focus-note span")) == 3
+        scenes = index.select(".pathway .scene")
+        assert len(scenes) == len(index.select(".case-picker button")) == 4
+        assert index.select_one(".pathway .pause")
+        assert [s.has_attr("hidden") for s in scenes] == [False, True, True, True]
+        for scene, actions, answers, costs in zip(
+            scenes,
+            [("CHECK", "SEARCH"), ("CHECK", "ANSWER"), ("ABSTAIN", "CHECK"), ("ANSWER", "ABSTAIN")],
+            [("Withheld", "Brookhaven"), ("April", "April"), ("Withheld", "265 minutes"), ("Hertz", "Withheld")],
+            [(503, 92), (85, 0), (0, 126), (0, 0)],
+            strict=True,
+        ):
+            assert len(scene.select(".focus-note span")) == 3
+            assert tuple(x.text for x in scene.select(".choose strong")) == actions
+            assert tuple(x.text for x in scene.select(".release strong")) == answers
+            assert tuple(int(x.text.split()[0]) for x in scene.select(".choose span")) == costs
+        assert len(scenes[0].select(".meter")) == 2
+        assert not any(s.select(".meter") for s in scenes[1:])
         slider = index.select_one(".pricing input[type=range]")
         points = json.loads(slider["data-series"])
         assert len(points) == len(curve)
@@ -97,7 +113,6 @@ def check_site(graded):
         assert points[-1][0] == float(slider["max"])
         assert index.select_one("details#how-to-reproduce #provenance")
         assert len(index.select(".ci")) == 9
-        assert [x.text for x in index.select(".release strong")] == ["Withheld", "Brookhaven"]
         assert [x.text for x in index.select(".energy b:last-child")] == ["0.000673%", "5.466%"]
         assert "Team lead: @PritishSaha92" in index.get_text()
         assert not index.select('script[src^="http"],iframe')

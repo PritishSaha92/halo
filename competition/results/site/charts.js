@@ -4,6 +4,10 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function replay(figure, select) {
   const control = figure.querySelector(".pause");
+  const scenes = figure.querySelectorAll(".scene");
+  const cases = figure.querySelectorAll("[data-case]");
+  const source = figure.querySelector(".source");
+  const original = source.textContent;
   const dwell = [4000, 3700, 4800];
   let playing = !reduced.matches;
   let visible = false;
@@ -14,6 +18,7 @@ function replay(figure, select) {
     timer = undefined;
     select(String(index));
     remaining = dwell[index];
+    figure.style.setProperty("--duration", remaining + "ms");
     sync();
   }
 
@@ -25,6 +30,7 @@ function replay(figure, select) {
     }
     const active = playing && visible && !document.hidden;
     figure.classList.toggle("running", active);
+    figure.classList.toggle("autoplay", playing);
     control.classList.toggle("playing", playing);
     control.textContent = playing ? "Pause" : "Play";
     if (active) {
@@ -33,6 +39,31 @@ function replay(figure, select) {
     }
   }
 
+  cases.forEach((button, index) => {
+    button.addEventListener("click", () => {
+      if (!scenes[index].hidden) return;
+      cases.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
+      scenes.forEach((item, i) => {
+        item.hidden = i !== index;
+        item.querySelector("details").open = false;
+      });
+      source.textContent = index === 0 ? original : "Demo · separate attempts";
+      // Hold a manually selected stage across examples for a direct comparison.
+      if (playing) {
+        step(0);
+        const first = figure.querySelector('[data-view="0"]');
+        for (const animation of first.getAnimations({subtree: true})) animation.currentTime = 0;
+      }
+    });
+  });
+  for (const details of figure.querySelectorAll("details")) {
+    details.addEventListener("toggle", () => {
+      if (details.open) {
+        playing = false;
+        sync();
+      }
+    });
+  }
   control.addEventListener("click", () => {
     playing = !playing;
     sync();

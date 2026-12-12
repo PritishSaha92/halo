@@ -36,3 +36,5 @@ The [primary run log](live-test.json) and [generated maths log](live-fresh.json)
 The base generated 943,509 first-answer tokens and 287,197 additional tokens, or 1,230,706 total. The selected system generated 943,509 and 41,323 respectively, or 984,832 total. That is 85.6% fewer extra tokens and 20.0% fewer generated tokens overall. Input and action-scoring tokens are outside this measure. Summed evaluator time across the three seeds fell from 4,321.17 to 3,923.60 seconds. These staged timings include startup, generation, action scoring and grading. They exclude artifact downloads and placement.
 
 See the [fixed-decision analysis](fixed-decisions.json) for the cost and intervention estimates and the [four figures](figures/) for the measured comparisons.
+
+See the [packaged command rehearsal and fresh question examples](rehearsal.md) for the repeated seed, changed decisions and grader limitations.

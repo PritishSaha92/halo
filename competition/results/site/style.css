@@ -2,11 +2,25 @@
 :root{--ink:#1d252c;--teal:#00675e;--rust:#a3431b;--line:#d7e0df;--muted:#525f6a;--font:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 body{background:white;color:var(--ink);margin:0;font:17px/1.63 var(--font);overflow-wrap:anywhere}
-header,footer{border-bottom:1px solid var(--line)}
-nav,footer{max-width:1060px;margin:auto;padding:18px 5%;display:flex;align-items:center;gap:26px;font-size:15px}
-nav a,footer a{text-decoration:none;color:var(--muted);font-weight:550}
+.masthead,body>footer{border-bottom:1px solid var(--line)}
+nav,body>footer{max-width:1060px;margin:auto;padding:0 5%;display:flex;align-items:center;gap:26px;font-size:15px}
+nav a,body>footer a{text-decoration:none;color:var(--muted);font-weight:550}
 .brand{margin-right:auto;display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:720;font-size:17px}
-a,.demo{color:var(--teal);text-underline-offset:.18em;text-decoration-thickness:1px}
+.pages{display:flex;gap:26px;align-items:center}
+.pages a{padding:19px 0 16px;border-bottom:2px solid transparent;white-space:nowrap}
+.pages a[aria-current],.pages a:hover{color:var(--teal);border-color:var(--teal);text-decoration:none}
+a{color:var(--teal);text-underline-offset:.18em;text-decoration-thickness:1px}
+@media(max-width:680px){
+  nav{font-size:14px;gap:14px}
+  .pages{gap:16px}
+  .brand{font-size:16px;gap:6px}
+}
+@media(max-width:535px){
+  nav{flex-direction:column;gap:0;padding-top:13px}
+  .pages{width:100%;justify-content:space-between;gap:6px}
+  .pages a{padding:11px 0 9px}
+}
+@media(max-width:350px){nav{font-size:13px}}
 a:hover{text-decoration:underline}
 :focus-visible{outline:3px solid #ad6234;outline-offset:4px}
 .skip{position:absolute;top:-100px;background:white;padding:10px}
@@ -23,6 +37,48 @@ p{margin:1.1em 0}
 pre,code{font: .88em/1.6 ui-monospace,Consolas,monospace;background:#f4f6f6}
 pre{padding:18px;overflow:auto}pre code{font-size:inherit}
 img{max-width:100%}
+
+.reference main,.demo main{max-width:min(90vw,850px)}
+.reference h1,.demo h1{font-size:clamp(32px,5vw,40px)}
+.demo main header p{max-width:720px}
+.demo .line,.demo .pair,.demo #actions,.applications aside{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.demo .line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.demo .tag,.demo .note,.demo footer,.demo button span{font-size:14px;color:var(--muted)}
+.demo .tag{font-variant-numeric:tabular-nums}
+.explorer main>section,.applications article{border:1px solid var(--line);padding:clamp(15px,3vw,28px);border-radius:8px;margin:24px 0}
+.demo select,.demo button{font:inherit;max-width:100%;padding:9px 13px;background:white;border:1px solid #a4b5b2;border-radius:5px;color:var(--ink);cursor:pointer}
+.demo select:hover,.demo button:hover{border-color:var(--teal);background:#edf7f4}
+.demo button[aria-pressed=true],.demo button.next{background:var(--teal);border-color:var(--teal);color:white}
+.demo button[aria-pressed=true] span{color:white}
+.demo button span{display:block}
+.demo #actions button{text-align:left;font-weight:620}
+.demo #actions span{font-weight:400}
+.demo #answer{font-size:23px;font-weight:620;margin:6px 0}
+.explorer article{border-left:3px solid var(--teal);background:#edf7f4;padding:14px 18px}
+.demo h2{font-size:clamp(19px,3vw,23px);line-height:1.35;margin:16px 0}
+.explorer aside{border-top:2px solid var(--teal);padding-top:14px}
+.explorer aside:first-child{border-color:#91a5aa}
+.explorer aside p{margin:.5em 0}
+.demo #choice{font-weight:620}
+.demo footer{margin-top:24px}
+.demo input,.demo progress{width:100%;accent-color:var(--teal)}
+.demo progress{height:6px}
+.demo details{border-bottom:1px solid var(--line);padding:14px 0}
+.demo summary{cursor:pointer;color:var(--teal);font-weight:590}
+.demo output{display:block;font-weight:600}
+.applications article button{margin:4px 0}
+.applications section{padding:1em;background:#f4f6f6}
+.applications section:last-child{background:#edf7f4}
+@media(max-width:680px){
+  .demo main{margin-block:2.1em}
+  .demo .pair,.applications aside{grid-template-columns:1fr}
+  .demo select{width:100%}
+  .demo button{font-size:15px;padding:9px}
+}
+@media(max-width:420px){.demo #actions{grid-template-columns:1fr}}
+@media print{.masthead,.skip{display:none}}
+
+/* Article figures */
 .scroll{overflow:auto;margin:1.2em 0}
 table{font-size:15px;line-height:1.5;width:100%;border-collapse:collapse;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 11px;vertical-align:top;border-bottom:1px solid var(--line);min-width:5em}
@@ -50,6 +106,7 @@ button[aria-pressed=true],button:hover{background:var(--teal);border-color:var(-
 .case-picker button{padding:10px 2px;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:15px}
 .case-picker button[aria-pressed=true],.case-picker button:hover{background:white;border-color:var(--teal);color:var(--teal)}
 .pathway{padding-top:0;border-top:0}
+.pathway+p a{display:inline-block;max-width:100%}
 .scene .release{min-height:142px;display:flex;flex-direction:column;justify-content:center}
 .scene .choose,.scene .release,.scene .first{border-radius:6px}
 .calibrate{max-width:330px;margin:auto;padding:0 12px}
@@ -161,13 +218,10 @@ button[aria-pressed=true],button:hover{background:var(--teal);border-color:var(-
 .appendix{border-top:2px solid var(--ink);padding-top:25px;margin-top:4em}
 .play{font-weight:650}
 footer{border:0;border-top:1px solid var(--line);padding-block:32px;flex-wrap:wrap}
-.reference main{max-width:min(90vw,850px)}
-.reference h1{font-size:40px}
 @media(max-width:680px){
 body{font-size:17px}
 main{margin-block:2.1em}
-nav,footer{gap:15px;font-size:14px}
-nav a:nth-child(2){display:none}
+footer{gap:15px;font-size:14px}
 figure{font-size:14px}
 #platforms-used+.scroll thead{position:absolute;clip-path:inset(50%)}
 #platforms-used+.scroll tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
@@ -203,7 +257,7 @@ figure{font-size:14px}
 .norm th,.norm td{min-width:0;font-size:13px;padding:7px 4px}
 button{padding:8px 10px}
 }
-@media(max-width:450px){nav a:nth-child(3){display:none}.brand{font-size:15px}.energy{grid-template-columns:36px auto 85px}.change span{font-size:12px}}
+@media(max-width:450px){.energy{grid-template-columns:36px auto 85px}.change span{font-size:12px}}
 @media(max-width:360px){.pathway .switch{gap:3px}.pathway .switch button{padding-inline:4px}.scene .question{min-height:7.25em}.pause:before{display:none}.pause{min-width:46px}}
 @media print{.case-picker,.switch,.transport,.scrub,nav,footer,.skip{display:none!important}figure{break-inside:avoid}body{font-size:11pt}main{margin:auto}figure [data-option][hidden],.js .prices{display:block}details::details-content{content-visibility:visible}}
 /* The breakdown and replay keep both policies on the same scale. */

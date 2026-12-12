@@ -87,6 +87,22 @@ def check_site(graded):
         build.build(out)
         index = build.markup((out / "index.html").read_text(encoding="utf8"))
         assert len(list(out.glob("*.html"))) == 13
+        for name in ("index", "reproduce", "explorer", "applications"):
+            page = build.markup((out / f"{name}.html").read_bytes())
+            assert page.select_one("main#content")
+            assert [(a.text, a["href"]) for a in page.select("nav .pages a")] == [
+                ("Article", "index.html"),
+                ("Reproduce", "reproduce.html"),
+                ("Interactive demo", "explorer.html"),
+            ]
+            current = page.select('nav [aria-current="page"]')
+            assert [a["href"] for a in current] == ([] if name == "applications" else [f"{name}.html"])
+            if name in ("explorer", "applications"):
+                source = (build.RESULTS / f"{name}.html").read_text(encoding="utf8")
+                assert page.script.string == build.markup(source).script.string
+                if name == "explorer":
+                    assert page.select_one("[http-equiv]") == build.markup(source).select_one("[http-equiv]")
+        assert index.select_one('.pathway + p a[href="explorer.html"]')
         assert len(index.select("figure")) == 8 and len(index.select(".switch button")) == 7
         assert not index.select("details figure")
         assert len(index.select(".lesson [data-step]")) == 5

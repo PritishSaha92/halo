@@ -689,6 +689,53 @@ def wrap_section(h):
     h.decompose()
 
 
+def navigation(name):
+    items = (("index", "Article"), ("reproduce", "Reproduce"), ("explorer", "Interactive demo"))
+    links = []
+    for target, label in items:
+        current = ' aria-current="page"' if target == name else ""
+        links.append(f'<a href="{target}.html"{current}>{label}</a>')
+    return f"""<a class="skip" href="#content">Skip to content</a>
+    <header class="masthead"><nav aria-label="Main">
+       <a class="brand" href="index.html"><svg width="29" height="26" viewBox="0 0 29 26" aria-hidden="true">
+       <path d="M4 13H10Q14 13 14 9V6Q14 4 17 4H24M10 13Q14 13 14 17V20Q14 22 17 22H24" fill="none" stroke="currentColor" stroke-width="2"/>
+       <circle cx="4" cy="13" r="3"/><circle cx="24" cy="4" r="3" fill="#00675e"/><circle cx="24" cy="22" r="3"/></svg> Pritish Saha</a>
+       <div class="pages">{"".join(links)}</div>
+    </nav></header>"""
+
+
+def render_demo(name, out):
+    # Keep the self-contained demos' scripts, data and security policy intact.
+    source = (RESULTS / f"{name}.html").read_text(encoding="utf8")
+    head, _, body = source.partition("<style>")
+    content, script = body.split("<script>", 1)
+    if name == "explorer":
+        content = content.split("</nav>", 1)[1].split("</main>", 1)[0]
+        content = content.replace(
+            "<section>",
+            '<noscript>Choose an action with JavaScript enabled or <a href="applications.html">read the 24 recorded cases</a>.</noscript><section>',
+            1,
+        )
+    else:
+        content = "<header>" + content.split("</small>", 1)[1]
+        content = content.replace(
+            "<header>",
+            "<header><noscript><style>article[hidden],article div[hidden]{display:block!important}"
+            "button,label,select,article p:nth-of-type(2),main header p:first-of-type{display:none}"
+            "</style><p>All 24 recorded comparisons are shown below.</p></noscript>",
+            1,
+        )
+    # The explorer permits inline CSS only. Use the same typography and nav as the article.
+    shared, marker, _ = (SITE / "style.css").read_text(encoding="utf8").partition("/* Article figures */")
+    if not marker:
+        raise ValueError("Missing shared site styles")
+    page = f"""{head}<style>{shared}</style></head>
+<body class="demo {name}">{navigation(name)}
+<main id="content"><div class="eyebrow">Recorded decisions · 24 cases</div>
+{content}</main><script>{script}"""
+    (out / f"{name}.html").write_bytes(page.encode())
+
+
 def render(src, name, out):
     path = ROOT / src
     text = path.read_text(encoding="utf-8-sig")
@@ -738,16 +785,11 @@ def render(src, name, out):
         )
         doc.select_one("#cite-this").insert_before(links)
     title = doc.h1.get_text()
-    nav = """<header><nav><a class="brand" href="index.html"><svg width="29" height="26" viewBox="0 0 29 26" aria-hidden="true">
-       <path d="M4 13H10Q14 13 14 9V6Q14 4 17 4H24M10 13Q14 13 14 17V20Q14 22 17 22H24" fill="none" stroke="currentColor" stroke-width="2"/>
-       <circle cx="4" cy="13" r="3"/><circle cx="24" cy="4" r="3" fill="#00675e"/><circle cx="24" cy="22" r="3"/></svg> Pritish Saha</a>
-       <a href="index.html#where-the-improvement-came-from">Results</a>
-       <a href="reproduce.html">Reproduce</a><a class="demo" href="explorer.html">Try the demo ↗</a></nav></header>"""
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Pritish Saha</title><link rel="stylesheet" href="style.css">
 <script defer src="charts.js"></script></head>
-<body class="{"paper" if article else "reference"}"><a class="skip" href="#content">Skip to article</a>{nav}
+<body class="{"paper" if article else "reference"}">{navigation(name)}
 <main id="content">{doc}</main>
 <footer><a href="index.html">Article</a><a href="runs.html">Live runs</a><a href="study.html">Paired study</a>
 <a href="evidence.html">Evidence</a><a href="rehearsal.html">Rerun</a><a href="sources.html">Sources</a>
@@ -763,32 +805,8 @@ def build(out):
         render(source, name, out)
     for file in ("style.css", "charts.js", "README.md"):
         shutil.copyfile(SITE / file, out / file)
-    for file in ("explorer.html", "applications.html"):
-        text = (RESULTS / file).read_text(encoding="utf8")
-        back = '<a href="index.html" style="color:#00675e">← Back to the article</a>'
-        if file == "explorer.html":
-            text = text.replace("<nav><small>GPT-OSS-20B &nbsp; / &nbsp; Halo</small>", "<nav>" + back)
-            text = text.replace("--paper:#faf9f5", "--paper:white").replace("--teal:#006f63", "--teal:#00675e")
-            text = text.replace("</style>", "@media(max-width:380px){#actions{grid-template-columns:1fr}}\n</style>")
-            text = text.replace(
-                "<section>",
-                "<noscript>Enable JavaScript to choose an action. <a href='applications.html'>Read the recorded cases</a>.</noscript><section>",
-                1,
-            )
-        else:
-            text = text.replace("<header><small>HALO / GPT-OSS-20B &middot; RECORDED CASES</small>", "<header>" + back)
-            text = text.replace("#f8f6f1", "white").replace(
-                "</style>", "select{max-width:100%}body{overflow-wrap:anywhere}</style>"
-            )
-            fallback = (
-                "<noscript><style>article[hidden],article div[hidden]{display:block!important}"
-                "button,label,select,article p:nth-of-type(2),header p:first-of-type{display:none}"
-                "</style><p>All 24 recorded comparisons are shown below.</p></noscript>"
-            )
-            text = text.replace("<header>", "<header>" + fallback, 1)
-        if back not in text:
-            raise ValueError("Missing article link on " + file)
-        (out / file).write_bytes(text.encode())
+    for name in ("explorer", "applications"):
+        render_demo(name, out)
     for png in (RESULTS / "figures").glob("figure-*.png"):
         shutil.copyfile(png, out / png.name)
     for f in out.glob("*.html"):

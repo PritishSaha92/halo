@@ -10,7 +10,9 @@ On a HotpotQA question about Telescope Hill, the model guessed Babylon. Checking
 
 [Inspect the Telescope Hill example](telescope-hill.json)
 
-I picked this example after scoring. The other three come from a separate demo. In two of them, the scanner and the pendulum, the first answer was already right.
+Would you have searched? [Try the 24 recorded examples](explorer.html).
+
+I picked Telescope Hill after scoring. The other three examples above come from the demo. For the card scanner and the pendulum, the first answer was already right.
 
 ## Where the improvement came from
 

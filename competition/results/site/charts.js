@@ -143,6 +143,114 @@ for (const group of document.querySelectorAll(".switch")) {
   }
 }
 
+function explore(figure) {
+  const rows = JSON.parse(figure.dataset.counts);
+  const [family, seed, from, to] = figure.querySelectorAll("select");
+  const format = n => n.toLocaleString("en-US");
+  const count = (records, column, outcomes) =>
+    records.reduce((n, row) => n + (outcomes.includes(row[column]) ? Number(row[6]) : 0), 0);
+
+  function render() {
+    const subset = rows.filter(row => (family.value === "all" || row[1] === family.value)
+      && (seed.value === "all" || row[0] === seed.value));
+    const size = items => items.reduce((n, row) => n + Number(row[6]), 0);
+    figure.querySelector("#attempts").textContent = format(size(subset)) + " attempts";
+    for (const row of figure.querySelectorAll("[data-outcome]")) {
+      const key = row.dataset.outcome;
+      const outcomes = key === "total" ? ["correct", "wrong"] : [key];
+      const a = count(subset, 4, outcomes);
+      const b = count(subset, 5, outcomes);
+      row.cells[1].textContent = format(a);
+      row.cells[2].textContent = format(b);
+      row.cells[3].textContent = (b > a ? "+" : "") + format(b - a);
+    }
+    const matches = subset.filter(row => row[2] === from.value && row[3] === to.value);
+    const total = size(matches);
+    const output = figure.querySelector("output");
+    if (!total) {
+      output.textContent = "No attempts matched these two choices.";
+      return;
+    }
+    function results(policy, column) {
+      const right = count(matches, column, ["correct"]);
+      const wrong = count(matches, column, ["wrong"]);
+      if (right + wrong === 0) return policy + (total === 1 ? " withheld the answer." : " withheld all of them.");
+      return policy + " delivered " + format(right) + " correct and " + format(wrong)
+        + " wrong, and withheld " + format(total - right - wrong) + ".";
+    }
+    output.textContent = format(total) + (total === 1 ? " attempt matched. " : " attempts matched. ")
+      + results("The base", 4) + " " + results("R-m", 5);
+  }
+  function example() {
+    const choice = {
+      all: ["ABSTAIN","ANSWER"], maths: ["ABSTAIN","ANSWER"],
+      factual: ["ANSWER","ABSTAIN"], multihop: ["CHECK","ABSTAIN"]
+    }[family.value];
+    [from.value, to.value] = choice;
+    render();
+  }
+  family.addEventListener("change", example);
+  for (const input of [seed, from, to]) input.addEventListener("change", render);
+  example();
+}
+
+function compare(figure) {
+  function show(id) {
+    figure.dataset.current = id;
+    for (const block of figure.querySelectorAll("[data-variant]")) {
+      block.hidden = block.dataset.variant !== id;
+    }
+    for (const button of figure.querySelectorAll("[data-choice]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.choice === id));
+    }
+  }
+  for (const button of figure.querySelectorAll("[data-choice]")) {
+    button.addEventListener("click", () => show(button.dataset.choice));
+  }
+  show(figure.dataset.current);
+}
+
+function walkthrough(figure) {
+  const play = figure.querySelector(".play");
+  const steps = figure.querySelectorAll("[data-step]");
+  let timer;
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+    play.textContent = "Play";
+    play.setAttribute("aria-label", "Play the calculation");
+  }
+  function show(phase) {
+    figure.dataset.phase = phase;
+    steps.forEach((button, i) => button.setAttribute("aria-pressed", String(i + 1 === phase)));
+    for (const group of figure.querySelectorAll(".instruction")) {
+      Array.from(group.children).forEach((p, i) => p.setAttribute("aria-hidden", String(i + 1 !== phase)));
+    }
+    if (phase === steps.length) stop();
+  }
+  steps.forEach((button, i) => button.addEventListener("click", () => {
+    stop();
+    show(i + 1);
+  }));
+  play.addEventListener("click", () => {
+    if (timer !== undefined) return stop();
+    if (Number(figure.dataset.phase) === steps.length) show(1);
+    play.textContent = "Pause";
+    play.setAttribute("aria-label", "Pause the calculation");
+    timer = setInterval(() => show(Number(figure.dataset.phase) + 1), 4500);
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) stop();
+  }).observe(figure);
+  document.addEventListener("visibilitychange", stop);
+  reduced.addEventListener("change", stop);
+  show(1);
+}
+
+document.querySelectorAll("#transitions").forEach(explore);
+document.querySelectorAll("#verification").forEach(compare);
+document.querySelectorAll(".norm").forEach(walkthrough);
+
 function revealAnchor() {
   const target = document.getElementById(location.hash.slice(1));
   if (!target || !target.closest("details")) return;

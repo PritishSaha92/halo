@@ -1,6 +1,7 @@
 """Build the static article from the checked-in release records."""
 
 import argparse
+import csv
 import json
 import math
 import shutil
@@ -253,7 +254,7 @@ def intervals(rescue):
     d = read("paired.json")
     rows = []
     if rescue:
-        title = "How much more often did R-m search on fixable mistakes?"
+        title = "How much more often did the policy search on fixable mistakes?"
         subtitle = "02 &nbsp; Paired test · SEARCH choices"
         low, high, scale, digits = -10, 40, 100, 2
         ticks = [-10, 0, 10, 20, 30, 40]
@@ -330,6 +331,96 @@ def sensitivity():
     <p>Both policies trained with a penalty of 3. The line shows how the same answers would score at other prices.</p></figure>"""
 
 
+def transitions():
+    with (SITE / "transitions.csv").open(encoding="utf8") as src:
+        records = list(csv.reader(src))[1:]
+    names = {
+        "forced": "Forced abstention",
+        "explicit": "Chose ABSTAIN",
+        "failed": "Action failed",
+        "threshold": "Below threshold",
+        "correct": "Correct answer",
+        "wrong": "Wrong answer",
+        "total": "Total delivered",
+    }
+    rows = []
+    for key, title in names.items():
+        outcomes = ("correct", "wrong") if key == "total" else (key,)
+        a, b = [sum(int(row[6]) for row in records if row[i] in outcomes) for i in (4, 5)]
+        rows.append(
+            f'<tr data-outcome="{key}"><th scope="row">{title}</th><td>{a:,}</td><td>{b:,}</td><td>{b - a:+,}</td></tr>'
+        )
+    years = "".join(f"<option>{seed}</option>" for seed in sorted(read("live-test.json")["runs"]))
+    actions = "".join(f"<option>{x}</option>" for x in (*ACTIONS, "forced"))
+    return f"""<figure id="transitions" data-counts="{escape(json.dumps(records))}">
+      <small>Live · Exploratory breakdown</small><h3>What reached the reader?</h3>
+      <div class="filters">
+      <label>Questions <select id="family"><option value="all">All families</option>
+       <option value="maths">Maths</option><option value="factual">Factual</option><option value="multihop">Multi-hop</option></select></label>
+      <label>Generation seed <select id="seed"><option value="all">All seeds</option>{years}</select></label></div>
+      <table><thead><tr><th aria-live="polite" id="attempts">4,500 attempts</th><th>Base</th><th>R-m</th><th>Change</th></tr></thead>
+      <tbody>{"".join(rows)}</tbody></table>
+      <div class="inspect"><h4>Compare two choices on the same attempts</h4>
+        <div class="filters"><label>Base <select id="from">{actions}</select></label>
+        <span aria-hidden="true">→</span><label>R-m <select id="to">{actions}</select></label></div>
+        <output for="family seed from to"></output>
+      </div>
+      <details><summary>How to read the counts</summary>
+      <p>Each attempt ends in one of the first six rows. A forced abstention means the first answer was unusable.
+      A failed action produced no usable candidate. A candidate below the threshold had calibrated confidence under 75%.
+      Changing families selects a different example. The action selectors filter only the comparison below the table.</p>
+      <p>These are observed choices on the same prompts. The three generation seeds repeat the same questions.</p>
+      <a href="site/transitions.csv">Download counts by action, outcome and seed</a></details></figure>"""
+
+
+def verification():
+    paired = read("paired.json")
+    selected = paired["selected"]
+    pooled = paired["primary"]["pooled"]
+    n = pooled["context_repeats"]
+    choices = [
+        ("base", "Prompted base"),
+        ("always_answer", "Always ANSWER"),
+        ("supervised_6000", "Router · same inputs"),
+        ("supervised_plus_family_6000", "Router · family added"),
+        ("replace_interventions/" + selected, "R-m without checks or searches"),
+        (selected, "Full R-m"),
+    ]
+    bars, summaries = [], []
+    for i, (key, label) in enumerate(choices):
+        record = pooled["policies"][key]
+        value = record["utility"]["estimate"]
+        bars.append(f"""<div class="comparison" data-policy="{i}"><span>{label}</span>
+          <div aria-hidden="true"><i style="width:{100 * value / 0.32}%"></i></div><b>{value:.5f}</b></div>""")
+        if i < 4:
+            continue
+        units = [
+            round(record[k]["estimate"] * n) for k in ("correct_delivery", "wrong_release", "extra_tokens", "searches")
+        ]
+        if not math.isclose((units[0] - 3 * units[1] - 0.00005 * units[2] - 0.05 * units[3]) / n, value):
+            raise ValueError("Verification replay does not reconcile")
+        stats = "".join(
+            f"<div><dt>{title}</dt><dd>{v:,}</dd></div>"
+            for title, v in zip(("Correct", "Wrong", "Extra tokens", "Lookups"), units, strict=True)
+        )
+        summaries.append(
+            f'<div data-variant="{i}"><b>{label}</b><dl>{stats}<div><dt>Utility</dt><dd>{value:.5f}</dd></div></dl></div>'
+        )
+    return f"""<figure id="verification" data-current="5">
+      <small>Paired test · Exploratory replay</small>
+      <h3>What if R-m skipped every check and search?</h3>
+      <div class="verify-options" role="group" aria-label="Verification setting">
+      <button type="button" data-choice="4" aria-pressed="false">Skip verification</button>
+      <button type="button" data-choice="5" aria-pressed="true">Full R-m</button></div>
+      <div class="variants" aria-live="polite">{"".join(summaries)}</div>
+      <h4>Utility per decision on the same {n:,} attempts</h4>
+      {"".join(bars)}
+      <p>Both versions keep the same 1,549 abstentions, including 226 forced ones.
+      All policies use the 75% threshold. Extra tokens exclude the first answer.</p>
+      <a href="fixed-decisions.json">Replay estimates</a> · <a href="paired.json">All policies</a>
+    </figure>"""
+
+
 def normal():
     data = read("site/example.json")
     if tuple(data["action_order"]) != ACTIONS:
@@ -353,26 +444,32 @@ def normal():
             rows.append(f"<tr><th>{action}</th><td>{u[i]:.5f}</td>{''.join(stems)}</tr>")
         groups.append(f"""<div data-option="{number}"><p>Training row {group["row"]} · Mean {mean:.6f} · Spread {max(u) - min(u):.5f}</p>
         <table><thead><tr><th>Action</th><th>Utility</th><th>R-m</th><th>R-z</th></tr></thead>
-        <tbody>{"".join(rows)}</tbody></table></div>""")
+        <tbody>{"".join(rows)}</tbody></table>
+        <div class="instruction">
+          <p>CHECK scored {u[1]:.5f} here. The four actions span {max(u) - min(u):.5f} points.</p>
+          <p>Subtract the mean ({mean:.6f}) from each utility. For CHECK, that gives {signed(m[1], 6)}.</p>
+          <p>Divide by the sample standard deviation ({sd:.6f}) plus 0.0001. CHECK now gets {signed(z[1], 6)}.</p>
+          <p>Sum the four squared advantages. This row contributes {sum(v * v for v in m):.6f} for R-m and {sum(v * v for v in z):.6f} for R-z. Compare the two rows.</p>
+        </div></div>""")
     return f"""<figure class="norm" data-state="0">
       <div class="line"><small>04 &nbsp; Training · four actions</small>
       {switch("Utility spread", ["Near tie", "Larger spread"], 0)}</div>
       <h3>The same four utilities, centered and scaled</h3>
-      <svg viewBox="0 0 560 72" aria-hidden="true" class="operation">
-      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M1 1L9 5 1 9" stroke="#5a6573" fill="none"/></marker></defs>
-      <g text-anchor="middle" font-size="16"><text x="55" y="56">Utility</text>
-      <text x="171" y="19">Subtract mean</text><text x="272" y="56" fill="#00675e">R-m</text>
-      <text x="391" y="19">Divide by s + 0.0001</text><text x="512" y="56" fill="#825717">R-z</text></g>
-      <path d="M95 49 Q164 39 238 48" marker-end="url(#arrow)" stroke="#5a6573" stroke-width="1.8" fill="none"/><path d="M305 49 Q391 40 474 48" marker-end="url(#arrow)" stroke="#5a6573" stroke-width="1.8" fill="none"/></svg>
+      <div class="lesson" role="group" aria-label="Steps in the calculation">
+        <button type="button" class="play" aria-label="Play the calculation">Play</button>
+        <button type="button" data-step="1">1. Utility</button>
+        <button type="button" data-step="2">2. Center</button>
+        <button type="button" data-step="3">3. Scale</button>
+        <button type="button" data-step="4">4. Weight</button>
+      </div>
       <div aria-live="polite">{"".join(groups)}</div>
-      <p>Both columns use the same scale. For R-z, s is the sample standard deviation.</p>
+      <p>The bars use the same scale in both columns.</p>
       <h4>Share of squared advantage from near ties</h4>
       <div class="energy"><b>R-m</b><div><i style="width:{data["shares"][0] / 0.06 * 100}%"></i></div><b>{data["shares"][0]:.6%}</b></div>
       <div class="energy z"><b>R-z</b><div><i style="width:{data["shares"][1] / 0.06 * 100}%"></i></div><b>{data["shares"][1]:.3%}</b></div>
-      <p>The vertical tick marks the 5.63% of training groups that were near ties. R-m's share is too small to see at this scale.</p>
+      <p>The tick marks the fraction of training groups that were near ties (5.63%). R-m's share is too small to see at this scale.</p>
       <details><summary>Where the weighting comes from</summary>
-      <p>For four actions, summing squared deviations from the mean gives 3s². Dividing each deviation by s + 0.0001
+      <p>Let s be the sample standard deviation. For four actions, summing squared deviations from the mean gives 3s². Dividing each deviation by s + 0.0001
       changes the sum to 3(s / (s + 0.0001))². It approaches 3 for groups whose standard deviation is large
       relative to 0.0001. A flat group contributes zero in either recipe.</p>
       <p>For each method I divided that sum on near ties by the total over 11,111 groups.
@@ -391,6 +488,8 @@ def enrich(doc):
         a.find_parent("p").replace_with(markup(html))
 
     replace("telescope-hill.json", decision())
+    replace("site/transitions.csv", transitions())
+    replace("fixed-decisions.json", verification())
     for i, chart in enumerate((live(), intervals(True), sensitivity(), normal()), start=1):
         replace(f"figures/figure-{i}.png", chart)
     table = next(t for t in doc.find_all("table") if "Training seed" in t.get_text())
@@ -401,7 +500,6 @@ def enrich(doc):
             "What counted as an answer?",
             "Live scores, costs and runtime",
             "The router and shuffled controls",
-            "What if I kept the abstentions and skipped verification?",
             "How I built the training groups",
             "How I chose the checkpoint",
             "How I estimated uncertainty",
@@ -476,7 +574,7 @@ def render(src, name, out):
             result = PAGES[key] + ".html"
         elif target.is_dir():
             result = "index.html#where-the-improvement-came-from"
-        elif target.suffix in (".json", ".html", ".png"):
+        elif target.suffix in (".json", ".html", ".png", ".csv"):
             result = (
                 target.relative_to(RESULTS.resolve()).as_posix()
                 if target.is_relative_to(RESULTS.resolve())

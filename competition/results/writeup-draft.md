@@ -2,31 +2,41 @@
 
 Team lead: @PritishSaha92
 
-When I gave gpt-oss-20b the choice, it double-checked its work 1,424 times in 4,500 attempts. I trained a small adapter to decide what to do after the first answer. Across the same questions, it asked for just 17 checks.
+I trained gpt-oss-20b to decide when to trust its first answer. Over 4,500 attempts the trained policy chose to abstain **257 more times** than the prompted model, yet it gave readers **422 more answers**.
 
-With the adapter, readers got **12.6 more correct answers and 3.2 fewer wrong ones per 100 attempts**. The same frozen model wrote every answer.
+The model gets to choose whether to answer. A separate confidence threshold decides whether the reader sees that answer.
 
-On a geography question from HotpotQA, the model guessed Babylon. It spent 503 more tokens checking and came back with Babylon again. Given the same first answer, the adapter chose to search a local Wikipedia index. That turned up the right town, Brookhaven.
+On a HotpotQA question about Telescope Hill, the model guessed Babylon. Checking took another 503 tokens and left it with the same guess, still too uncertain to share. Given the same guess, the trained policy searched a local Wikipedia index and found the right town, Brookhaven.
 
 [Inspect the Telescope Hill example](telescope-hill.json)
 
-I picked Telescope Hill after scoring. For two cases where the model already knew the answer, compare the card scanner and the pendulum in the [recorded demo](explorer.html). The adapter let one correct answer through and withheld the other.
+I picked this example after scoring. The other three come from a separate demo. In two of them, the scanner and the pendulum, the first answer was already right.
 
 ## Where the improvement came from
 
-The policy has four choices. It can keep the first answer, check it once, search a local Wikipedia index or abstain. Even if it keeps an answer, the reader only sees it when its calibrated confidence reaches 75%.
+I froze the model that writes the answers and trained a small adapter to pick one of four actions. It could keep the first answer, check it once, search or abstain. I call the trained policy R-m. Both systems needed 75% calibrated confidence to release an answer.
 
-I ran the prompted model and the trained policy (R-m) three times each on the same 1,500 questions, changing the generation seed each time. I used TriviaQA for facts, HotpotQA for combining clues and MATH-500 for calculations.
+I chose TriviaQA for facts, HotpotQA for combining clues and MATH-500 for calculations. I ran both systems live on the same 1,500 questions at three generation seeds. R-m delivered **12.6 more correct answers and 3.2 fewer wrong ones per 100 attempts**.
 
 [![Live delivery outcomes per 100 decisions](figures/figure-1.png)](figures/figure-1.png)
 
-*Figure 1. Each row below the total covers 1,500 live attempts per policy. Only answers the reader received count here.*
+*Figure 1. Each family accounts for 1,500 attempts per policy. Only answers the reader received count here.*
 
-Maths accounted for 520 of the 567 extra correct answers. Readers also got 25 more maths answers wrong. The drop in mistakes came entirely from the other two tasks, where the model gave 170 fewer wrong answers.
+The prompted model checked its work 1,424 times, compared with 17 for R-m. Follow-up work fell from 287,197 generated tokens to 41,323. Including the first answers, that saved 20.0% of all generated tokens.
 
-Both systems used the same number of tokens on first attempts. Follow-up work fell from 287,197 tokens to 41,323. Including the first attempts, R-m generated 20.0% fewer tokens.
+I awarded one point for a correct answer, deducted three for a mistake and gave zero for silence. After charging for extra tokens and lookups, mean utility rose from 0.067 to 0.290 per attempt.
 
-I gave one point for a correct answer, deducted three for a mistake and scored withholding as zero. After charging for extra tokens and lookups, average utility rose from 0.067 to 0.290 per attempt.
+### How could it abstain more and answer more?
+
+When I matched the runs by question and seed, I found 930 attempts where the base tried to answer but fell below the threshold. R-m had just 231. Subtract the 257 extra abstentions and 20 extra failed actions from that difference of 699 and you get the 422 extra answers.
+
+[Explore the matched decisions](site/transitions.csv)
+
+Maths accounts for 520 of the 567 extra correct answers. Look at the 590 cases where the base abstained and R-m kept its first answer. Readers got 528 right answers, 19 mistakes and nothing on the other 43. Across all maths attempts, mistakes rose by 25.
+
+On factual questions, R-m often went the other way. It abstained 173 times when the base chose ANSWER, avoiding 109 mistakes at the cost of 26 correct answers. The other 38 stayed hidden either way.
+
+On multi-hop questions, R-m skipped 548 checks by abstaining. The base had withheld 494 of those results anyway. Of the 54 it released, 38 were wrong.
 
 ### What counted as an answer?
 
@@ -57,25 +67,27 @@ Each policy used 943,509 tokens on first answers. I excluded input tokens and th
 
 Mean utility rose from 0.067253 to 0.290363, a gain of +0.223110 [95% interval 0.188934, 0.257363]. Almost all of it came from the answers people received. After charging for lookups, cheaper verification accounted for just 0.00044 of the gain. The [six live runs](live-test.json) took at most 24.19 minutes each on one B200, from startup through grading with the inputs already staged.
 
-## Did the policy know when to search?
+## How much did verification itself help?
 
-R-m tried to search 230 times, while the prompted model never tried. To tell whether R-m picked the right questions, I needed to see what a search would have found on the ones it skipped.
+Brookhaven was a clear win for search. How often did verification help overall? In a separate paired test, I saved two first attempts for each of the same 1,500 questions. Once the policies had made their choices, I scored them against the same recorded outcomes.
 
-In a separate paired test, I saved two attempts per question and tried the available actions. Then I grouped wrong first answers by confidence. Within each group, did R-m search more often on the mistakes a search could fix?
+In an exploratory replay I kept every R-m abstention, replaced 139 searches and 12 checks with ANSWER and applied the same 75% threshold.
 
-[![Frequency of SEARCH on correctable and other first mistakes, by confidence](figures/figure-2.png)](figures/figure-2.png)
+[Compare verification on and off](fixed-decisions.json)
 
-*Figure 2. I fixed the five confidence ranges in advance and used the grades only after saving the decisions. A search can produce a correct answer that the system still withholds.*
+Those 151 interventions added 34 correct answers and three mistakes. After costs, the gain across 3,000 attempts was **+0.00590 per decision**. The 95% interval spans −0.01027 to +0.02194, so I don't know whether verification would pay off on another set of questions.
 
-It did in all five groups. The largest difference rests on just 16 correctable mistakes, though, and only the last interval excludes zero.
+### Could a simpler policy do as well?
 
-I also trained a simpler router to predict the value of each action from the same inputs. It scored 0.27112 against 0.29123 for the selected adapter. I can't say which is better yet. The interval for the difference includes zero.
+Always keeping the first candidate scored 0.11433. Adding just R-m's abstention decisions brought that up to 0.28533, already close to the full policy's 0.29123.
+
+I also trained a simpler router to predict each action's value from the same inputs. It scored 0.27112. The selected R-m checkpoint led by 0.02011, but the interval includes zero.
 
 ### The router and shuffled controls
 
-Both attempts shared one search result. I kept all 3,000 decisions, including 226 forced abstentions. Each confidence interval in Figure 2 covers one comparison. I had too few checks to repeat the analysis for CHECK.
+Both attempts shared one search result. I kept all 3,000 decisions, including 226 forced abstentions. On the 151 decisions where R-m checked or searched, the estimated gain per intervention was +0.117 [−0.205, 0.436].
 
-I shuffled R-m's actions within each family, preserving how often it chose each one. Utility fell from 0.29123 to 0.15565. That tells me placement mattered, but the shuffle also moved the abstentions.
+I shuffled R-m's actions within each family, preserving how often it chose each one. Utility fell from 0.29123 to 0.15565. This shuffle also moved the abstentions. The replay above leaves them in place.
 
 | Comparator | R-m minus comparator [95% interval] |
 |---|---:|
@@ -83,17 +95,23 @@ I shuffled R-m's actions within each family, preserving how often it chose each 
 | Same inputs | +0.02011 [−0.00596, 0.04600] |
 | Same inputs plus family | +0.01194 [−0.01489, 0.03860] |
 
-The distinction between a single checkpoint and a training recipe matters here. [Averaged across three training seeds](paired.json), R-m led the same-input router by +0.02367 [0.00054, 0.04678] and the family-aware router by +0.01550 [−0.00804, 0.03926]. For deployment I had to choose one checkpoint in advance.
+[Averaged across three training seeds](paired.json), R-m led the same-input router by +0.02367 [0.00054, 0.04678] and the family-aware router by +0.01550 [−0.00804, 0.03926]. For deployment I chose one checkpoint in advance.
 
-### What if I kept the abstentions and skipped verification?
+## Did the policy know when to search?
 
-In an [exploratory replay](fixed-decisions.json) I kept every abstention and replaced the 139 searches and 12 checks with ANSWER. Those 151 interventions had added 34 correct deliveries and three wrong ones. After costs, the estimated gain was +0.117 per intervention [−0.205, 0.436]. Spread over all 3,000 decisions it was +0.00590 [−0.01027, 0.02194]. Both intervals include zero.
+I grouped wrong first answers by confidence. Within each group, did R-m search more often on mistakes a search could fix?
+
+[![Frequency of SEARCH on correctable and other first mistakes, by confidence](figures/figure-2.png)](figures/figure-2.png)
+
+*Figure 2. I fixed the five confidence ranges in advance and used the grades only after saving the decisions. A correct search result can still be withheld.*
+
+R-m searched more often on fixable mistakes in all five groups. Only the last interval excludes zero, and the largest gap rests on just 16 fixable mistakes. There were only 12 checks in this replay, too few for a similar comparison.
 
 ## Does it help to see all four scores?
 
 On the Telescope Hill question, keeping Babylon would have scored zero because the system would have withheld it. Searching earned 0.9454 after the lookup and token costs.
 
-I trained on 11,111 decisions. For supervised fine-tuning (SFT), I picked one action to imitate. A narrow win and a landslide can give the same label. For offline GRPO (R-m), I subtracted the group mean from each of the four scores, so the size of the gap mattered.
+I trained two policies on the same 11,111 decisions. Supervised fine-tuning (SFT) imitates one action. The label tells it which action won but leaves out how much better it was. In Halo's offline GRPO, I subtracted the group mean from each utility. R-m learns from all four differences, called advantages.
 
 ### How I built the training groups
 
@@ -128,7 +146,7 @@ I resampled whole questions within each family 10,000 times at seed 20261210, ke
 
 ### How costly is a wrong answer?
 
-If I deducted one point per mistake, SFT would win. The two policies break even at 1.33 points [95% interval 0.85, 2.07]. Try changing the penalty below. The answers, verification costs and 75% threshold stay fixed.
+At one point per mistake, SFT would win. I estimate the break-even penalty at 1.33 points, with a 95% interval from 0.85 to 2.07. This exploratory calculation keeps the decisions, costs and release threshold fixed. Both policies were trained at three points.
 
 [![Exploratory revaluation with decisions fixed](figures/figure-3.png)](figures/figure-3.png)
 
@@ -154,13 +172,13 @@ Scaling raised the mean absolute advantage from 0.544 to 0.770. These numbers de
 
 I'd be careful about attributing the SFT result to the training objective alone. I used 5% adapter dropout for SFT and none for GRPO. SFT also hit the gradient clipping threshold more often.
 
-And I wouldn't promise a particular error rate to a reader. A cutoff I chose for 5% error on calibration questions gave 7.77% on the paired test, with 42.47% coverage.
+The error targets didn't always hold up. A cutoff targeting 5% error on calibration questions gave 7.77% on the paired test, with 42.47% coverage.
 
 ### Training differences and missed error targets
 
 SFT used 5% LoRA dropout, while both GRPO recipes used zero. All used a gradient clipping threshold of 1.0. SFT crossed it on 19, 13 and 19 of 348 updates across seeds. R-m crossed it on 0, 4 and 0 of 1,390. R-z crossed it twice. These [recipe differences](rehearsal.md#training-recipe-checks) leave open how much of the result came from supervision, regularization or the optimizer.
 
-The policy also missed two error targets. On the paired test the cutoff fitted for 5% error gave 7.77% at 42.47% coverage. The 10% target gave 11.08% at 46.93% coverage. I kept both cutoffs unchanged. The live runs used the separate 0.75 rule.
+The 10% target gave 11.08% at 46.93% coverage. I kept both cutoffs unchanged. The live runs used the separate 0.75 rule.
 
 ### Fresh maths questions and SimpleQA
 
@@ -192,9 +210,9 @@ Coding agents drafted these cases. I recorded the two systems on a B200. The fir
 
 ## What I'd try next
 
-With a three-point penalty for mistakes, I'd use the adapter over the prompted model. I'm less sure I'd choose it over the simpler router.
+I'd use R-m over the prompted model at a three-point penalty. What surprised me was how close I got just by keeping its abstentions. I'm less sure that I'd choose it over the simpler router.
 
-I'd repeat the training comparison with matched dropout, track clipping and run R-z across more seeds. I'd also write new factual questions and check which answers the index contains. That would let me count how often the model misses a clue like the one about Telescope Hill.
+I'd match dropout and clipping across recipes, run R-z with more seeds and write fresh factual questions. For each question I'd check whether the index contains the answer. Then I could separate a missing clue from one the model overlooked.
 
 ## How the five predictions held up
 

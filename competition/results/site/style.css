@@ -126,7 +126,7 @@ button[aria-pressed=true],button:hover{background:var(--teal);border-color:var(-
 .ci:before,.ci:after{content:"";position:absolute;top:-4px;bottom:-4px;background:currentColor;width:2px}
 .ci:after{right:0}
 .point{box-shadow:0 0 0 1px white}
-.pricing svg,.operation{display:block;width:100%;max-width:660px;margin:auto}
+.pricing svg{display:block;width:100%;max-width:660px;margin:auto}
 .pricing p,.norm p{text-align:center}
 .pricing b{color:var(--teal)}
 .js .prices{display:none}
@@ -189,9 +189,61 @@ figure{font-size:14px}
 .plot{min-height:32px}
 .interval>div:first-child{padding-block:4px}
 .norm th,.norm td{min-width:0;font-size:13px;padding:7px 4px}
-.norm .operation{display:none}
 button{padding:8px 10px}
 }
 @media(max-width:450px){nav a:nth-child(3){display:none}.brand{font-size:15px}.energy{grid-template-columns:36px auto 85px}.change span{font-size:12px}}
 @media(max-width:360px){.pathway .switch{gap:3px}.pathway .switch button{padding-inline:4px}.scene .question{min-height:7.25em}.pause:before{display:none}.pause{min-width:46px}}
 @media print{.case-picker,.switch,.transport,.scrub,nav,footer,.skip{display:none!important}figure{break-inside:avoid}body{font-size:11pt}main{margin:auto}figure [data-option][hidden],.js .prices{display:block}details::details-content{content-visibility:visible}}
+/* The breakdown and replay keep both policies on the same scale. */
+.filters,.inspect,.verify-options,.lesson{display:none}
+.js .filters,.js .verify-options,.js .lesson{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.js .inspect{display:block}
+.filters label{display:grid;gap:4px;color:var(--muted);font-size:14px;flex:1;max-width:220px}
+.filters select{width:100%;border:1px solid #a4b5b2;border-radius:5px;background:white;color:var(--ink);font:600 15px/1.4 var(--font);padding:8px 4px}
+.filters span{padding-bottom:8px}
+#transitions :is(td,th){text-align:right;min-width:0}
+#transitions th:first-child{text-align:left}
+#transitions tr:last-child td{font-weight:650;color:var(--teal)}
+#transitions tr[data-outcome=total]{background:#edf6f4}
+.inspect output{display:block;margin-top:12px;font-size:15px;min-height:3em}
+.variants{margin:19px 0}
+.variants dl{display:flex;flex-wrap:wrap;gap:10px 24px;margin:8px 0 16px}
+.variants dt{font-size:14px;color:var(--muted)}
+.variants dd{font-size:20px;margin:0;font-weight:600}
+.variants dl div:last-child{color:var(--teal)}
+.comparison{display:grid;grid-template-columns:238px 1fr 70px;align-items:center;gap:12px;margin:8px 0;font-size:15px}
+.comparison b{text-align:right}
+.comparison div{background:#f1f4f3}
+.comparison i{display:block;height:10px;background:#95aaa7}
+#verification[data-current="4"] [data-policy="4"],#verification[data-current="5"] [data-policy="5"]{color:var(--teal);font-weight:650}
+#verification[data-current="4"] [data-policy="4"] i,#verification[data-current="5"] [data-policy="5"] i{background:var(--teal)}
+.js .lesson{justify-content:center;gap:6px}
+.lesson .play{min-width:72px}
+.js .instruction{display:grid}
+.js .instruction p{grid-area:1/1;margin:0;align-self:center;color:var(--ink)}
+.instruction [aria-hidden=true]{visibility:hidden}
+.norm[data-phase="1"] tr>:nth-child(2),.norm[data-phase="2"] tr>:nth-child(3),.norm[data-phase="3"] tr>:nth-child(4),.norm[data-phase="4"] tr>:nth-child(n+3){background:#e8f4f1}
+.norm[data-phase="3"] tr>:nth-child(4){background:#fcf2df}
+@media(prefers-reduced-motion:no-preference){
+  .norm :is(th,td),.comparison i{transition:background-color .3s}
+}
+@media(max-width:680px){
+  .filters select{font-size:14px}
+  #transitions :is(th,td){padding:7px 3px;font-size:13px}
+  .inspect output{min-height:6em}
+  .variants dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .variants dd{font-size:18px}
+  .variants dt{font-size:13px}
+  .comparison{grid-template-columns:1fr 65px;gap:3px;font-size:14px;margin:11px 0}
+  .comparison div{grid-area:2/1/3/3}
+  .comparison i{height:6px}
+  .js .lesson{display:grid;grid-template-columns:60px 1fr 1fr}
+  .lesson .play{grid-row:span 2;align-self:stretch;min-width:0}
+  .lesson button{font-size:13px;padding:8px 3px}
+  .norm :is(th,td){font-size:clamp(11px,3.5vw,13px);padding-inline:2px}
+}
+@media print{
+  .js .lesson,.js .verify-options,.js .filters,.js .inspect{display:none}
+  .variants [hidden],.js .instruction{display:block}
+  .instruction [aria-hidden=true]{visibility:visible}
+}

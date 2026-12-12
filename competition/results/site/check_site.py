@@ -7,6 +7,7 @@ Supply --audit PATH_TO_EXPORT/audit.jsonl for the optional training-data check.
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -14,6 +15,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import build
+import transitions
 
 
 def check_audit(path):
@@ -85,8 +87,39 @@ def check_site(graded):
         build.build(out)
         index = build.markup((out / "index.html").read_text(encoding="utf8"))
         assert len(list(out.glob("*.html"))) == 13
-        assert len(index.select("figure")) == 6 and len(index.select(".switch button")) == 8
+        assert len(index.select("figure")) == 8 and len(index.select(".switch button")) == 8
         assert not index.select("details figure")
+        assert len(index.select(".lesson [data-step]")) == 4
+        assert len(index.select(".instruction p")) == 8
+        assert [v.text for v in index.select(".variants dd")] == [
+            "1,138",
+            "94",
+            "0",
+            "0",
+            "0.28533",
+            "1,172",
+            "97",
+            "24,128",
+            "122",
+            "0.29123",
+        ]
+        counts = json.loads(index.select_one("#transitions")["data-counts"])
+        live = build.read("live-test.json")
+        assert {row[0] for row in counts} == set(live["runs"])
+        assert sum(int(row[-1]) for row in counts) == 4500
+        for family in ("factual", "maths", "multihop"):
+            subset = [row for row in counts if row[1] == family]
+            for seed in live["runs"]:
+                assert sum(int(row[-1]) for row in subset if row[0] == seed) == 500
+            for i, key in enumerate(("base", "mean_center-final")):
+                metrics = live["global_metrics"][family][key]
+                for outcome in ("correct", "wrong", "forced"):
+                    assert sum(int(row[-1]) for row in subset if row[i + 4] == outcome) == metrics[outcome]
+                for action in build.ACTIONS:
+                    assert sum(int(row[-1]) for row in subset if row[i + 2] == action) == metrics[action] - (
+                        metrics["forced"] if action == "ABSTAIN" else 0
+                    )
+        assert [v.text for v in index.select("#transitions tr[data-outcome=total] td")] == ["1,497", "1,919", "+422"]
         scenes = index.select(".pathway .scene")
         assert len(scenes) == len(index.select(".case-picker button")) == 4
         assert index.select_one(".pathway .pause")
@@ -130,7 +163,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--graded", type=Path, help="Optional graded paired input JSONL")
+    parser.add_argument("--live", type=Path, help="Optional root of the six original run directories")
     args = parser.parse_args()
+    if args.live:
+        totals = transitions.aggregate(args.live, build.read("live-test.json"))
+        with (build.SITE / "transitions.csv").open(encoding="utf8") as source:
+            rows = csv.reader(source)
+            assert tuple(next(rows)) == transitions.HEADER
+            assert list(rows) == [[*group, str(n)] for group, n in sorted(totals.items())]
     check_site(args.graded)
     if args.audit:
         check_audit(args.audit)

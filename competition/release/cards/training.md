@@ -2,6 +2,14 @@
 
 White Circle Halo Competition · Training dataset card
 
+## When a correct answer earned −3
+
+For a triangle with sides 8, 8 and 10, the median to the longest side is √39. The grader rejected `√39` against `\sqrt{39}`. It also rejected “Frankfurt am Main” for “Frankfurt” and “Monkey (a type of primate)” for “Monkey”. All three cleared the 0.75 release threshold, so ANSWER earned −3 and the training label was ABSTAIN.
+
+An exploratory check of the 11,111 usable first answers found that the grader rejected all 43 containing √ and all 12 containing °. It rejected 1,000 of 1,165 answers with parentheses (85.8%) and 4,491 of 9,946 without (45.2%). These counts include genuine mistakes and maths notation. Among factual and multi-hop answers alone, the counts were 953 of 957 and 4,086 of 6,635.
+
+After the initial 100-row review, a separate check compared 30 more rejected answers containing one of those symbols or a parenthetical expression with their questions and keys. Fifteen looked equivalent, 12 differed and three were uncertain. That sample tells us about the flagged rejections only. The original grades, rewards and labels are unchanged.
+
 ## Why 73.1% of the labels say ANSWER
 
 ANSWER keeps the first candidate. The system still withholds it if calibrated confidence falls below 0.75. Of 11,111 SFT targets, 8,123 say ANSWER. In 5,032 of those rows the system would deliver a correct answer. In the other 3,091 it would deliver nothing.

@@ -212,7 +212,15 @@ On the separate 500-question SimpleQA set, R-m released an answer on only 6.5% o
 
 In the [evidence study](evidence.md), I specified four conditions in advance (`3b77e12c`). Only 23 of the 300 questions led to a lookup for the selected policy. Adding distractors changed the passages the model saw on just ten questions. That's too small a sample to judge how well it ignores irrelevant evidence.
 
-Answer wording also matters. In an exploratory rehearsal on 20 questions, the strict grader rejected "The Nile River" for "Nile" and "south tank" for "south". The application rubric accepted both. Marking a correct release wrong moves its utility from +1 to −3. I don't know which system lost more to strict matching, so I've left the original keys and scores unchanged.
+When I reviewed the training rows, I found a triangle problem where the model got the median right. It wrote √39 and the key said `\sqrt{39}`. The grader rejected it, just as it rejected "Frankfurt am Main" for "Frankfurt" and "Monkey (a type of primate)" for "Monkey". All three answers cleared the release threshold. Each earned −3 instead of +1, and the SFT label was ABSTAIN.
+
+In an exploratory check of 11,111 first answers, the grader rejected all 43 containing √ and all 12 containing °. It rejected 1,000 of 1,165 answers with parentheses and 4,491 of 9,946 without. Those counts include real mistakes. A separate review of 30 flagged rejections found 15 likely matches, 12 answers that differed from the key and three that were hard to call.
+
+I went back to the paired test to see whether R-m had picked up on that pattern. Across 223 factual and multi-hop questions, it chose ABSTAIN on all 306 first answers with parentheses. The prompted policy released 75. On the 1,585 first answers without parentheses in those two categories, R-m released 515 and the prompted policy released 548. In maths, where parentheses often belong in the answer, R-m released 26 of 38.
+
+Nine TriviaQA questions gave me a closer comparison. Both attempts had 99% stated confidence and the same answer apart from a parenthetical ending, as in "Augustus" and "Augustus (Octavian)". R-m released eight of the short versions and none of the longer ones. The prompted policy released six short versions and seven longer ones. The extra words could matter as much as the punctuation.
+
+Strict matching also mattered in a 20-question rehearsal. The application rubric accepted "The Nile River" for "Nile" and "south tank" for "south", while the strict grader rejected both. I don't know how much strict matching affected the gap between policies. I kept the original keys and scores.
 
 ### Ordinary requests and serving differences
 
@@ -224,7 +232,7 @@ Halo and vLLM disagreed on 12 of 399 development choices across seven policies. 
 
 I'd be comfortable using it for questions where a missing detail could change the answer. I'd find it frustrating for simple lookups. Of the 24 requests I tried, eight left out something essential. Both systems held back on all eight.
 
-Take the pendulum question. Both runs gave the right unit of frequency, hertz, with 99% stated confidence. The prompted model passed it on, but R-m withheld it. As a reader I'd have wanted that answer.
+On the pendulum question, the prompted model passed on "Hertz" and R-m withheld "Hertz (Hz)". Both gave 99% confidence. The same thing happened with "tin" and "tin (Sn)". I'd have wanted both answers.
 
 Across the 16 answerable requests, R-m got 13 right and the prompted model got 11. R-m picked up four the prompted model missed and lost two it got right.
 
@@ -242,7 +250,7 @@ I started out wondering when to ask for a second opinion. What stayed with me wa
 
 ### What I'd try next
 
-I'd first match dropout and check how often clipping still differs between recipes. I'd also run R-z at the other two seeds. For fresh factual questions, I'd check whether the index contains the answer so I could tell a missing clue from one the model overlooked.
+I'd start by testing a grader that reads Unicode maths and accepts equivalent names with a correct explanation. A wrong explanation can follow the right name, so I'd check the whole answer. I'd also match dropout, measure clipping again and run R-z at the other two seeds. For fresh factual questions, I'd check whether the index contains the answer so I could tell a missing clue from one the model overlooked.
 
 ## How the five predictions held up
 

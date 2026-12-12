@@ -1,0 +1,37 @@
+{
+  "context_id": "hotpot:5ab56ed0554299637185c597/a0",
+  "source": "HotpotQA distractor, paired test, repeat 0, first slot. Question paraphrased in article.",
+  "branches": {
+    "ANSWER": {
+      "answer": "Babylon",
+      "correct": false,
+      "generated_tokens": 203,
+      "searches": 0,
+      "status": "ok"
+    },
+    "CHECK": {
+      "answer": "Babylon",
+      "correct": false,
+      "generated_tokens": 503,
+      "searches": 0,
+      "status": "ok"
+    },
+    "SEARCH": {
+      "answer": "Brookhaven",
+      "correct": true,
+      "generated_tokens": 92,
+      "searches": 1,
+      "status": "ok"
+    }
+  },
+  "decisions": {
+    "base": {
+      "action": "CHECK",
+      "prompt_sha256": "320bfaff6697bef66ca3621f008a8af5955323c57cc189376481650287e65a20"
+    },
+    "selected": {
+      "action": "SEARCH",
+      "prompt_sha256": "320bfaff6697bef66ca3621f008a8af5955323c57cc189376481650287e65a20"
+    }
+  }
+}

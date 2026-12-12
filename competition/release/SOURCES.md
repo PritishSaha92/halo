@@ -15,27 +15,30 @@ A reproducible [local reconstruction](rebuild.py) is available for auditing the 
 
 ## Assembly from snapshots
 
-Use Python 3.12 from the checkout root. Set `SCRATCH` to an empty writable directory outside the checkout. Download the four snapshots at their exact Hub commits on the staging host. The training export is needed for the integrity check. The serving process consumes only the evaluation inputs.
+The two dataset snapshots use TriviaQA IDs. Each training row keeps the model’s proposed answer, confidence and supervision. Restore the questions and grading keys from the pinned upstream files before using the data. The final hash check covers the same bytes used in the experiment.
+
+Run these commands from the checkout root. Use an empty directory outside it for `SCRATCH`. The staging host needs the Hugging Face CLI, Python 3.12 and PyArrow 23.0.1. Keep the model weights for the frozen answerer and the serving environment separate.
 
 ```sh
 set -eu
 SNAPSHOTS="${SCRATCH:?Set SCRATCH}/snapshots"
+LINKED="$SCRATCH/linked"
+mkdir -p "$SNAPSHOTS/training" "$SNAPSHOTS/evaluation" "$LINKED"
 hf download Pritish92/halo-gpt-oss-20b-verification --type model --revision 7d6e97fc8c51fc113430264c5894d5e41e4e4b3e --local-dir "$SNAPSHOTS/model"
-hf download Pritish92/halo-verification-training --type dataset --revision cab825da383b3964494e85bc0a5b6ad2dfdc7973 --local-dir "$SNAPSHOTS/training"
-hf download Pritish92/halo-verification-evaluation --type dataset --revision ce671e35a2e14becf10f7e8f525a0d17d476fe8b --local-dir "$SNAPSHOTS/evaluation"
+hf download Pritish92/halo-verification-training-linked --type dataset --revision 9e606dc1752ac75f6f2356538a9859763bce2e07 --local-dir "$SCRATCH/training"
+hf download Pritish92/halo-verification-evaluation-linked --type dataset --revision 4274d30f42e1ac0e18696ce3476a53d52f7e645d --local-dir "$SCRATCH/evaluation"
 hf download Pritish92/halo-verification-corpus --type dataset --revision acfa98dd3eb1ba1a06fbe47815d9ce1494c6d3d2 --local-dir "$SNAPSHOTS/corpus"
+cp -R "$SCRATCH/training/export" "$LINKED/export"
+cp -R "$SCRATCH/evaluation/test" "$LINKED/test"
+HF_HUB_DISABLE_IMPLICIT_TOKEN=1 hf download mandarjoshi/trivia_qa --type dataset --revision 0f7faf33a3908546c6fd5b73a660e0f8ff173c2f --include 'rc.wikipedia/*.parquet' --local-dir "$SCRATCH/trivia"
+python -m competition.release.restore_questions "$LINKED" "$SCRATCH/trivia/rc.wikipedia" "$SCRATCH/restored"
+cp -R "$SCRATCH/restored/export" "$SNAPSHOTS/training/export"
+cp -R "$SCRATCH/restored/test" "$SNAPSHOTS/evaluation/test"
+cp -R "$SCRATCH/evaluation/fresh" "$SNAPSHOTS/evaluation/fresh"
+cp "$SCRATCH/evaluation/base.json" "$SCRATCH/evaluation/mean_center-final.json" "$SNAPSHOTS/evaluation/"
 python -m competition.release.assemble "$SNAPSHOTS" "$SCRATCH/data"
 ```
 
-The command copies only the 20 evaluation inputs and four training files listed in [the inventory](package-sha256.json). It verifies size and SHA-256, excludes saved decisions and requires a new destination. The serving image, client and base model snapshot are separate. See [reproduction](REPRODUCE.md).
+The [restoration step](restore_questions.py) checks six file digests. [Assembly](assemble.py) checks the size and SHA-256 of all 20 evaluation inputs and four training files against [the inventory](package-sha256.json). A missing ID, unexpected shard count or hash mismatch stops the build. Discard any partial output. Use `$SCRATCH/data/export` for training and follow the [evaluation instructions](REPRODUCE.md) for the live run.
 
-## Alternative source-linked input format
-
-This procedure is for the version with upstream IDs in place of TriviaQA source questions. It requires a matching linked package with `export/` and `test/` subdirectories. The normal full snapshots need no such step. With the pinned source reader dependencies installed, stage the upstream files once, outside timed inference.
-
-```sh
-HF_HUB_DISABLE_IMPLICIT_TOKEN=1 hf download mandarjoshi/trivia_qa --repo-type dataset --revision 0f7faf33a3908546c6fd5b73a660e0f8ff173c2f --include 'rc.wikipedia/*.parquet' --local-dir "$SCRATCH/trivia"
-python -m competition.release.restore_questions "$LINKED" "$SCRATCH/trivia/rc.wikipedia" "$SCRATCH/restored"
-```
-
-Use the restored `export/` under the training snapshot and `test/` under the evaluation snapshot. Keep the other files identical. A missing ID, wrong number of shards or changed output digest invalidates the build. This route replaces source questions and corresponding grading keys. Candidate answers are still model outputs. It does not address rights in any other material or establish organizer acceptance of linked inputs.
+This format avoids bundling the original TriviaQA questions and grading keys. It still includes model-generated candidates. Reconstruction alone does not resolve distribution rights or establish organizer acceptance of source-linked data.

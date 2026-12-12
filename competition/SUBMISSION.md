@@ -6,7 +6,7 @@ Intended public branch: `submission`
 
 ## What changed
 
-A rank-adapted decision policy chooses ANSWER, CHECK, SEARCH or ABSTAIN after the frozen model generates a candidate. Training observes the costs and outcomes of all four actions. Halo offline GRPO subtracts the group mean while retaining the scale of differences. Only the decision policy receives the adapter. The frozen model supplies every answer, including after verification.
+I trained an adapter to make one decision after gpt-oss proposes an answer. Should it keep the answer, check it, search for evidence or abstain? The frozen model still writes every answer. I used Halo offline GRPO with all four action utilities. Subtracting their mean preserves the size of the gaps between them.
 
 ## Live result
 
@@ -14,7 +14,7 @@ Mean utility increased from 0.06725336666666666 to 0.29036307777777776 on one B2
 
 ## Reproduce
 
-Download the [pinned adapter, training export, evaluation set and corpus](release/SOURCES.md#assembly-from-snapshots). Stage the [offline package](release/REPRODUCE.md). Set POLICY to `base` or `mean_center-final` and SEED to a generation seed.
+Download the [pinned snapshots](release/SOURCES.md#assembly-from-snapshots). Restore the TriviaQA rows by upstream ID and check the file hashes. Stage the [offline package](release/REPRODUCE.md). Set POLICY to `base` or `mean_center-final` and SEED to a generation seed.
 
 ```sh
 /bundle/client/bin/python -m competition.release.evaluate --data /data --policy "$POLICY" --generation-seed "$SEED" --output "/scratch/test/$SEED/$POLICY"

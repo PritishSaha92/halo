@@ -2,7 +2,28 @@
 
 White Circle Halo Competition · Training dataset card
 
-The training population has 6,000 unique English questions, 2,000 per task family. It includes 450 reused panel questions at repeat zero. Each question has two first-answer slots. Of 12,000 slots, 11,111 permit a decision and 889 force abstention. Each eligible context produces one SFT example and one offline GRPO group.
+## Why 73.1% of the labels say ANSWER
+
+ANSWER keeps the first candidate. The system still withholds it if calibrated confidence falls below 0.75. Of 11,111 SFT targets, 8,123 say ANSWER. In 5,032 of those rows the system would deliver a correct answer. In the other 3,091 it would deliver nothing.
+
+On those 3,091 rows, ANSWER and ABSTAIN both earn zero and cost nothing. Neither CHECK nor SEARCH improves utility by more than the 0.02 tolerance. The tie rule picks ANSWER first. The separate 889 forced abstentions never enter training.
+
+## Restore the TriviaQA rows first
+
+Run these commands from the project checkout with Python and PyArrow. Start with an empty scratch directory. Set `LINKED` to the directory containing **both** the training snapshot’s `export/` and the evaluation snapshot’s `test/`. The two cards describe the same step. Run it once.
+
+```sh
+HF_HUB_DISABLE_IMPLICIT_TOKEN=1 hf download mandarjoshi/trivia_qa --type dataset --revision 0f7faf33a3908546c6fd5b73a660e0f8ff173c2f --include 'rc.wikipedia/*.parquet' --local-dir "${SCRATCH:?}/trivia"
+python -m competition.release.restore_questions "${LINKED:?}" "$SCRATCH/trivia/rc.wikipedia" "$SCRATCH/restored"
+```
+
+The upstream download needed no credentials. All nine shards took about 160 seconds here (2.29 GB). Rebuilding from those files took another 7.53 seconds in a separate timed check. Allow about three minutes on a similar connection. The script checks six SHA-256 hashes against `competition/release/package-sha256.json`. Discard a partial output if any check fails. See `competition/release/SOURCES.md` for snapshot pins and assembly.
+
+In each of the two linked training files, 3,789 factual rows store an upstream ID, a model candidate, confidence and supervision. Train on `restored/export/`, where the full prompts have been reconstructed.
+
+## What went into training
+
+I used 6,000 unique English questions, 2,000 per task family. I reused 450 panel questions at repeat zero. Each question has two first-answer slots. Of 12,000 slots, 11,111 permit a decision and 889 force abstention. Each eligible context produces one SFT example and one offline GRPO group.
 
 ## Sources
 
@@ -20,13 +41,13 @@ The frozen gpt-oss-20b BF16 model generated each first answer, a review of each 
 
 The four candidate rewards follow the order ANSWER, CHECK, SEARCH, ABSTAIN. A correct release earns 1, a wrong release earns −3, and withholding earns zero delivery reward. Deduct 0.05 per thousand incremental generated tokens and 0.05 per executed search. SFT chooses the cheapest action within 0.02 of the best observed utility, resolving ties with the registered rule. Utilities describe individual sampled outcomes and can vary across executions.
 
-## Files
+## Integrity checks
 
-Use the exported SFT conversations, four-completion GRPO groups, audit and verification manifest together. The manifest SHA-256 is `14d4ff554624d88af90be2bdb05b12d889091211988f07fa637457d50fc0f535`. The provided preparation code validates the eligible populations and preserves deployed prompt prefixes on long rows. Keep forced abstentions in evaluation denominators.
+The manifest SHA-256 is `14d4ff554624d88af90be2bdb05b12d889091211988f07fa637457d50fc0f535`. The provided preparation code validates the eligible populations and preserves deployed prompt prefixes on long rows. Keep forced abstentions in evaluation denominators.
 
 ## Package layout
 
-In `export/`, `sft.jsonl` contains prompt conversations ending in a single supervised action. There are 8,123 ANSWER, 1,669 SEARCH, 916 ABSTAIN and 403 CHECK labels. The matching `grpo.jsonl` contains the same contexts, four completions and their four rewards. `audit.jsonl` preserves all slots. Use `manifest.json` to validate alignment. The 889 forced abstentions are excluded from both training inputs. The 11 long inputs require the training reader's deployed prefix handling.
+After restoration, in `export/`, `sft.jsonl` contains prompt conversations ending in a single supervised action. There are 8,123 ANSWER, 1,669 SEARCH, 916 ABSTAIN and 403 CHECK labels. The matching `grpo.jsonl` contains the same contexts, four completions and their four rewards. `audit.jsonl` preserves all slots. Use `manifest.json` to validate alignment. The 889 forced abstentions are excluded from both training inputs. The 11 long inputs require the training reader's deployed prefix handling.
 
 ## Source notices
 

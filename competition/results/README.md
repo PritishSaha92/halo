@@ -27,7 +27,7 @@ The [primary run log](live-test.json) and [generated maths log](live-fresh.json)
 
 * [Paired study](research.md) compares policies on identical saved outcomes. It covers three training seeds, supervision, calibration and the SimpleQA diagnostic.
 * [Evidence study](evidence.md) measures what happened when retrieval changed on 300 questions.
-* Download [the interactive application trial](applications.html) and open it in a browser. It compares saved responses on 24 original scenarios. The prompted base got 11 of 16 answerable requests right and R-m got 13. Both withheld all eight requests with insufficient information. Four cases improved and two worsened. First answers differed in 11 cases. This is a curated illustration, with no live inference or claims about actual user traffic.
+* Download [the interactive application trial](applications.html) and open it in a browser. It compares saved responses on 24 original scenarios. The prompted base got 11 of 16 answerable requests right and R-m got 13. Both withheld all eight requests with insufficient information. Four cases improved and two worsened. The first answer differed in six cases. In five more, only the stated confidence changed. This is a curated illustration, with no live inference or claims about actual user traffic.
 
 ## Explore the decisions
 

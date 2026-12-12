@@ -6,7 +6,7 @@ Intended public branch: `submission`
 
 ## What changed
 
-I trained an adapter to make one decision after gpt-oss proposes an answer. Should it keep the answer, check it, search for evidence or abstain? The frozen model still writes every answer. I used Halo offline GRPO with all four action utilities. Subtracting their mean preserves the size of the gaps between them.
+I trained an adapter to make one decision after gpt-oss proposes an answer. Should it keep the answer, check it, search for evidence or abstain? The frozen model still writes every answer. I used Halo offline GRPO with all four action utilities. Following [Liu et al. (Dr. GRPO)](https://arxiv.org/abs/2503.20783), I subtracted the group mean without dividing by the reward standard deviation. I kept Halo’s length treatment.
 
 ## Live result
 
@@ -22,7 +22,7 @@ Download the [pinned snapshots](release/SOURCES.md#assembly-from-snapshots). Res
 
 ## Sources and platforms
 
-The [source notes](release/SOURCES.md) and cards cover model, question and corpus provenance. Hugging Face Jobs hosted the BF16 branch generator. Modal ran training and evaluation. Nebius Token Factory served `openai/gpt-oss-120b` for calibration alias review. Those grades informed the curves used to derive training rewards. The manifest lists coding agents.
+The [source notes](release/SOURCES.md) and cards cover model, question and corpus provenance. Hugging Face Jobs ran the BF16 branch generator. On Modal, the overnight replication used 107 min 54 s on eight B200s and 19 min 1 s on one B200. The six live evaluations each used one B200. Nebius Token Factory ran `openai/gpt-oss-120b` on 578 calibration alias cases. Those grades affected training rewards through calibration. The manifest lists the coding agents.
 
 ## Acknowledgment
 

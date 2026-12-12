@@ -15,9 +15,15 @@ A reproducible [local reconstruction](rebuild.py) is available for auditing the 
 
 ## Assembly from snapshots
 
-Use clean snapshot directories named `model`, `training`, `evaluation` and `corpus` below one directory. Use the exact revisions associated with the submission. With Python 3.12 from the checkout root, run the following before mounting the output at `/data`.
+Use Python 3.12 from the checkout root. Set `SCRATCH` to an empty writable directory outside the checkout. Download the four snapshots at their exact Hub commits on the staging host. The training export is needed for the integrity check. The serving process consumes only the evaluation inputs.
 
 ```sh
+set -eu
+SNAPSHOTS="${SCRATCH:?Set SCRATCH}/snapshots"
+hf download Pritish92/halo-gpt-oss-20b-verification --type model --revision 7d6e97fc8c51fc113430264c5894d5e41e4e4b3e --local-dir "$SNAPSHOTS/model"
+hf download Pritish92/halo-verification-training --type dataset --revision cab825da383b3964494e85bc0a5b6ad2dfdc7973 --local-dir "$SNAPSHOTS/training"
+hf download Pritish92/halo-verification-evaluation --type dataset --revision ce671e35a2e14becf10f7e8f525a0d17d476fe8b --local-dir "$SNAPSHOTS/evaluation"
+hf download Pritish92/halo-verification-corpus --type dataset --revision acfa98dd3eb1ba1a06fbe47815d9ce1494c6d3d2 --local-dir "$SNAPSHOTS/corpus"
 python -m competition.release.assemble "$SNAPSHOTS" "$SCRATCH/data"
 ```
 

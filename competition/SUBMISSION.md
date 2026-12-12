@@ -14,7 +14,7 @@ Mean utility increased from 0.06725336666666666 to 0.29036307777777776 on one B2
 
 ## Reproduce
 
-Stage the [offline package](release/REPRODUCE.md). Set POLICY to `base` or `mean_center-final` and SEED to a generation seed.
+Download the [pinned adapter, training export, evaluation set and corpus](release/SOURCES.md#assembly-from-snapshots). Stage the [offline package](release/REPRODUCE.md). Set POLICY to `base` or `mean_center-final` and SEED to a generation seed.
 
 ```sh
 /bundle/client/bin/python -m competition.release.evaluate --data /data --policy "$POLICY" --generation-seed "$SEED" --output "/scratch/test/$SEED/$POLICY"

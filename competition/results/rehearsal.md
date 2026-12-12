@@ -29,6 +29,8 @@ Both deployments used identical recorded settings after normalizing the template
 
 Use a separate copy of the [assembled data](../release/SOURCES.md) at `/data`. Replace only the two files under `fresh/`. Keep the original primary files intact. Use new IDs and disjoint questions. Predeclare acceptable answers before generating any responses. UTF-8 JSON Lines requires one object per line. The optional `split` field is `fresh`.
 
+For factual questions, list acceptable variants in `aliases` alongside the canonical `answer` before inference. For example, if both “United States” and “USA” are valid, put one in `answer` and the other in `aliases`. Multi-hop grading uses normalized exact match against the single reference, so specify the desired answer form in the question. Keep keys separate and unchanged once generation starts.
+
 Example `fresh/questions.jsonl`
 
 ```jsonl

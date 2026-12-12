@@ -189,6 +189,7 @@ I knew the result of the initial panel study (`a4ec98b8`) when I recorded the De
 | Hugging Face Jobs | Generating branch outcomes with the frozen BF16 model | The study used 6,000 training questions. The separate held-out jobs covered 1,500 primary questions and 500 SimpleQA questions. |
 | Nebius Token Factory | Checking answer aliases with `openai/gpt-oss-120b` | The review covered 578 calibration cases. Accepted aliases affected the confidence curves I used to calculate training rewards. |
 | Hugging Face Hub | Storing the [pinned snapshots](../release/SOURCES.md#assembly-from-snapshots) | One adapter package and three datasets for training, evaluation and retrieval. |
+| Hugging Face Spaces | Article and demo format | One static package with 24 recorded comparisons. The demo runs in the browser. |
 | GitHub | Versioning the Halo changes and evaluation code | The [submission description](../SUBMISSION.md) identifies the branch and the measured result. |
 
 ## Reproducibility
@@ -205,7 +206,7 @@ Follow the [assembly instructions](../release/SOURCES.md#assembly-from-snapshots
 
 ### Model and data versions
 
-I trained this adapter with Halo 1.3.1 for the White Circle Halo Competition. The frozen answerer and tokenizer came from [unsloth/gpt-oss-20b-BF16](https://huggingface.co/unsloth/gpt-oss-20b-BF16/tree/5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e). I used vLLM 0.32.0 for serving, bm25s 0.3.8 for retrieval and Math-Verify 0.9.0 for grading maths. The alias audit used the hosted model ID in the platform table.
+I trained this adapter with Halo 1.3.1 for the White Circle Halo Competition (track `ft-gpt-oss`). The frozen answerer and tokenizer came from [unsloth/gpt-oss-20b-BF16](https://huggingface.co/unsloth/gpt-oss-20b-BF16/tree/5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e). I used vLLM 0.32.0 for serving, bm25s 0.3.8 for retrieval and Math-Verify 0.9.0 for grading maths. The alias audit used the hosted model ID in the platform table.
 
 | Source | Configuration | Revision |
 |---|---|---|
@@ -231,6 +232,8 @@ After staging the inputs, run this command once per combination of `POLICY` (`ba
 ```sh
 /bundle/client/bin/python -m competition.release.evaluate --data /data --policy "$POLICY" --generation-seed "$SEED" --output "/scratch/test/$SEED/$POLICY"
 ```
+
+For your own questions, use the [question and answer file examples](rehearsal.md#bring-your-own-questions). List acceptable factual aliases before inference. Multi-hop answers use a single normalized reference.
 
 ### Provenance
 

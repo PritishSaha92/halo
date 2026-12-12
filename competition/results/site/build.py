@@ -286,6 +286,8 @@ def enrich(doc):
     for par in doc.select("p"):
         if par.get_text().startswith("Figure "):
             par["class"] = "caption"
+    doc.select_one(".forest:has(.band)")["id"] = "paired-by-seed"
+    doc.select_one(".pricing")["id"] = "penalty-sensitivity"
     doc.h1.insert_before(
         markup('<div class="eyebrow">White Circle Halo Competition &nbsp; / &nbsp; GPT-OSS post-training</div>')
     )
@@ -349,6 +351,16 @@ def render(src, name, out):
         t.wrap(markup('<div class="scroll" tabindex="0"></div>').div)
     for code in doc.select("pre"):
         code["tabindex"] = 0
+    if article:
+        links = markup(
+            "<details><summary>Figure downloads and data</summary>"
+            '<p><a href="figure-1.png">1. Live deliveries</a> · <a href="figure-2.png">2. Search choices</a>'
+            ' · <a href="#paired-by-seed">3. Paired seeds</a> · <a href="figure-3.png">3. Penalty sensitivity</a>'
+            ' · <a href="figure-4.png">4. Advantage weights</a></p>'
+            '<p><a href="live-test.json">Live runs</a> · <a href="paired.json">Paired estimates</a>'
+            ' · <a href="fixed-decisions.json">Fixed decisions</a> · <a href="site/example.json">Worked examples</a></p></details>'
+        )
+        doc.select_one("#cite-this").insert_before(links)
     title = doc.h1.get_text()
     nav = """<header><nav><a class="brand" href="index.html"><svg width="29" height="26" viewBox="0 0 29 26" aria-hidden="true">
        <path d="M4 13H10Q14 13 14 9V6Q14 4 17 4H24M10 13Q14 13 14 17V20Q14 22 17 22H24" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -392,6 +404,12 @@ def build(out):
             text = text.replace("#f8f6f1", "white").replace(
                 "</style>", "select{max-width:100%}body{overflow-wrap:anywhere}</style>"
             )
+            fallback = (
+                "<noscript><style>article[hidden],article div[hidden]{display:block!important}"
+                "button,label,select,article p:nth-of-type(2),header p:first-of-type{display:none}"
+                "</style><p>All 24 recorded comparisons are shown below.</p></noscript>"
+            )
+            text = text.replace("<header>", "<header>" + fallback, 1)
         if back not in text:
             raise ValueError("Missing article link on " + file)
         (out / file).write_bytes(text.encode())

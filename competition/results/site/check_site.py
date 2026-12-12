@@ -86,6 +86,16 @@ def check_site(graded):
         index = build.markup((out / "index.html").read_text(encoding="utf8"))
         assert len(list(out.glob("*.html"))) == 13
         assert len(index.select("figure")) == 6 and len(index.select(".switch button")) == 8
+        assert not index.select("details figure")
+        assert index.select_one(".pathway .pause") and len(index.select(".focus-note span")) == 3
+        slider = index.select_one(".pricing input[type=range]")
+        points = json.loads(slider["data-series"])
+        assert len(points) == len(curve)
+        for i, (point, row) in enumerate(zip(points, curve, strict=True)):
+            assert math.isclose(point[0], float(slider["min"]) + i * float(slider["step"]))
+            assert point[1:] == [row["estimate"], *row["ci95"]]
+        assert points[-1][0] == float(slider["max"])
+        assert index.select_one("details#how-to-reproduce #provenance")
         assert len(index.select(".ci")) == 9
         assert [x.text for x in index.select(".release strong")] == ["Withheld", "Brookhaven"]
         assert [x.text for x in index.select(".energy b:last-child")] == ["0.000673%", "5.466%"]

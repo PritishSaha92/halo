@@ -80,15 +80,19 @@ def decision():
           <span>{calibrated:.3f} calibrated</span>
           <strong>{delivered}</strong></div></div>""")
     return f"""<figure class="pathway" data-state="2">
-      <div class="line"><small>One saved attempt · HotpotQA</small>
-      {switch("Focus on a step", ["First answer", "Choice", "Release"], 2)}</div>
+      <div class="line"><small>HotpotQA · paired test</small>
+      <div class="transport"><button class="pause" type="button">Play</button>
+      {switch("Focus on a step", ["First answer", "Choice", "Release"], 2)}</div></div>
       <div class="first">First answer <b>{paths["ANSWER"]["answer"]}</b>
       <span>{paths["ANSWER"]["generated_tokens"]} tokens · frozen model</span></div>
       <svg class="fork" viewBox="0 0 600 45" preserveAspectRatio="none" aria-hidden="true">
         <path d="M300 0 Q300 16 267 16 L174 17 Q150 17 150 40 M144 33 L150 41 156 33"/>
         <path d="M300 0 Q300 16 333 16 L426 15 Q450 15 450 40 M444 33 L450 41 456 33" stroke="#00675e"/>
       </svg><div class="routes">{"".join(lanes)}</div>
-      <p class="focus-note" aria-live="polite">The tick marks the 0.75 threshold. The system released only Brookhaven.</p>
+      <p class="focus-note">
+      <span>Babylon got 78% confidence from the model. After calibration, that fell to 14%.</span>
+      <span>Checking produced Babylon again. Searching turned up evidence for Brookhaven.</span>
+      <span>Only Brookhaven cleared the 75% threshold marked on each bar.</span></p>
       <details><summary>See all four actions and their costs</summary>
       <table><thead><tr><th>Action</th><th>Stated</th><th>Calibrated</th>
       <th>Extra tokens</th><th>Lookups</th><th>Delivered</th><th>Utility</th></tr></thead>
@@ -133,7 +137,7 @@ def intervals(rescue):
     d = read("paired.json")
     rows = []
     if rescue:
-        title = "When a search could fix a mistake, did R-m use it?"
+        title = "How much more often did R-m search on fixable mistakes?"
         subtitle = "02 &nbsp; Paired test · SEARCH choices"
         low, high, scale, digits = -10, 40, 100, 2
         ticks = [-10, 0, 10, 20, 30, 40]
@@ -187,6 +191,7 @@ def intervals(rescue):
 def sensitivity():
     vals = read("fixed-decisions.json")["penalty"]["curve"]
     path = " ".join(f"{v['penalty'] * 100:.2f},{150 - v['estimate'] * 1250:.4f}" for v in vals)
+    points = [[round(v["penalty"], 2), v["estimate"], *v["ci95"]] for v in vals]
     return f"""<figure class="pricing" data-state="1">
     <div class="line"><small>Exploratory · fixed decisions</small>
     {switch("Penalty for a mistake", ["1.5", "3", "6"], 1)}</div>
@@ -202,8 +207,11 @@ def sensitivity():
     <text x="21" y="74" font-size="19">Tie at 1.33</text>
     <line class="rule" x1="300" x2="300" y1="106.06" y2="200" stroke="#00675e" stroke-dasharray="5 5"/>
     <circle class="price-dot" cx="300" cy="106.06" r="8" fill="#00675e" stroke="white" stroke-width="2"/></svg>
-    <div class="prices" aria-live="polite">{"".join(f'<p data-option="{i}" data-value="{v["estimate"]}">Penalty {v["penalty"]:g} · <b>{signed(v["estimate"], 5)}</b> utility per decision</p>' for i, v in enumerate(vals[j] for j in (30, 60, 120)))}</div>
-    <p>R-m gave up 233 correct answers to avoid 189 mistakes. Only the price changes here. Both policies trained at 3.</p></figure>"""
+    <div class="scrub"><label for="cost">Cost of a wrong answer</label>
+    <input id="cost" type="range" min="0" max="6" value="3" step="0.05" data-series='{json.dumps(points, allow_nan=False)}'>
+    <output for="cost"></output></div>
+    <div class="prices">{"".join(f'<p data-option="{i}" data-value="{v["estimate"]}">Penalty {v["penalty"]:g} · <b>{signed(v["estimate"], 5)}</b> utility per decision</p>' for i, v in enumerate(vals[j] for j in (30, 60, 120)))}</div>
+    <p>Both policies trained with a penalty of 3. The line shows how the same answers would score at other prices.</p></figure>"""
 
 
 def normal():
@@ -274,8 +282,17 @@ def enrich(doc):
     collapse(table, "Show both utilities for each seed")
     for h in list(doc.find_all("h3")):
         if h.text in (
+            "What counted as an answer?",
+            "Live scores, costs and runtime",
+            "The router and shuffled controls",
+            "What if I kept the abstentions and skipped verification?",
+            "How I built the training groups",
             "How I chose the checkpoint",
-            "Fresh questions, evidence and ordinary requests",
+            "How I estimated uncertainty",
+            "What I found in the near ties",
+            "Training differences and missed error targets",
+            "How I made the demo",
+            "Fresh maths questions and SimpleQA",
             "Evidence and grading",
             "Ordinary requests and serving differences",
         ):
@@ -283,6 +300,9 @@ def enrich(doc):
     for h in doc.select("h2"):
         if h.text == "How the five predictions held up":
             h.insert_before(markup('<div class="appendix" id="methods">Methods &amp; records</div>'))
+    for h in doc.select("#methods ~ h2"):
+        if h.text != "Platforms used":
+            wrap_section(h)
     for par in doc.select("p"):
         if par.get_text().startswith("Figure "):
             par["class"] = "caption"
@@ -293,7 +313,7 @@ def enrich(doc):
     )
     byline = doc.h1.find_next_sibling("p")
     byline["class"] = "byline"
-    byline.append(markup(" <span>December 2026</span>"))
+    byline.append(markup(' <span>December 2026</span> <a href="#methods">Methods &amp; records</a>'))
     doc.h1.find_next_sibling("p", class_=None)["class"] = "lead"
     doc.select_one('a[href="explorer.html"]')["class"] = "play"
 
@@ -305,9 +325,11 @@ def collapse(table, label):
 
 def wrap_section(h):
     disclosure = markup(f"<details><summary>{h.text}</summary></details>").details
+    if h.has_attr("id"):
+        disclosure["id"] = h["id"]
     h.insert_before(disclosure)
     for sib in list(h.next_siblings):
-        if sib.name in ("h2", "h3"):
+        if sib.name == "h2" or (h.name == "h3" and sib.name == "h3"):
             break
         disclosure.append(sib.extract())
     h.decompose()

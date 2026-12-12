@@ -15,11 +15,13 @@ engine_python=$(command -v python)
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 tar -xf "$archive" -C "$stage"
-export UV_OFFLINE=1 UV_NO_PYTHON_DOWNLOADS=1 UV_NO_CONFIG=1
-uv venv --offline --python "$engine_python" "$prefix"
-uv pip install --offline --python "$prefix/bin/python" --no-index --find-links "$stage/wheelhouse" --require-hashes -r "$stage/requirements.txt"
-uv pip check --python "$prefix/bin/python"
-HF_HUB_OFFLINE=1 "$prefix/bin/python" - <<'PY'
+# The serving image sets package constraints for its GPU engine. The separate
+# client has its own complete hash lock and must inherit no engine constraints.
+client_env=(env -i HOME="$stage" PATH="$PATH" LANG=C.UTF-8 UV_OFFLINE=1 UV_NO_PYTHON_DOWNLOADS=1 UV_NO_CONFIG=1)
+"${client_env[@]}" uv venv --offline --python "$engine_python" "$prefix"
+"${client_env[@]}" uv pip install --offline --python "$prefix/bin/python" --no-index --find-links "$stage/wheelhouse" --require-hashes -r "$stage/requirements.txt"
+"${client_env[@]}" uv pip check --python "$prefix/bin/python"
+"${client_env[@]}" PYTHONPATH="$(realpath "$(dirname "$0")/../..")" HF_HUB_OFFLINE=1 "$prefix/bin/python" - <<'PY'
 from transformers import AutoTokenizer
 import bm25s
 import pyarrow.parquet

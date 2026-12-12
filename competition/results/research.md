@@ -1,6 +1,8 @@
 # What changed on identical first answers?
 
-The [live runs](README.md) compare a prompted base with the selected deployment. This separate study asks whether mean-centered offline GRPO (R-m) improved on supervised fine-tuning (SFT) under the registered recipes. The sampler generated both first answers and each available intervention in advance. The policies saw only the question, current candidate and permitted decision inputs. Each model faced exactly the same 3,000 decisions. The 226 unusable first answers stayed in the denominator as forced abstentions. The 1,500 shared SEARCH outcomes incurred 1,248 physical lookups. Each decision is charged for the work its chosen action would incur.
+The [live runs](README.md) compare the selected policy with the prompted base. Here I compare mean-centered offline GRPO (R-m) with supervised fine-tuning (SFT). I used the same 1,500 questions, but saved two initial attempts per question and the outcomes of all available actions. The policies could see the current candidate and its stated confidence along with the question, action menu and costs. I used the saved outcomes to grade their choices afterwards.
+
+Each policy faced 3,000 decisions, including 226 unusable first answers that forced abstention. The two attempts on each question shared one SEARCH outcome. Of 1,500 queries, 1,248 reached the index. When scoring a decision I charged for the work its chosen action would require.
 
 ## A smaller gain than on development
 
@@ -11,9 +13,13 @@ The [live runs](README.md) compare a prompted base with the selected deployment.
 | 2 | 0.26595 | 0.31054 | +0.04459 [+0.01729, +0.07230] | 1225 to 1208 | 141 to 87 |
 | Mean | 0.25964 | 0.29479 | +0.03515 [+0.01459, +0.05629] | 1219.3 to 1141.7 | 146.0 to 83.0 |
 
-The registered difference clears +0.005, the upper edge of the practical tie band. On development it was +0.08928. Here R-m reduced both wrong and correct deliveries at every seed. Per 100 decisions it avoided 2.10 errors at the cost of 2.59 correct deliveries. A wrong delivery costs three correct ones under the registered utility. Halving that penalty while retaining the same decisions reduces the mean advantage to +0.00365. Doubling it increases the gain to +0.09815. The choice of error cost matters.
+At every training seed R-m delivered fewer correct answers and fewer wrong ones than SFT. On average it gave up 2.59 correct answers per 100 decisions to avoid 2.10 errors. With a mistake costing three correct answers, the lower bound of the paired interval exceeded the +0.005 margin I set in advance. The gain was smaller than the +0.08928 measured on development.
 
-All intervals use 10,000 draws at seed 20261210. Resampling whole questions within each family preserves both slots, all policies and all three paired training seeds. Intervals condition on those training seeds. A separate Hotpot-only analysis resampling connected title components gives +0.02444 [-0.00378, +0.05259]. It leaves the multi-hop result uncertain. Seed 1 used the first R-m epoch. All other primary comparisons used final checkpoints. Test outcomes never entered epoch or product selection.
+In an exploratory calculation I kept the decisions fixed and changed the penalty for an error. Halving it reduced the mean advantage to +0.00365 and doubling it increased the gain to +0.09815.
+
+I drew 10,000 bootstrap samples at seed 20261210. Each draw resampled whole questions within each family, keeping both first attempts, all policies and the three paired training seeds together. The intervals describe uncertainty over questions for those seeds. For HotpotQA I also resampled groups of questions connected by supporting titles. That gave +0.02444 [−0.00378, +0.05259], leaving the multi-hop result uncertain.
+
+I chose checkpoints on development data before opening the test set. For R-m seed 1 I used the first epoch. The other five runs in the primary comparison used their final checkpoints.
 
 ![Paired seed contrasts](paired.png)
 
@@ -34,7 +40,9 @@ All intervals use 10,000 draws at seed 20261210. Resampling whole questions with
 | Replace CHECK and SEARCH with ANSWER | 0.28533 | +0.00590 [-0.01027, +0.02194] |
 | Z-normalized GRPO at seed zero | 0.27684 | +0.01439 [-0.00759, +0.03737] |
 
-The selected deployment is R-m seed 0 final. Its paired utility was 0.29123. The strongest deployable control on development used a family-aware supervised value router. The interval against it crosses zero. On multi-hop the router led by 0.02098. The selected policy beat the matched allocation, yet replacing just its CHECK and SEARCH choices with ANSWER left a small, uncertain difference. That ablation preserves abstention decisions. The evidence supports better allocation relative to random, with no clear incremental utility from the interventions over retaining the same abstentions.
+The final R-m adapter from seed 0 scored 0.29123. The strongest deployable control on development was a supervised router that also knew the task family. The interval for the difference includes zero, and on multi-hop questions that router led by 0.02098.
+
+The adapter outperformed a random allocation with the same action frequencies. When I kept its abstentions and replaced only CHECK and SEARCH with ANSWER, the difference was small and uncertain. Those comparisons answer different questions. A policy can choose well when to abstain even if its checks and searches add little.
 
 ## Risk and coverage
 
@@ -45,16 +53,16 @@ The selected deployment is R-m seed 0 final. Its paired utility was 0.29123. The
 | risk_10 | 0.145455 | 46.93% | 11.08% | 41.73% |
 | risk_20 | 0.000000 | 47.80% | 12.27% | 41.93% |
 
-The 5% and 10% calibration targets were missed on test. At the 10% target, the strongest fitted router achieved 7.36% error at 41.23% coverage. Targets are empirical operating points. Zero coverage has undefined error. No cutoffs were refitted on these questions.
+The cutoffs chosen for 5% and 10% error both missed their targets on test. At the 10% target, the strongest fitted router had 7.36% error at 41.23% coverage. I kept the original cutoffs throughout. If a policy releases nothing, coverage is zero and error among releases is undefined.
 
 ![Operating points](delivery.png)
 
 ## Mechanism and limits
 
-* The selected policy chose CHECK on just 12 of 3,000 slots. Few wrong candidates were checked. SEARCH was more frequent on rescuable errors than on other errors within each pooled first-confidence bin, but only the highest bin's interval excluded zero. The five bins and family breakdowns make this exploratory evidence. We cannot make a general claim about CHECK.
-* Across paired seeds, the fraction of wrong first answers corrected among attempted interventions was 39.64% for R-m and 36.21% for SFT. The corresponding fractions of correct candidates spoiled were 9.07% and 13.11%. Failed interventions appear separately in the data. The policies intervened on different populations.
-* On the prospective split at predicted gap 0.02, R-m minus SFT was +0.05167 [+0.02194, +0.08222] above or at the threshold and +0.00825 [-0.01744, +0.03281] below. This does not establish parity for small gaps. Stratifying by realized outcomes instead gives +0.20799 and -0.02078. That split uses hindsight. Feasible oracle minus SFT was +0.29689 [+0.26635, +0.32884], leaving substantial room.
-* At seed zero, 625 of 11,111 groups had reward spread below 0.05. They contributed 0.000673% of squared advantage under mean centering and 5.466% under z-normalization. The complements were 99.999327% and 94.534%. Mean absolute advantages were 0.544 and 0.770. The median best-minus-second-best gap was 0.0046. These are export-based reward diagnostics. R-m and R-z changed 387 choices and R-m had 31 fewer errors. Their interval crosses zero. Only one R-z seed ran.
+* The selected policy chose CHECK on 12 of 3,000 decisions, too few to judge when checking helps. In each of five prespecified confidence bins, R-m searched more frequently on mistakes a search could fix. Only the highest bin's interval excluded zero. I treat the pattern as suggestive given the number of bins and family comparisons.
+* Among wrong first answers where the policy intervened, R-m corrected 39.64% and SFT corrected 36.21%. Among initially correct answers where they intervened, the two policies spoiled 9.07% and 13.11% respectively. The policies chose different questions for verification. The data list failed interventions separately.
+* When the predicted gap between actions was at least 0.02, R-m led SFT by +0.05167 [+0.02194, +0.08222]. Below the threshold it led by +0.00825 [−0.01744, +0.03281]. The second interval is too wide to establish practical parity. Splitting on observed outcomes instead gives +0.20799 and −0.02078, but that split requires hindsight. An oracle with access to the feasible outcomes led SFT by +0.29689 [+0.26635, +0.32884].
+* In 625 of the 11,111 training groups, the best and worst rewards differed by less than 0.05. Those groups accounted for 0.000673% of total squared advantage under mean centering and 5.466% under z-normalization. The remaining groups accounted for 99.999327% and 94.534%. Mean absolute advantages were 0.544 and 0.770, and the median gap between the two best actions was 0.0046. These calculations use the training rewards. They measure no gradients. At seed 0 the policies chose different actions 387 times and R-m made 31 fewer errors. The utility interval includes zero, and R-z ran at only one seed.
 * Seed-zero SFT, R-m and R-z took 348, 1,390 and 1,390 distinct updates. Maximum logged gradient norms were 9.833, 0.684 and 1.182. Counts above the 1.0 clipping threshold were 19, 0 and 2. R-m resumed from step 1,325 after reaching 1,335, so the repeated updates count once. These comparisons concern fixed recipes. The SFT arm learns a hard action label while the GRPO arms see four utilities. The experiment does not isolate an optimizer effect.
 * Trainer and serving scores differed in smoke testing. All reported inference used the pinned serving implementation. Held-out evaluation makes no claim about another inference engine.
 
@@ -62,18 +70,22 @@ The 5% and 10% calibration targets were missed on test. At the 10% target, the s
 
 ## Transfer to SimpleQA
 
-This diagnostic uses normalized string match, two slots per question and the same local index. The base released 35 of 1,000 slots, all wrong. R-m released 65, with 54 correct and 11 wrong. That is 6.5% coverage and 16.92% error among releases. Of the 54 correct answers, 52 came through SEARCH. Mean utility increased from -0.10902 to +0.01509, a difference of +0.12411 [+0.07506, +0.17524]. Coverage remains low. No separate model adjudication was performed. String matching can miss valid alternative answers.
+On SimpleQA I kept the same local index and used two first attempts per question. The base released 35 of 1,000 answers, all wrong. R-m released 65, of which 54 were correct and 11 wrong. SEARCH supplied 52 of those 54 correct answers.
 
-The [paired tables](paired.json) include all controls, per-family breakdowns, paired component sensitivity, counts, token and latency summaries, allocation bins and thresholds. Branch latency sums are reconstructed costs. Use the live log for end-to-end timing. [Transfer tables](transfer.json) use a separate population.
+Mean utility rose from -0.10902 to +0.01509, a difference of +0.12411 [+0.07506, +0.17524]. R-m still answered only 6.5% of the time and made errors on 16.92% of its releases. I used normalized string matching without a separate model grader, so valid alternative answers can be missed.
+
+The [paired tables](paired.json) include all controls, family breakdowns, the component analysis, counts, tokens, timing estimates, confidence bins and thresholds. I reconstructed the branch timings from saved calls. Use the [live log](live-test.json) for end-to-end timings. The [transfer tables](transfer.json) cover SimpleQA separately.
 
 ## Failures and ordinary behavior
 
-Of the 3,000 first answers, 151 failed parsing and 75 were truncated. Of 2,774 actual CHECK attempts, three failed parsing and three were truncated. There were 252 query failures before lookup and 1,248 issued lookups. A failed reader after a successful lookup still incurs the lookup cost. Neither a missing candidate nor a failed intervention earns a delivery.
+Of the 3,000 first attempts, 151 failed parsing and 75 were truncated. Of 2,774 CHECK attempts, three failed parsing and three were truncated. Another 252 queries failed before lookup, leaving 1,248 executed lookups. I charged for each lookup even when the reader failed. Neither a missing candidate nor a failed intervention earned a delivery.
 
-With the decision adapter active on 64 ordinary prompts, the selected checkpoint scored 62 versus 61 for its paired base. The study is too small to rule out general regressions. Instruction-following drops were flagged on SFT epoch one at seeds 1 and 2 and SFT final at seed 2. They were retained in the record. On 57 eligible development decisions across seven policies, the two engines disagreed on 12 of 399 choices. The selected adapter agreed on all 57 choices despite numerical differences. Restrict this comparison to the measured requests and engines.
+I also left the adapter active throughout 64 ordinary requests. The selected checkpoint scored 62 and its paired base scored 61. This sample is too small to rule out regressions. The instruction-following check flagged SFT at epoch one for seeds 1 and 2 and at the final checkpoint for seed 2.
+
+I compared the two scoring engines on 57 eligible development decisions per policy. They disagreed on 12 of 399 choices across the seven policies. For the selected adapter, the numerical scores differed but all 57 actions agreed.
 
 ## Revaluing the recorded choices
 
-With the same policies, release rule and intervention prices, R-m gave up 233 correct deliveries and avoided 189 wrong ones across 9,000 paired decisions. Including the extra cost of verification, the two recipes break even at a wrong-answer penalty of 1.326 correct answers [95% interval 0.848, 2.072]. The point estimate clears the +0.005 practical margin above 1.564. This is a secondary calculation on policies trained for a penalty of three. It does not predict how a retrained policy would behave.
+In this exploratory calculation, I held the policies, release threshold and verification costs fixed. Across 9,000 paired decisions R-m delivered 233 fewer correct answers and 189 fewer wrong ones than SFT. Including verification costs, the two methods break even at an error penalty of 1.326 correct answers [95% interval 0.848, 2.072]. The point estimate exceeds the +0.005 practical margin above 1.564. Both policies trained with a penalty of three. Retraining at another penalty could change their decisions.
 
-On the selected checkpoint's 151 interventions in 3,000 paired slots, keeping the original answer instead would have produced 34 fewer correct and three fewer wrong releases. The chosen interventions netted +0.117 utility each [−0.205, +0.436] after costs, or +0.00590 per decision overall. SEARCH accounted for 139 interventions and CHECK for 12. The estimate for CHECK is too imprecise to conclude that checking is generally harmful. These are within-context comparisons on saved branches, distinct from the 247 interventions in 4,500 live decisions. See [the calculation](fixed-decisions.json).
+The selected checkpoint intervened on 151 of 3,000 paired decisions, choosing SEARCH 139 times and CHECK 12 times. Keeping the first answer on those decisions would have cost 34 correct releases and avoided three errors. After accounting for verification costs, the estimated gain was +0.117 per intervention [−0.205, +0.436], or +0.00590 per decision overall. There were too few checks to conclude that checking is harmful. The [calculation](fixed-decisions.json) uses saved outcomes. The live runs recorded 247 interventions in 4,500 decisions on a different set of first attempts.

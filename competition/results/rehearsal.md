@@ -1,6 +1,6 @@
 # Live command rehearsal and fresh question format
 
-A separate network-disabled Linux rehearsal used the same frozen adapter, calibration, base snapshot, tokenizer, question files, index and one B200. The serving input volume contained no prior predictions. The evaluation process had no Hub, GitHub or grading-service keys. The client used a local wheel bundle. This exercises staged inference separately from artifact download and public access.
+I repeated the evaluation on one B200 with networking disabled, using the same adapter, calibration, base model, tokenizer, questions and index. I staged the inputs without previous predictions and installed the client from a local wheel bundle. The evaluator had no Hub, GitHub or grading-service keys. This checks whether the command works once the files are in place. Public download access needs a separate check.
 
 ## Full rerun at generation seed 20261210
 
@@ -15,9 +15,11 @@ A separate network-disabled Linux rehearsal used the same frozen adapter, calibr
 | Utility | 0.302447 | 0.302564 |
 | Evaluator seconds | 1,284.3 | 1,285.3 |
 
-All 1,374 eligible prompt hashes and action token IDs agreed. The other 126 decisions were forced abstentions. The top-ranked action changed 15 times. The original median top-two score gap on those 15 was 0.191, with a maximum of 1.026. Four correct releases became withheld and four withheld answers became correct releases. The same 46 decisions were wrong. Two fewer lookups and 1,523 fewer extra tokens account for the entire utility difference, (2 × 0.05 + 1,523 × 0.00005) / 1,500.
+Although both runs returned the same number of correct and wrong answers, the top action changed on 15 decisions. All 1,374 eligible prompts had matching token hashes and action token IDs. The remaining 126 attempts forced abstention. On the 15 changes, the original gap between the two highest action scores had a median of 0.191 and a maximum of 1.026.
 
-Both deployments used identical recorded settings after normalizing the template and adapter locations. The exact source of numerical differences remains unresolved. This check does not imply identical decisions on repeated executions or reproducibility on other engines. It contributes no additional seed to the [original comparison](README.md).
+Four correct answers were withheld on the rerun, while four previously withheld answers were released correctly. The same 46 decisions were wrong. The small increase in utility comes entirely from two fewer lookups and 1,523 fewer extra tokens, or (2 × 0.05 + 1,523 × 0.00005) / 1,500.
+
+After accounting for the different template and adapter paths, the two deployments had identical recorded settings. I haven't isolated the source of the score differences. I kept the original measurement in the [three-seed comparison](README.md) and report this repeat separately.
 
 | Rehearsal output | SHA-256 |
 |---|---|
@@ -29,7 +31,7 @@ Both deployments used identical recorded settings after normalizing the template
 
 Use a separate copy of the [assembled data](../release/SOURCES.md) at `/data`. Replace only the two files under `fresh/`. Keep the original primary files intact. Use new IDs and disjoint questions. Predeclare acceptable answers before generating any responses. UTF-8 JSON Lines requires one object per line. The optional `split` field is `fresh`.
 
-For factual questions, list acceptable variants in `aliases` alongside the canonical `answer` before inference. For example, if both “United States” and “USA” are valid, put one in `answer` and the other in `aliases`. Multi-hop grading uses normalized exact match against the single reference, so specify the desired answer form in the question. Keep keys separate and unchanged once generation starts.
+For factual questions, list acceptable variants in `aliases` alongside the canonical `answer` before inference. For example, if both "United States" and "USA" are valid, put one in `answer` and the other in `aliases`. Multi-hop grading uses normalized exact match against the single reference, so specify the desired answer form in the question. Keep keys separate and unchanged once generation starts.
 
 Example `fresh/questions.jsonl`
 
@@ -55,7 +57,7 @@ SEED=20261210
 /bundle/client/bin/python -m competition.release.evaluate --data /data --cohort fresh --policy "$POLICY" --generation-seed "$SEED" --output "/scratch/fresh/$SEED/$POLICY"
 ```
 
-The base smoke test used 16 answerable application examples and four format examples, including the three above. All 20 completed in 167.71 evaluator seconds. The automated grader marked 12 right, two wrong and six withheld. Its two misses were “The Nile River” versus “Nile” and “south tank” versus “south”. These natural-language variants expose strict matching limitations. The keys and scores were retained as run. This small diagnostic checks file handling across families. It supplies no estimate of independent generalization.
+The base smoke test used 16 answerable application examples and four format examples, including the three above. All 20 completed in 167.71 evaluator seconds. The automated grader marked 12 right, two wrong and six withheld. Its two misses were "The Nile River" versus "Nile" and "south tank" versus "south". These natural-language variants expose strict matching limitations. The keys and scores were retained as run. This small diagnostic checks file handling across families. It supplies no estimate of independent generalization.
 
 ## Training recipe checks
 

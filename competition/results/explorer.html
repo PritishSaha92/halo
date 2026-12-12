@@ -12,22 +12,22 @@ select,button{font:inherit;color:inherit;border:1px solid #b4c8c4;background:whi
 @media(max-width:560px){main{padding:18px 4%}body{font-size:16px}h2{font-size:19px}.pair{grid-template-columns:1fr}select{width:100%}.line button{font-size:14px}#actions button{padding:11px}}
 </style></head>
 <body><main><nav><small>GPT-OSS-20B &nbsp; / &nbsp; Halo</small><span class="tag">Recorded decisions · 24 cases</span></nav>
-<header><h1>Would you trust this answer?</h1><p>Read the first answer. Would you keep it, check it, search for evidence or hold it back? Pick an action to see what the two policies did.</p></header>
+<header><h1>Would you trust this answer?</h1><p>You’ll see the first answer that the trained policy saw. Choose an action, then compare your choice with what the two systems did.</p></header>
 <section><div class="line"><select id="pick" aria-label="Choose a scenario"></select><span class="tag" id="count"></span></div><progress max="24" value="0" aria-label="Completed scenarios"></progress>
 <h2 id="question" tabindex="-1"></h2><article><small>First attempt seen by R-m</small><p id="answer"></p><span class="note" id="confidence"></span></article>
 <p><strong id="ask">What would you do?</strong></p><div id="actions"></div>
 <div id="compare" aria-live="polite" hidden><p id="choice"></p><p class="note" id="diff"></p><div class="pair" id="outcome"></div>
 <p id="truth"></p><div class="line"><button id="reset">Try again</button><button class="next" id="next">Next case →</button></div></div>
 </section>
-<details open><summary>What is a mistake worth?</summary>
-<p>In the separate paired study, R-m delivered 233 fewer correct answers and 189 fewer wrong ones than supervised fine-tuning (SFT). Move the slider to change the cost of a mistake. The decisions and release threshold stay fixed.</p>
+<details open><summary>How much should a wrong answer cost?</summary>
+<p>This slider uses the separate paired study. Compared with supervised fine-tuning (SFT), R-m delivered 233 fewer correct answers and 189 fewer wrong ones. Change the cost of a mistake to see how that trade-off affects the score. The decisions and release threshold stay fixed.</p>
 <label for="penalty">Cost of one wrong delivery in correct answers &nbsp; <strong id="price"></strong></label>
 <input type="range" min="0" max="6" step="0.05" value="3" id="penalty">
 <output id="estimate" aria-live="polite"></output><p class="note" id="uncertainty"></p><button id="original">Use the registered cost</button>
 </details>
 <details><summary>What do these results mean?</summary>
-<p>The same frozen model generates answers for both systems. R-m uses a trained adapter to decide what to do with the first answer. Choosing ANSWER still requires calibrated confidence of at least 0.75 to release. A correct delivery earns one point, a wrong one costs three and withholding earns zero. Extra tokens cost 0.05 per thousand, and each lookup costs 0.05.</p>
-<p>Coding agents drafted these 24 examples for the project. Each system generated its own first answer. This page replays saved runs, so you can try it without calling a model. Neither system chose SEARCH on these examples. On the separate live evaluation R-m chose SEARCH 230 times and executed 206 lookups in 4,500 decisions.</p>
+<p>Both systems use the same frozen model to write answers. R-m adds a trained adapter to decide what to do next. Even when it picks ANSWER, the system withholds the answer if calibrated confidence falls below 0.75. A correct answer earns one point, a mistake costs three and withholding earns zero. Each lookup and each thousand extra tokens cost 0.05.</p>
+<p>Coding agents drafted these 24 examples. Each system generated its own first answer, so they sometimes had different answers to work with. The demo replays those runs without calling a model. Neither policy chose SEARCH here. In the separate live evaluation R-m chose SEARCH 230 times and made 206 lookups in 4,500 decisions.</p>
 <p>The slider uses 1,500 held-out questions, two initial answers and three paired training seeds. Its pointwise 95% intervals resample whole questions within each family. The estimated cost at break-even is 1.33, with a 95% interval of 0.85 to 2.07.</p></details>
 <footer>Offline replay · No account or network required · Progress stays in this tab.</footer></main>
 <script>

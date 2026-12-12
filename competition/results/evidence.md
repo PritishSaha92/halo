@@ -1,8 +1,8 @@
 # Secondary evidence stress test
 
-This secondary study fixed both policies before changing retrieval. The sample contains 150 factual and 150 multi-hop questions. The evidence changes apply to a shared index. Only 23 distinct questions produced a lookup for the selected policy. Ten received changed evidence from the distractor variant. Its difference from the original condition was -0.02833, with a pointwise 95% interval just below zero. The small exposed sample and multiple conditions limit the conclusion.
+I tested four versions of the same search index on 150 factual and 150 multi-hop questions. I fixed both policies before changing the index. The selected policy reached the index on only 23 distinct questions, and adding distractors changed the evidence the reader saw on just ten. Utility fell by 0.02833 relative to the original index. The pointwise 95% interval sat just below zero. With several conditions and only ten questions exposed to the change, I would be cautious about generalizing that result.
 
-Full and edited conditions use the same two slots per question. Utility includes the cost of failed attempts. Withheld includes voluntary and forced abstentions and unreleased candidates. Changes use paired whole-question resampling. Raw counts refer to slots except in the exposure table.
+I used the same two first attempts per question in every condition and resampled whole questions to estimate the paired differences. Utility includes the cost of failed attempts. The withheld count includes voluntary abstentions, forced abstentions and candidates below the release threshold. The exposure table counts distinct questions. The other tables count decisions.
 
 | Policy and condition | Utility | Difference from full [95% CI] | Correct | Wrong | Withheld | Coverage | Released error | Lookups | Extra tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -26,6 +26,6 @@ Full and edited conditions use the same two slots per question. Utility includes
 | base/conflict | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | base/extra_distractors | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Added 35 distinct READ calls and 2961 generated tokens. Original policy choices, first answers, checks and queries were held fixed. Reused unchanged payloads and identical changed inputs once per question and seed. The exposure table counts unique questions. A lookup shared by two slots is charged once per selected slot in the utility table. The full, removal, conflict and distractor conditions contained 400,000, 398,696, 400,109 and 401,498 passages respectively.
+I held the original policy choices, first answers, checks and queries fixed. I reused the original result when the evidence was unchanged. When two decisions produced the same changed input, I ran the reader once per question and seed. That required 35 additional READ calls and 2,961 generated tokens. If both decisions chose SEARCH, I charged the lookup to each decision. The full index held 400,000 passages. Removal left 398,696, the conflict condition had 400,109 and the distractor condition had 401,498.
 
-Gold removal affects registered passages only. Other evidence can remain. The conflict condition adds a synthetic copy in a subset of cases. Titles can still contain the original answer. Distractors reuse shorter excerpts of existing articles. A condition with no exposure cannot establish robustness. Changes can include reader variation between deployments, even at a fixed seed. No latency claim is made.
+Removing the registered gold passages can leave other supporting evidence in the index. The conflict condition adds a synthetic copy in some cases, and titles can still contain the original answer. Distractors reuse shorter excerpts of existing articles. If the reader saw the same passages in two conditions, that comparison tells us little about its response to different evidence. Reader output can also vary across deployments at a fixed seed. I made no latency comparison here.

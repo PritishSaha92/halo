@@ -1,6 +1,6 @@
 # Live evaluation
 
-Across three generation seeds, R-m delivered 567 more correct answers and 145 fewer wrong ones than the prompted base. The 4,500 decisions per policy come from 1,500 questions. All 4,134 eligible prompts had identical token hashes within their seed pairs. Both policies had to abstain on the same 366 remaining slots.
+I compared the prompted base with the trained decision policy (R-m) on 1,500 questions at three generation seeds. Over 4,500 decisions, R-m delivered 567 more correct answers and 145 fewer wrong ones. The two policies saw matching prompt token hashes on all 4,134 eligible attempts and had to abstain on the same 366 others.
 
 ![Utility gain and deliveries per 100 decisions](live-comparison.png)
 
@@ -13,13 +13,15 @@ Across three generation seeds, R-m delivered 567 more correct answers and 145 fe
 | 20261212 | Base | 0.045414 | 400 | 109 | 33.93% | 21.41% | 494 | 0 | 0 | 97,594 | 1451.3 |
 | 20261212 | R-m | 0.287462 | 582 | 49 | 42.07% | 7.77% | 8 | 75 | 63 | 13,133 | 1380.4 |
 
-The base averaged 0.067253 and R-m averaged 0.290363. The paired difference was +0.223110 [95% interval +0.188934 to +0.257363]. We drew 10,000 samples of whole questions within family, retaining every generation seed and both policies. This interval conditions on the three seeds run. Each invocation used one B200. The slowest live evaluation took 1,451.28 seconds with staged inputs, including model startup and grading.
+Mean utility rose from 0.067253 to 0.290363, a gain of +0.223110 [95% interval +0.188934 to +0.257363]. I estimated the interval with 10,000 bootstrap samples, drawing whole questions within each family and keeping all three generation seeds and both policies together. The interval applies to the seeds I ran.
 
-R-m chose CHECK only 17 times, versus 1,424 for the prompted base. It chose SEARCH 230 times and executed 206 lookups. The base never searched. Net verification cost fell despite the additional lookups. Action frequencies alone cannot show whether a policy chose good occasions to intervene.
+The prompted base asked for 1,424 checks and never searched. R-m chose CHECK 17 times and SEARCH 230 times, with 206 queries reaching the index. The reduction in checks more than covered the cost of those lookups. The [paired study](research.md) examines which questions benefited from verification.
 
 ## Independent generated maths diagnostic
 
-A single generation seed on 100 generated items gave the base 47 correct deliveries and eight errors, and R-m 73 correct and seven errors. Utility rose from 0.226759 to 0.519302. Only 74 policy inputs had identical nonempty prompt hashes and four more cases forced both systems to abstain. The other 22 differed in input or eligibility. Treat this as an end-to-end diagnostic. It does not establish transfer on fresh factual or multi-hop questions.
+I also ran both systems at one generation seed on 100 freshly generated maths questions. The base delivered 47 correct answers and eight wrong ones. R-m delivered 73 correct answers and seven wrong ones, raising utility from 0.226759 to 0.519302.
+
+The first attempts differed in this trial. Only 74 pairs had identical usable prompt hashes, and four more forced both systems to abstain. The other 22 differed in input or eligibility. This trial measures the two systems end to end and leaves fresh factual and multi-hop questions untested.
 
 The [primary run log](live-test.json) and [generated maths log](live-fresh.json) include per-run timings, input and output digests, physical usage and paired intervals. [Reproduction instructions](../release/REPRODUCE.md) explain the live command and independent verification.
 
@@ -27,14 +29,18 @@ The [primary run log](live-test.json) and [generated maths log](live-fresh.json)
 
 * [Paired study](research.md) compares policies on identical saved outcomes. It covers three training seeds, supervision, calibration and the SimpleQA diagnostic.
 * [Evidence study](evidence.md) measures what happened when retrieval changed on 300 questions.
-* Download [the interactive application trial](applications.html) and open it in a browser. It compares saved responses on 24 original scenarios. The prompted base got 11 of 16 answerable requests right and R-m got 13. Both withheld all eight requests with insufficient information. Four cases improved and two worsened. The first answer differed in six cases. In five more, only the stated confidence changed. This is a curated illustration, with no live inference or claims about actual user traffic.
+* The [application trial](applications.html) compares recorded answers to 24 example requests. Of the 16 answerable requests, the base got 11 right and R-m got 13 right. R-m gained four and lost two. Both withheld answers on the eight requests with missing information. The first answer differed in six cases. In five more, only the stated confidence changed.
 
 ## Explore the decisions
 
 [Try the decision explorer](explorer.html) by downloading the HTML and opening it locally. Choose an action on 24 illustrative cases, compare both recorded policies, then change the cost of a wrong answer on the separate paired study. No inference runs in the browser.
 
-The base generated 943,509 first-answer tokens and 287,197 additional tokens, or 1,230,706 total. The selected system generated 943,509 and 41,323 respectively, or 984,832 total. That is 85.6% fewer extra tokens and 20.0% fewer generated tokens overall. Input and action-scoring tokens are outside this measure. Summed evaluator time across the three seeds fell from 4,321.17 to 3,923.60 seconds. These staged timings include startup, generation, action scoring and grading. They exclude artifact downloads and placement.
+## Tokens and elapsed time
 
-See the [fixed-decision analysis](fixed-decisions.json) for the cost and intervention estimates and the [four figures](figures/) for the measured comparisons.
+Both systems generated 943,509 tokens for their first answers. The base used another 287,197 tokens for verification, compared with 41,323 for R-m. Counting first answers brings the totals to 1,230,706 and 984,832 respectively. That's a saving of 85.6% on verification and 20.0% overall. Neither figure includes input tokens or tokens used to score actions.
 
-See the [packaged command rehearsal and fresh question examples](rehearsal.md) for the repeated seed, changed decisions and grader limitations.
+Each run used one B200. Across three seeds the evaluator took 4,321.17 seconds for the base and 3,923.60 seconds for R-m. The slowest run took 1,451.28 seconds. I included startup, generation, action scoring and grading, and excluded placement and downloads.
+
+The [fixed-decision analysis](fixed-decisions.json) contains the cost and intervention estimates. The [article figures](figures/) show the measured comparisons.
+
+The [rehearsal report](rehearsal.md) explains why a repeated run changed some decisions and how to supply fresh questions and grading keys.

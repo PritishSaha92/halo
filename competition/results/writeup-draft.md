@@ -244,11 +244,13 @@ I knew the result of the initial panel study (`a4ec98b8`) when I recorded the De
 
 ## How I ran the project
 
-I chose the research question, split the work into stages and set the spending limits. Before approving each run, I specified what I wanted checked and what records to keep. Codex and Claude Code helped me write and debug code, run experiments, prepare figures and draft the article.
+I chose the research question, split the work into stages and set the spending limits. Before approving each run, I specified what I wanted checked and what records to keep. Codex and Claude Code helped me write and debug the code, run experiments and prepare the figures.
 
 For example, a training worker stopped at step 1,335. The last checkpoint with a verified optimizer state was at 1,325. Resuming there meant repeating ten updates, which I counted once. A later rehearsal in a clean environment caught an unpinned NCCL dependency. Isolating the installer let me keep the hash checks in place.
 
 My original plan specified halving or doubling one cost at a time. Solving for the exact break-even penalty went beyond that plan, so I marked it exploratory.
+
+I wrote this article and used the agents to edit the wording and style as I went.
 
 ## Reproducibility
 

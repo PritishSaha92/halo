@@ -139,7 +139,7 @@ I started with two first answers for each of 6,000 questions. That gave me 12,00
 
 I included each action exactly once in every GRPO group. I never had to sample which actions went into a group, but I only ran each check and search once. A second try might have changed which action won.
 
-I used Halo's `prob_weighted` loss. It weights the probability of each action token by the advantage of the whole action. Even when two actions have the same advantage, the model can still assign them different probabilities.
+I used Halo's `prob_weighted` policy-gradient formulation with the DAPO loss. It weights the probability of each action token by the advantage of the whole action. Even when two actions have the same advantage, the model can still assign them different probabilities.
 
 ### How I chose the checkpoint
 

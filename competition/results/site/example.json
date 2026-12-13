@@ -28,6 +28,7 @@
   "groups": [
     {
       "row": 7,
+      "sft_target": "ANSWER",
       "utilities": [
         0.0,
         -0.00975,
@@ -37,6 +38,7 @@
     },
     {
       "row": 0,
+      "sft_target": "SEARCH",
       "utilities": [
         0.0,
         -0.0041,

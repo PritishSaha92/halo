@@ -239,8 +239,8 @@ function walkthrough(figure) {
     }
     for (const bar of figure.querySelectorAll(".mark")) {
       const [label, end] = JSON.parse(bar.dataset.values)[phase - 1];
-      const origin = phase === 5 ? 0 : 50;
-      bar.querySelector("span").textContent = phase === 5 ? label.replace("+", "") : label;
+      const origin = phase === steps.length ? 0 : 50;
+      bar.querySelector("span").textContent = phase === steps.length ? label.replace("+", "") : label;
       const stem = bar.querySelector("i");
       stem.style.width = Math.abs(end - origin) + "%";
       stem.style.left = Math.min(end, origin) + "%";

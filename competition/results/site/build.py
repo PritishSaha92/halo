@@ -493,6 +493,50 @@ def verification():
     </figure>"""
 
 
+def format_probe():
+    results = read("grading-sensitivity.json")["format"]["results"]
+    variants = (
+        ("plain", "Silicon", "Short answer"),
+        ("wrapped", "(Silicon)", "Same answer in parentheses"),
+        ("valid", "Silicon (Si)", "Correct addition in parentheses"),
+        ("comma", "Silicon, Si", "Correct addition after a comma"),
+        ("false", "Wrong symbol", "False addition in parentheses"),
+    )
+    policies = (("base", "Prompted"), ("sft_mean", "SFT"), ("mean_center_mean", "R-m"))
+    panels = []
+    for i, (key, _, title) in enumerate(variants):
+        bars, counts = [], []
+        for policy, label in policies:
+            record = results[policy]
+            actions = record[key]["counts"]
+            n = sum(actions.values())
+            rate = actions["ABSTAIN"] / n
+            plain = record["plain"]["counts"]["ABSTAIN"] / n
+            change = f"{(rate - plain) * 100:+.1f} points" if key != "plain" else "Reference"
+            contrast = record.get(f"{key}_minus_plain")
+            if contrast:
+                lo, hi = contrast["ABSTAIN"]["interval"]
+                change += f" (95% CI {lo * 100:.1f} to {hi * 100:.1f})"
+            bars.append(f"""<div class="response">
+              <b>{label}</b><strong>{rate:.1%}</strong>
+              <div aria-hidden="true"><i style="width:{rate:.6%}"></i><span style="left:{plain:.6%}"></span></div>
+              <small>{change}</small></div>""")
+            counts.append(f"<tr><th>{label}</th>{''.join(f'<td>{actions[a]}</td>' for a in ACTIONS)}</tr>")
+        panels.append(f"""<section data-option="{i}"><h4>{title}</h4>
+          {"".join(bars)}
+          <details><summary>Choices for this version</summary>
+          <table><thead><tr><th>Policy</th><th>Answer</th><th>Check</th><th>Search</th><th>Abstain</th></tr></thead>
+          <tbody>{"".join(counts)}</tbody></table></details></section>""")
+    return f"""<figure class="format-probe" data-state="1">
+      <small>Exploratory · 100 development questions</small>
+      <h3>How often did the policy choose to abstain?</h3>
+      {switch("Answer format", [v[1] for v in variants], 1)}
+      <p>Silicon is one example. The bars cover all 100 questions. Each tick marks how often that policy abstained on plain answers.</p>
+      <div aria-live="polite">{"".join(panels)}</div>
+      <p>Changes are in percentage points from the plain answer. Each version has 100 prompted decisions and 300 per trained policy across three seeds.</p>
+      </figure>"""
+
+
 def normal():
     data = read("site/example.json")
     if tuple(data["action_order"]) != ACTIONS:
@@ -507,9 +551,9 @@ def normal():
         title = ("Near tie", "Useful search")[number]
         marks = []
         for action, raw, centered, scaled in zip(ACTIONS, u, m, z, strict=True):
-            vals = (raw, raw, centered, scaled, scaled**2)
-            bars = [[signed(v, 6), 50 + v * 30 if i != 4 else v * 40] for i, v in enumerate(vals)]
-            marks.append(f"""<div class="mark" data-values="{escape(json.dumps(bars))}">
+            vals = (raw, raw, raw, centered, scaled, scaled**2)
+            bars = [[signed(v, 6), 50 + v * 30 if i != 5 else v * 40] for i, v in enumerate(vals)]
+            marks.append(f"""<div class="mark" data-target="{str(action == group["sft_target"]).lower()}" data-values="{escape(json.dumps(bars))}">
               <span>{signed(raw, 6)}</span><div aria-hidden="true"><i></i></div></div>""")
             table.append(f"""<tr><th>{group["row"]} · {action}</th><td>{raw:.5f}</td>
               <td>{signed(centered, 6)}</td><td>{signed(scaled, 6)}</td></tr>""")
@@ -519,7 +563,14 @@ def normal():
           <div class="basis" data-labels="{
             escape(
                 json.dumps(
-                    [f"Spread {max(u) - min(u):.5f}", f"Mean {mean:.6f}", "Mean now 0", f"s = {sd:.6f}", "R-z squared"]
+                    [
+                        f"Spread {max(u) - min(u):.5f}",
+                        f"SFT · {group['sft_target']}",
+                        f"Mean {mean:.6f}",
+                        "Mean now 0",
+                        f"s = {sd:.6f}",
+                        "R-z squared",
+                    ]
                 )
             )
         }"></div></div>""")
@@ -535,7 +586,7 @@ def normal():
     )
     steps = "".join(
         f'<button type="button" data-step="{i}">{i}. {label}</button>'
-        for i, label in enumerate(("Utility", "Mean", "Center", "Scale", "Square"), 1)
+        for i, label in enumerate(("Utility", "SFT", "Mean", "Center", "Scale", "Square"), 1)
     )
     return f"""<figure class="norm">
       <small>04 &nbsp; Training · four actions</small>
@@ -549,16 +600,18 @@ def normal():
       </div>
       <div class="instruction" aria-live="polite">
         <p>On the left, no action earned a positive score. On the right, searching earned almost a full point.</p>
+        <p>On the left, my tie rule picked ANSWER over ABSTAIN. On the right, SEARCH had the highest score.</p>
         <p>The dashed line marks each group’s mean. Look at the distance from CHECK to that line.</p>
         <p>R-m subtracts each group’s mean. The small differences on the left barely show on this scale.</p>
         <p>Divide by the sample standard deviation s plus 0.0001. CHECK now has a larger negative advantage on the left.</p>
         <p>Add up the four squared R-z advantages on each side. The near tie now counts almost as much as the useful search.</p>
       </div>
-      <div class="scale-key">The first four steps share a scale centered on zero. Squared values start at zero.</div>
+      <div class="scale-key">The first five steps share a scale centered on zero. Squared values start at zero.</div>
       <h4>Sum of squared advantages per group</h4>
       <div class="sums"><span></span><b>Near tie</b><b>Useful search</b></div>
       {sums}
       <details><summary>All four scores for both training rows</summary>
+        <p>SFT targets were {data["groups"][0]["sft_target"]} for row 7 and {data["groups"][1]["sft_target"]} for row 0.</p>
         <table><thead><tr><th>Row · Action</th><th>Utility</th><th>R-m</th><th>R-z</th></tr></thead>
           <tbody>{"".join(table)}</tbody></table>
         <p>R-m subtracts the group mean. R-z then divides by the sample standard deviation plus 0.0001.</p>
@@ -594,6 +647,9 @@ def enrich(doc):
     table = next(t for t in doc.find_all("table") if "Training seed" in t.get_text())
     table.insert_before(markup(intervals(False)))
     collapse(table, "Show both utilities for each seed")
+    seed_table = next(t for t in doc.select("table") if "ABSTAIN choices out of 100" in t.get_text())
+    seed_table.insert_before(markup(format_probe()))
+    collapse(seed_table, "Compare all five versions at training seed 0")
     for h in list(doc.find_all("h3")):
         if h.text in (
             "What counted as an answer?",
@@ -638,8 +694,8 @@ def enrich(doc):
         ),
         (
             "The error targets",
-            "Same totals, different decisions",
-            "The action changed on 15 of 1,374 eligible attempts, even though the inputs and action token IDs matched. I kept the original run in the reported mean.",
+            "December 12 rehearsal",
+            "In the earlier rehearsal with staged data, R-m changed 15 of 1,374 choices. The totals matched even though four correct answers took the place of four others.",
         ),
     )
     for i, (prefix, title, note) in enumerate(notes, 1):

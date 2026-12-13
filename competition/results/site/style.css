@@ -282,7 +282,8 @@ button{padding:8px 10px}
 .comparison i{display:block;height:10px;background:#95aaa7}
 #verification[data-current="4"] [data-policy="4"],#verification[data-current="5"] [data-policy="5"]{color:var(--teal);font-weight:650}
 #verification[data-current="4"] [data-policy="4"] i,#verification[data-current="5"] [data-policy="5"] i{background:var(--teal)}
-.js .lesson{justify-content:center;gap:6px}
+.js .lesson{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.lesson button{padding-inline:3px}
 .lesson .play{min-width:72px}
 .instruction,.scale-key{display:none}
 .js .scale-key{display:block}
@@ -346,6 +347,23 @@ button{padding:8px 10px}
   .entered .track i{transform-origin:left;animation:fill-bar .8s ease-out both}
   .entered+.interval.head~.interval{animation:deliver .5s .8s ease-out backwards}
 }
+/* Each tick stays at the same policy's plain-answer rate across edits. */
+.format-probe .switch{justify-content:start;gap:6px}
+.format-probe section{margin-top:20px}
+.format-probe h4{font-size:17px;margin:0 0 10px}
+.response{display:grid;grid-template-columns:90px 1fr 66px;align-items:center;margin:14px 0;column-gap:10px}
+.response strong{text-align:right;grid-column:3}
+.response div{grid-area:1/2;background:#edf1f0;position:relative;height:12px}
+.response i{display:block;height:100%;background:var(--teal)}
+.response span{position:absolute;inset-block:-4px;width:2px;transform:translateX(-1px);background:var(--ink);box-shadow:0 0 0 1px white}
+.response small{grid-column:2/4;font-weight:400;color:var(--muted);font-size:14px;letter-spacing:normal;text-transform:none}
+@media(max-width:680px){
+  .format-probe .switch button{flex:1 0 auto;padding:9px 7px;font-size:13px;white-space:nowrap}
+  .format-probe .switch button:nth-child(n+4){flex-basis:44%}
+  .format-probe :is(th,td){font-size:12px;padding:6px 2px}
+  .response{grid-template-columns:74px 1fr 54px;column-gap:5px}
+  .response small{grid-column:1/-1;font-size:13px}
+}
 /* The positions of the four actions stay fixed as their values change. */
 .experiment,.sums{--axis:92px;grid-template-columns:var(--axis) repeat(2,minmax(0,1fr));gap:5%}
 .experiment{display:none}
@@ -361,10 +379,11 @@ button{padding:8px 10px}
 .mark i{position:absolute;height:100%;background:var(--teal)}
 .signals{position:relative}
 .signals:after{content:"";position:absolute;left:var(--mean);inset-block:0;mask-image:repeating-linear-gradient(to bottom,transparent 0 33px,black 33px 56px,transparent 56px 57px);border-left:2px dashed var(--rust);opacity:0}
-[data-phase="2"] .signals:after{opacity:1}
-[data-phase="3"] .signals:after{left:50%}
-[data-phase="4"] .mark i,[data-phase="5"] .mark i,.sums+.sums+.sums i{background:#916119}
-[data-phase="5"] .mark div:before{left:0}
+[data-phase="2"] [data-target=true]{color:var(--teal);font-weight:700;outline:2px solid currentColor;outline-offset:1px;border-radius:4px;background:#e6f4f1}
+[data-phase="3"] .signals:after{opacity:1}
+[data-phase="4"] .signals:after{left:50%}
+[data-phase="5"] .mark i,[data-phase="6"] .mark i,.sums+.sums+.sums i{background:#916119}
+[data-phase="6"] .mark div:before{left:0}
 .basis{height:30px;font-weight:600}
 .norm .instruction{margin:8px 0;text-wrap:balance}
 .scale-key{text-align:center}
@@ -375,7 +394,7 @@ button{padding:8px 10px}
 @media(prefers-reduced-motion:no-preference){
   .mark i{transition:left .5s,width .5s,background-color .3s}
   .signals:after{transition:left .45s,opacity .3s}
-  [data-phase="5"] .sums i{transform-origin:left;animation:fill-bar .65s ease-out}
+  [data-phase="6"] .sums i{transform-origin:left;animation:fill-bar .65s ease-out}
 }
 
 .sidenote details{font:14px/1.5 var(--font);color:var(--muted);padding:0;border:0;margin:0 0 18px}
@@ -398,7 +417,7 @@ button{padding:8px 10px}
   .action-axis,.sample>span,.basis,.scale-key{font-size:12px}
   .mark,.sums,.sample>b{font-size:clamp(12px,3.5vw,14px)}
   .js .lesson{grid-template-columns:repeat(3,1fr)}
-  .lesson .play{grid-row:auto}
+  .lesson .play{grid-column:1/-1}
   .norm .instruction p{font-size:14px}
 }
 @media print{

@@ -20,7 +20,8 @@ import transitions
 
 def check_audit(path):
     data = build.read("site/example.json")
-    examples = {g["row"]: g["utilities"] for g in data["groups"]}
+    examples = {g["row"]: g for g in data["groups"]}
+    answers = ties = 0
     energy = [0.0, 0.0]
     total = [0.0, 0.0]
     errors = {}
@@ -33,7 +34,11 @@ def check_audit(path):
             assert r["training_row"] == n
             u = [r["utilities"][a] for a in build.ACTIONS]
             if n in examples:
-                assert examples.pop(n) == u
+                example = examples.pop(n)
+                assert example["utilities"] == u and example["sft_target"] == r["action"]
+            if r["action"] == "ANSWER":
+                answers += 1
+                ties += r["utilities"]["ANSWER"] == r["utilities"]["ABSTAIN"] == max(u) == 0
             n += 1
             # The two prices are integral in units of 1/20,000.
             ticks = [round(x * 20000) for x in u]
@@ -50,6 +55,7 @@ def check_audit(path):
                 if near:
                     energy[i] += v
     assert not examples and n == 11111
+    assert (answers, ties) == (8123, 3091)
     assert len(ids) == 378 and errors == {"parse_error": 324, "truncated": 301}
     for i in range(2):
         assert math.isclose(energy[i] / total[i], data["shares"][i], rel_tol=1e-10)
@@ -105,10 +111,43 @@ def check_site(graded):
                 if name == "explorer":
                     assert page.select_one("[http-equiv]") == build.markup(source).select_one("[http-equiv]")
         assert index.select_one('.pathway + p a[href="explorer.html"]')
-        assert len(index.select("figure")) == 8 and len(index.select(".switch button")) == 7
+        assert len(index.select("figure")) == 9 and len(index.select(".switch button")) == 12
         assert not index.select("details figure")
-        assert len(index.select(".lesson [data-step]")) == 5
-        assert len(index.select(".instruction p")) == 5
+        assert len(index.select(".lesson [data-step]")) == 6
+        assert len(index.select(".instruction p")) == 6
+        results = build.read("grading-sensitivity.json")["format"]["results"]
+        panels = index.select(".format-probe section")
+        for panel, key in zip(panels, ("plain", "wrapped", "valid", "comma", "false"), strict=True):
+            for tr, bar, policy in zip(
+                panel.select("tbody tr"),
+                panel.select(".response"),
+                ("base", "sft_mean", "mean_center_mean"),
+                strict=True,
+            ):
+                record = results[policy]
+                counts = record[key]["counts"]
+                n = sum(counts.values())
+                assert n == (100 if policy == "base" else 300)
+                assert [int(td.text) for td in tr.select("td")] == [counts[a] for a in build.ACTIONS]
+                rate = counts["ABSTAIN"] / n
+                plain = record["plain"]["counts"]["ABSTAIN"] / n
+                assert bar.strong.text == f"{rate:.1%}"
+                assert bar.i["style"] == f"width:{rate:.6%}" and bar.span["style"] == f"left:{plain:.6%}"
+                if key in ("wrapped", "valid"):
+                    pair = record[key + "_minus_plain"]["ABSTAIN"]
+                    lo, hi = pair["interval"]
+                    assert math.isclose(rate - plain, pair["delta"])
+                    assert f"95% CI {lo * 100:.1f} to {hi * 100:.1f}" in bar.small.text
+                else:
+                    assert "95%" not in bar.small.text
+        for sample, group in zip(index.select(".sample"), build.read("site/example.json")["groups"], strict=True):
+            targets = [
+                a
+                for a, mark in zip(build.ACTIONS, sample.select(".mark"), strict=True)
+                if mark["data-target"] == "true"
+            ]
+            assert targets == [group["sft_target"]]
+            assert len(json.loads(sample.select_one(".basis")["data-labels"])) == 6
         assert [v.text for v in index.select(".variants dd")] == [
             "1,138",
             "94",
@@ -175,7 +214,7 @@ def check_site(graded):
         assert len(index.select(".mark")) == 8
         for box in index.select(".mark"):
             values = json.loads(box["data-values"])
-            assert len(values) == 5
+            assert len(values) == 6 and values[0] == values[1] == values[2]
             assert all(0 <= v <= 100 for _, v in values)
         scenes = index.select(".pathway .scene")
         assert len(scenes) == len(index.select(".case-picker button")) == 4

@@ -78,6 +78,15 @@ img{max-width:100%}
 @media(max-width:420px){.demo #actions{grid-template-columns:1fr}}
 @media print{.masthead,.skip{display:none}}
 
+/* Keep file types visible before a reader starts a download. */
+.downloads>div{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.downloads h3{font-size:18px;margin:18px 0 6px}
+.downloads a{text-decoration:none;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font:15px/1.4 var(--font)}
+.downloads a:is(:hover,:focus-visible) span:first-child{text-decoration:underline}
+.downloads a span+span{white-space:nowrap;flex:none;font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.downloads p{font:14px/1.5 var(--font);color:var(--muted)}
+@media(max-width:720px){.downloads>div{grid-template-columns:1fr;gap:0}}
+
 /* Article figures */
 .scroll{overflow:auto;margin:1.2em 0}
 table{font-size:15px;line-height:1.5;width:100%;border-collapse:collapse;overflow-wrap:normal;font-variant-numeric:tabular-nums}

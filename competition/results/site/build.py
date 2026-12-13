@@ -207,7 +207,7 @@ def decision():
       <tbody>{"".join(rows)}<tr><th>ABSTAIN</th><td>—</td><td>—</td><td>0</td><td>0</td><td>Withheld</td><td>0</td></tr></tbody></table>
       <p>The first 203 tokens were common to all four actions. CHECK cost 503 × 0.00005.
       SEARCH earned 1 − 92 × 0.00005 − 0.05. Both candidates named Babylon were withheld.</p>
-      <a href="telescope-hill.json">Branch record</a> · <a href="site/example.json">Calibration and training examples</a></details>
+      </details>
       """
     paired = scene(
         0,
@@ -257,7 +257,7 @@ def live():
     <p>567 more correct releases added 0.126 per decision. Avoiding 145 errors added another 0.09667.
     The 245,874 saved tokens were worth 12.2937 points and the 206 lookups cost 10.30.
     Divide the remaining 1.9937 by 4,500 to get 0.00044 per decision.</p>
-    <a href="live-test.json">Original measurements</a></details></figure>"""
+    <a href="README.md">See the six live runs</a></details></figure>"""
 
 
 def intervals(rescue):
@@ -429,7 +429,7 @@ def transitions():
       A failed action produced no usable candidate. A candidate below the threshold had calibrated confidence under 75%.
       The selectors compare actions before the release rule. Choosing ANSWER can still lead to a withheld answer.</p>
       <p>These are observed choices on the same prompts. The three generation seeds repeat the same questions.</p>
-      <a href="site/transitions.csv">Download counts by action, outcome and seed</a></details></figure>"""
+      </details></figure>"""
 
 
 def verification():
@@ -489,7 +489,7 @@ def verification():
       {"".join(bars)}
       <p>Both versions keep the same 1,549 abstentions, including 226 forced ones.
       All policies use the 75% threshold. Extra tokens exclude the first answer.</p>
-      <a href="fixed-decisions.json">Replay estimates</a> · <a href="paired.json">All policies</a>
+      <a href="research.md#revaluing-the-recorded-choices">How I scored the replay</a>
     </figure>"""
 
 
@@ -632,6 +632,37 @@ def markup(html):
     return BeautifulSoup(html, "html.parser")
 
 
+def downloads():
+    figures = (
+        ("figures/figure-1.png", "1. Answers delivered per 100 attempts"),
+        ("figures/figure-2.png", "2. Search choices at similar confidence"),
+        ("figures/figure-3.png", "3. Paired seeds and the cost of a mistake"),
+        ("figures/figure-4.png", "4. How much near ties counted"),
+    )
+    data = (
+        ("live-test.json", "Six live runs"),
+        ("site/transitions.csv", "Decisions by action and outcome"),
+        ("paired.json", "Paired estimates and controls"),
+        ("fixed-decisions.json", "Verification replay and error penalties"),
+        ("grading-sensitivity.json", "Grading and answer format checks"),
+        ("telescope-hill.json", "Telescope Hill example"),
+        ("site/example.json", "Calibration and training examples"),
+    )
+
+    def links(items):
+        return "".join(
+            f'<a href="{path}" download><span>{label}</span><span>{Path(path).suffix[1:].upper()}</span></a>'
+            for path, label in items
+        )
+
+    return markup(f"""<details class="downloads" id="downloads">
+      <summary>Download figures and data</summary>
+      <div><section><h3>Figures</h3>{links(figures)}
+        <p>Figure 3 shows the paired results on the left and the exploratory penalty analysis on the right.</p>
+      </section><section><h3>Data</h3>{links(data)}</section></div>
+    </details>""")
+
+
 def enrich(doc):
     def replace(href, html):
         a = doc.find("a", href=href)
@@ -716,6 +747,16 @@ def enrich(doc):
             par["class"] = "caption"
     doc.select_one(".forest:has(.band)")["id"] = "paired-by-seed"
     doc.select_one(".pricing")["id"] = "penalty-sensitivity"
+    doc.select_one(".format-probe")["id"] = "answer-formats"
+    # Keep the reading links in the article. Collect the underlying files at the end.
+    destinations = {
+        "live-test.json": "README.md",
+        "paired.json": "research.md#how-did-the-training-recipes-compare",
+        "grading-sensitivity.json": "#answer-formats",
+    }
+    for link in doc.select('a[href$=".json"]'):
+        link["href"] = destinations[link["href"]]
+    doc.select_one("#cite-this").insert_before(downloads())
     doc.h1.insert_before(
         markup('<div class="eyebrow">White Circle Halo Competition &nbsp; / &nbsp; GPT-OSS post-training</div>')
     )
@@ -818,7 +859,7 @@ def render(src, name, out):
         elif target.suffix in (".json", ".html", ".png", ".csv"):
             result = (
                 target.relative_to(RESULTS.resolve()).as_posix()
-                if target.is_relative_to(RESULTS.resolve())
+                if target.is_relative_to(RESULTS.resolve()) and target.parent != RESULTS / "figures"
                 else target.name
             )
             (out / result).parent.mkdir(parents=True, exist_ok=True)
@@ -830,16 +871,6 @@ def render(src, name, out):
         t.wrap(markup('<div class="scroll" tabindex="0"></div>').div)
     for code in doc.select("pre"):
         code["tabindex"] = 0
-    if article:
-        links = markup(
-            "<details><summary>Figure downloads and data</summary>"
-            '<p><a href="figure-1.png">1. Live deliveries</a> · <a href="figure-2.png">2. Search choices</a>'
-            ' · <a href="#paired-by-seed">3. Paired seeds</a> · <a href="figure-4.png">4. Advantage weights</a></p>'
-            '<p><a href="figure-3.png">Exploratory penalty sensitivity</a></p>'
-            '<p><a href="live-test.json">Live runs</a> · <a href="paired.json">Paired estimates</a>'
-            ' · <a href="fixed-decisions.json">Fixed decisions</a> · <a href="site/example.json">Worked examples</a></p></details>'
-        )
-        doc.select_one("#cite-this").insert_before(links)
     title = doc.h1.get_text()
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -863,8 +894,6 @@ def build(out):
         shutil.copyfile(SITE / file, out / file)
     for name in ("explorer", "applications"):
         render_demo(name, out)
-    for png in (RESULTS / "figures").glob("figure-*.png"):
-        shutil.copyfile(png, out / png.name)
     for f in out.glob("*.html"):
         doc = markup(f.read_text(encoding="utf8"))
         for el in doc.select("[href],[src]"):

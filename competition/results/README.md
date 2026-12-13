@@ -2,6 +2,8 @@
 
 Across 4,500 decisions, the trained policy (R-m) delivered 567 more correct answers and 145 fewer wrong ones than the prompted base. I ran each policy on the same 1,500 questions at three generation seeds. The decision prompts matched token for token on all 4,134 usable first attempts. Both systems had to abstain on the other 366.
 
+These are the original grades. In a later [exploratory audit](grading-sensitivity.json), I gave both policies credit for plausible equivalents that strict matching had rejected. Under that assumption the lead shrank from 567 extra correct and 145 fewer wrong answers to 446 extra correct and 24 fewer wrong. The audit only checked missed credit. I kept all six original runs in the comparison.
+
 ![Utility gain and deliveries per 100 decisions](live-comparison.png)
 
 | Seed | Policy | Utility | Correct | Wrong | Coverage | Error among releases | CHECK | SEARCH | Lookups | Extra tokens | Seconds |

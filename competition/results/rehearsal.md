@@ -1,8 +1,42 @@
 # What changed when I reran the evaluator?
 
-I reran the selected adapter on the same 1,500 questions. The totals matched, but the policy changed its mind on 15 decisions. Four questions that got a correct answer the first time went unanswered on the second run.
+I repeated both policies at generation seed 20261210 after downloading the four public packages without a token. The difference in utility was +0.20454, compared with +0.20489 at that seed in the scored runs. I kept the original runs in the three-seed result.
 
-## Full rerun at generation seed 20261210
+## December 13 · Public inputs
+
+| On 1,500 questions | Base original | Base repeat | R-m original | R-m repeat |
+|---|---:|---:|---:|---:|
+| Correct | 403 | 400 | 596 | 595 |
+| Wrong | 84 | 84 | 46 | 47 |
+| ANSWER | 340 | 337 | 653 | 655 |
+| CHECK | 462 | 464 | 4 | 4 |
+| SEARCH | 0 | 0 | 79 | 72 |
+| ABSTAIN | 698 | 699 | 764 | 769 |
+| Lookups | 0 | 0 | 72 | 66 |
+| Extra tokens | 93,317 | 94,500 | 14,594 | 12,382 |
+| Utility | 0.097556 | 0.095517 | 0.302447 | 0.300054 |
+| Evaluator seconds | 1,447.1 | 1,351.0 | 1,284.3 | 1,262.2 |
+
+For both policies all 1,374 eligible prompts had identical token hashes and action token IDs across runs. The same 126 attempts forced abstention. The base changed 50 choices, losing 11 correct deliveries and gaining eight. R-m changed 16 choices, losing four correct deliveries and gaining three. On one multi-hop question, R-m switched from ABSTAIN to ANSWER and released a mistake. Every change in delivered text coincided with a change of action.
+
+The median original gap between the two best action scores on those flips was 0.158 for the base and 0.198 for R-m. The largest gaps were 4.251 and 1.214 respectively. I couldn't explain all the changes as close calls. The input and deployment checks passed, but I haven't isolated the cause of the score variation.
+
+The [source-linked downloads](../release/SOURCES.md#assembly-from-snapshots) and reconstruction took 222 seconds on the staging host. All 24 input digests matched. I used a clean Git archive, a checked cache of the pinned public BF16 weights and the previously built offline client bundle. The two B200 workers shared read-only inputs, had separate outputs and couldn't reach the external network. Elapsed time from submitting each worker through observing its exit, including preparation, was 1,444 seconds for the base and 1,531 for R-m. This was a check before publication of the Git branch.
+
+Both servers logged `EngineDeadError` after shutdown started. All 3,341 logged HTTP responses for the base and 3,019 for R-m had already returned 200. Both workers exited with status zero. I verified the hashes of both complete 1,500-row decision files and recomputed each utility from the delivery counts, extra tokens and lookups.
+
+The training-image CPU dry run resolved the same 6,000 questions, 11,111 eligible contexts and 889 forced abstentions from the restored export. It stopped before training.
+
+| December 13 output | SHA-256 |
+|---|---|
+| Base receipt | `49bbbdf8a792b8b3096377e6e3c13ef64bb12e8bd3a8bfdccbe800a0110af576` |
+| Base score | `75bc0d201953abccc36455020933ffe9c24169f23ef8ca3bf4fbe1cba57e3ecb` |
+| Base decisions | `2da2cfa84560622f49776775d0fc5aee56808692f885d8d3518c4a774c2813b2` |
+| R-m receipt | `5fa9c45edc4d72582a87e9954054c7aded33d7ff876ad729ffcfb0d645146928` |
+| R-m score | `cb9013ee28a3645f39ee20dd91de67ab1a77c7bfc56c82c6be211e080209290a` |
+| R-m decisions | `50c22b63d7f09509ac05988456d9318b6a885074abafeb5ccd29fc44b217fdf5` |
+
+## December 12 · Staged adapter run at generation seed 20261210
 
 | Observation | Original R-m | Packaged command |
 |---|---:|---:|
@@ -15,7 +49,7 @@ I reran the selected adapter on the same 1,500 questions. The totals matched, bu
 | Utility | 0.302447 | 0.302564 |
 | Evaluator seconds | 1,284.3 | 1,285.3 |
 
-I used one B200 with external networking disabled. I staged the same adapter, calibration, base model, tokenizer, questions and index, installed the client from a local wheel bundle and supplied no previous predictions or service credentials. This checks the command once the inputs are in place. It leaves anonymous downloads untested.
+I used one B200 with external networking disabled. I staged the same adapter, calibration, base model, tokenizer, questions and index, installed the client from a local wheel bundle and supplied no previous predictions or service credentials. This checks the command once the inputs are in place. I checked anonymous downloads separately on December 13.
 
 All 1,374 eligible prompts had matching token hashes and action token IDs. The other 126 attempts forced abstention. On the 15 decisions that changed, the original gap between the two highest action scores had a median of 0.191 and a maximum of 1.026.
 
@@ -76,4 +110,4 @@ The [Halo GPT-OSS cookbook](https://whitecircle.com/halo/docs/cookbooks/halo-gpt
 
 Triton compiled kernels during inference in all six vLLM runs. The reported times include that work. A server that has already compiled those kernels may run faster.
 
-The base runs at generation seeds 20261211 and 20261212 and the short base rehearsal logged `EngineDeadError` during server teardown after request processing completed. All three had complete decision files and verified scores. The live summaries use the original receipts. The separate full rehearsal still changed 15 action choices.
+The base runs at generation seeds 20261211 and 20261212 and the short base rehearsal logged `EngineDeadError` during server teardown after request processing completed. All three had complete decision files and verified scores. The live summaries use the original receipts. The December 12 adapter rehearsal changed 15 action choices. The December 13 repeats are reported separately above.

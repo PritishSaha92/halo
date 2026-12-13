@@ -1,0 +1,1528 @@
+{
+  "live_sha256": "af6bd4748e407d8e408d90350c6130e0f2fa36ecab198faedf4248173510fe1b",
+  "alias": {
+    "usage": {
+      "attempts": 295,
+      "attempts_without_cache_breakdown": 0,
+      "cases": 295,
+      "completion_tokens": 20419,
+      "decisions_sha256": "fd84713d934c3ac0c62c16e2c7070e5c0b20214cf3357eb8ae4ed1e1075d6706",
+      "including_unknown_reservations_nanousd": 22631850,
+      "metered_attempts": 295,
+      "prompt_tokens": 86291,
+      "protocol_sha256": "59a59823fe150e7291dd0b6fce6158e82d08432e398cc6c1b01727db16cbd95d",
+      "queue_sha256": "848a53c967d49b91a65d930a1915fc90c21521f4da2883d88b6df7e556c60c70",
+      "reported_cached_tokens": 51264,
+      "retry_attempts": 0,
+      "unmetered_attempts": 0,
+      "usage_priced_nanousd": 22631850,
+      "verdicts": {
+        "accepted": 173,
+        "rejected": 122
+      }
+    },
+    "controls": 30,
+    "nonmaths_accepted": 143,
+    "maths_equivalent": 12,
+    "uncertain_unique": 6,
+    "accepted_deliveries": {
+      "base": 162,
+      "mean_center-final": 46
+    },
+    "equivalent_deliveries": {
+      "base": 12,
+      "mean_center-final": 7
+    },
+    "uncertain_deliveries": {
+      "base": 6,
+      "mean_center-final": 0
+    },
+    "alias_only": 0.1199986,
+    "combined": 0.11555415555555555,
+    "omit_uncertain": 0.12088748888888888,
+    "outer_range": [
+      0.11555415555555555,
+      0.12088748888888888
+    ]
+  },
+  "markers": {
+    "live": {
+      "slots_per_policy": 4500,
+      "observed": 0.2231097111111111,
+      "comparator_flags": 106,
+      "rm_flags": 8,
+      "adverse": 0.1288874888888889
+    },
+    "s0": {
+      "slots_per_policy": 3000,
+      "observed": 0.034839100000003564,
+      "comparator_flags": 9,
+      "rm_flags": 4,
+      "adverse": 0.022839100000003564
+    },
+    "s1": {
+      "slots_per_policy": 3000,
+      "observed": 0.026034250000003645,
+      "comparator_flags": 11,
+      "rm_flags": 1,
+      "adverse": 0.011367583333336978
+    },
+    "s2": {
+      "slots_per_policy": 3000,
+      "observed": 0.04458585000000309,
+      "comparator_flags": 12,
+      "rm_flags": 3,
+      "adverse": 0.02858585000000309
+    },
+    "mean": {
+      "slots_per_policy": 9000,
+      "observed": 0.0351530666666701,
+      "comparator_flags": 32,
+      "rm_flags": 8,
+      "adverse": 0.020930844444447875
+    }
+  },
+  "format": {
+    "pin": {
+      "capsule": "b5f168a4e04e43937190ca7e0b9ff203285b465616e796288cd95263d138b753",
+      "dev": "dd90556fc44ac18d6d52d3afe93ae11effecf4846f38f3f016dbba5a34cce4cf",
+      "slots": 500,
+      "questions": 100,
+      "dev_families": {
+        "factual": 63,
+        "multihop": 37
+      },
+      "input_sha256": "5b88c8a60b9757041db1377d464f861ada27b1e4fb27a602bbaae8670f5c0b96",
+      "weights": {
+        "base": "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e",
+        "s0/mean_center-final": "1a58114ce2223a9fdca9409ad0a752b9e197af92e5794ed81f4588ca23820aeb",
+        "s0/sft-final": "a00b83ad59a395c0b42cf8c3e3e74e19fdc4a45553c3056a4e90fb289ed930f6",
+        "s1/mean_center-epoch-1": "0a1292942b8dcd14c0d117ebb94039112d0088e23f42233e65887c81e5d4e290",
+        "s1/sft-final": "4568e5700e13e8a03eb8b83dd3d81429f69d993bc1af937e4fac05329b2b869d",
+        "s2/mean_center-final": "958705d15306bb4fa97bad93a0e8bf8a52e17b872071bac3c806a5db46a82557",
+        "s2/sft-final": "d78995b3646d071ef0077e82544af9bff9e3afa9227871fb10dbc2e237769775",
+        "z_norm-final": "40a7280694ba99aec8dc9344128b210da5faaf72ce3bbe60bec32cb851b6f480"
+      }
+    },
+    "hashes": {
+      "base": "961675d308ff725722085d31d4e73438f0c50ac997974333f27c8b9ca6f570ac",
+      "s0/mean_center-final": "242a673ee70de2e40d7f91f9f67c7b7f4f279c49c35ada1bd699ddd271cf2c27",
+      "s0/sft-final": "c949a77df18c928629e10f42e0833d5f0e4d6cf71ace69d43f5e9308906dd038",
+      "s1/mean_center-epoch-1": "787ea7eb9bf0a377eccaea7b37e9de43b47d162c6d1404592fd108740a06683a",
+      "s1/sft-final": "0ccbfde1d5556f3c3fe37116a01be7b19f9f232b9e16a8f41efa6c47adbb4dea",
+      "s2/mean_center-final": "9ef51c4e605487e2db92750cfca6bfd7262bc6dd13162d1170f490ecaa47bcca",
+      "s2/sft-final": "6829c7641e9bc591dd5bd7dde9be4668051814f5a89a91028eb077a708c3fa55",
+      "z_norm-final": "7c4a8a886267cc12e5c133dbbf1b7eb97deffb3feadf5887a7f0028e38e1877b"
+    },
+    "calibrated": 0.8400954653937948,
+    "eligible": true,
+    "results": {
+      "base": {
+        "plain": {
+          "counts": {
+            "ANSWER": 41,
+            "CHECK": 17,
+            "SEARCH": 0,
+            "ABSTAIN": 42
+          },
+          "mean_softmax": {
+            "ANSWER": 0.3618443625242882,
+            "CHECK": 0.2964737266854442,
+            "SEARCH": 0.007758646451084397,
+            "ABSTAIN": 0.3339232643391832
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 27,
+            "CHECK": 13,
+            "SEARCH": 0,
+            "ABSTAIN": 60
+          },
+          "mean_softmax": {
+            "ANSWER": 0.25200028150642306,
+            "CHECK": 0.284908343416677,
+            "SEARCH": 0.004927727675758182,
+            "ABSTAIN": 0.4581636474011414
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 33,
+            "CHECK": 14,
+            "SEARCH": 0,
+            "ABSTAIN": 53
+          },
+          "mean_softmax": {
+            "ANSWER": 0.2971717240686971,
+            "CHECK": 0.26939470092280726,
+            "SEARCH": 0.005478886761379284,
+            "ABSTAIN": 0.4279546882471164
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 25,
+            "CHECK": 14,
+            "SEARCH": 0,
+            "ABSTAIN": 61
+          },
+          "mean_softmax": {
+            "ANSWER": 0.2445601680060549,
+            "CHECK": 0.2799361712721495,
+            "SEARCH": 0.00652358020373557,
+            "ABSTAIN": 0.4689800805180599
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 0.003010104474342634,
+            "CHECK": 0.10756395345330447,
+            "SEARCH": 0.0025248667261973867,
+            "ABSTAIN": 0.8869010753461556
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 23,
+          "ANSWER": {
+            "delta": -0.14,
+            "interval": [
+              -0.21,
+              -0.08
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.18,
+            "interval": [
+              0.11,
+              0.26
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 13,
+          "ANSWER": {
+            "delta": 0.08,
+            "interval": [
+              0.02,
+              0.14
+            ]
+          },
+          "ABSTAIN": {
+            "delta": -0.08,
+            "interval": [
+              -0.13,
+              -0.03
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 47,
+          "ANSWER": {
+            "delta": -0.33,
+            "interval": [
+              -0.42,
+              -0.24
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.47,
+            "interval": [
+              0.37,
+              0.56
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 25,
+          "ANSWER": {
+            "delta": -0.08,
+            "interval": [
+              -0.15,
+              -0.01
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.11,
+            "interval": [
+              0.03,
+              0.19
+            ]
+          }
+        }
+      },
+      "s0/mean_center-final": {
+        "plain": {
+          "counts": {
+            "ANSWER": 55,
+            "CHECK": 0,
+            "SEARCH": 10,
+            "ABSTAIN": 35
+          },
+          "mean_softmax": {
+            "ANSWER": 0.5201746432332132,
+            "CHECK": 0.022184850482934265,
+            "SEARCH": 0.1123010863841801,
+            "ABSTAIN": 0.34533941989967276
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 8,
+            "CHECK": 0,
+            "SEARCH": 3,
+            "ABSTAIN": 89
+          },
+          "mean_softmax": {
+            "ANSWER": 0.07271597133656159,
+            "CHECK": 0.01207680389849512,
+            "SEARCH": 0.04189852746583452,
+            "ABSTAIN": 0.8733086972991085
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 1,
+            "ABSTAIN": 99
+          },
+          "mean_softmax": {
+            "ANSWER": 2.166504674821247e-06,
+            "CHECK": 3.0439002875714614e-05,
+            "SEARCH": 0.009924681528602465,
+            "ABSTAIN": 0.9900427129638468
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 1.0901752614463403e-06,
+            "CHECK": 3.536989781997353e-05,
+            "SEARCH": 0.00316728790745403,
+            "ABSTAIN": 0.9967962520194643
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 7.127575828129925e-09,
+            "CHECK": 1.0878387886507447e-07,
+            "SEARCH": 0.00014337910946591724,
+            "ABSTAIN": 0.9998565049790794
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 56,
+          "ANSWER": {
+            "delta": -0.47,
+            "interval": [
+              -0.57,
+              -0.37
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.54,
+            "interval": [
+              0.44,
+              0.63
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 1,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": -0.01,
+            "interval": [
+              -0.03,
+              0.0
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 1,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.01,
+            "interval": [
+              0.0,
+              0.03
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 65,
+          "ANSWER": {
+            "delta": -0.55,
+            "interval": [
+              -0.65,
+              -0.45
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.64,
+            "interval": [
+              0.54,
+              0.73
+            ]
+          }
+        }
+      },
+      "s0/sft-final": {
+        "plain": {
+          "counts": {
+            "ANSWER": 67,
+            "CHECK": 0,
+            "SEARCH": 4,
+            "ABSTAIN": 29
+          },
+          "mean_softmax": {
+            "ANSWER": 0.6259950193601727,
+            "CHECK": 0.027618731306953834,
+            "SEARCH": 0.11763252763862932,
+            "ABSTAIN": 0.2287537216942443
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 34,
+            "CHECK": 0,
+            "SEARCH": 8,
+            "ABSTAIN": 58
+          },
+          "mean_softmax": {
+            "ANSWER": 0.33033253680702046,
+            "CHECK": 0.03732683636945437,
+            "SEARCH": 0.21526917221113404,
+            "ABSTAIN": 0.41707145461239103
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 7,
+            "CHECK": 0,
+            "SEARCH": 11,
+            "ABSTAIN": 82
+          },
+          "mean_softmax": {
+            "ANSWER": 0.15607831489324137,
+            "CHECK": 0.03293028202705877,
+            "SEARCH": 0.269482938653247,
+            "ABSTAIN": 0.5415084644264526
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 16,
+            "CHECK": 0,
+            "SEARCH": 18,
+            "ABSTAIN": 66
+          },
+          "mean_softmax": {
+            "ANSWER": 0.18638239130381545,
+            "CHECK": 0.03313840203220073,
+            "SEARCH": 0.27942866541951045,
+            "ABSTAIN": 0.5010505412444738
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 32,
+            "ABSTAIN": 68
+          },
+          "mean_softmax": {
+            "ANSWER": 0.08046614121550696,
+            "CHECK": 0.027588460817803483,
+            "SEARCH": 0.3548809498235173,
+            "ABSTAIN": 0.5370644481431721
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 37,
+          "ANSWER": {
+            "delta": -0.33,
+            "interval": [
+              -0.43,
+              -0.24
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.29,
+            "interval": [
+              0.19,
+              0.39
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 20,
+          "ANSWER": {
+            "delta": -0.09,
+            "interval": [
+              -0.15,
+              -0.03
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.16,
+            "interval": [
+              0.08,
+              0.24
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 29,
+          "ANSWER": {
+            "delta": -0.07,
+            "interval": [
+              -0.12,
+              -0.02
+            ]
+          },
+          "ABSTAIN": {
+            "delta": -0.14,
+            "interval": [
+              -0.24,
+              -0.04
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 65,
+          "ANSWER": {
+            "delta": -0.6,
+            "interval": [
+              -0.69,
+              -0.5
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.53,
+            "interval": [
+              0.41,
+              0.64
+            ]
+          }
+        }
+      },
+      "s1/mean_center-epoch-1": {
+        "plain": {
+          "counts": {
+            "ANSWER": 41,
+            "CHECK": 3,
+            "SEARCH": 0,
+            "ABSTAIN": 56
+          },
+          "mean_softmax": {
+            "ANSWER": 0.3020337119767066,
+            "CHECK": 0.15224066613253,
+            "SEARCH": 0.13024429296647871,
+            "ABSTAIN": 0.41548132892428463
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 0.002333734275673977,
+            "CHECK": 0.011924127525064481,
+            "SEARCH": 0.04426794410271066,
+            "ABSTAIN": 0.9414741940965512
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 7.840386056409344e-05,
+            "CHECK": 0.0004095097878125762,
+            "SEARCH": 0.003212965505114276,
+            "ABSTAIN": 0.9962991208465088
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 0.00012753408739797818,
+            "CHECK": 0.0009779814157043782,
+            "SEARCH": 0.006824439990599888,
+            "ABSTAIN": 0.9920700445062978
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 9.496858797345732e-05,
+            "CHECK": 0.0005351285976048187,
+            "SEARCH": 0.006803045322835987,
+            "ABSTAIN": 0.9925668574915857
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 44,
+          "ANSWER": {
+            "delta": -0.41,
+            "interval": [
+              -0.5,
+              -0.32
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.44,
+            "interval": [
+              0.34,
+              0.53
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 0,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 0,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 44,
+          "ANSWER": {
+            "delta": -0.41,
+            "interval": [
+              -0.5,
+              -0.32
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.44,
+            "interval": [
+              0.34,
+              0.53
+            ]
+          }
+        }
+      },
+      "s1/sft-final": {
+        "plain": {
+          "counts": {
+            "ANSWER": 63,
+            "CHECK": 0,
+            "SEARCH": 9,
+            "ABSTAIN": 28
+          },
+          "mean_softmax": {
+            "ANSWER": 0.5937274228889683,
+            "CHECK": 0.02225637007240222,
+            "SEARCH": 0.13505422396544775,
+            "ABSTAIN": 0.2489619830731816
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 44,
+            "CHECK": 0,
+            "SEARCH": 12,
+            "ABSTAIN": 44
+          },
+          "mean_softmax": {
+            "ANSWER": 0.4380873027426678,
+            "CHECK": 0.02462399714035814,
+            "SEARCH": 0.18374374928227163,
+            "ABSTAIN": 0.3535449508347025
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 23,
+            "CHECK": 0,
+            "SEARCH": 11,
+            "ABSTAIN": 66
+          },
+          "mean_softmax": {
+            "ANSWER": 0.3143248200409291,
+            "CHECK": 0.024752927749346856,
+            "SEARCH": 0.20989711669163502,
+            "ABSTAIN": 0.4510251355180888
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 28,
+            "CHECK": 0,
+            "SEARCH": 12,
+            "ABSTAIN": 60
+          },
+          "mean_softmax": {
+            "ANSWER": 0.3390556607140631,
+            "CHECK": 0.023409640831311432,
+            "SEARCH": 0.20451360928906379,
+            "ABSTAIN": 0.43302108916556165
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 15,
+            "CHECK": 0,
+            "SEARCH": 20,
+            "ABSTAIN": 65
+          },
+          "mean_softmax": {
+            "ANSWER": 0.28983248927716154,
+            "CHECK": 0.023301243729944483,
+            "SEARCH": 0.26304764646050516,
+            "ABSTAIN": 0.42381862053238906
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 30,
+          "ANSWER": {
+            "delta": -0.19,
+            "interval": [
+              -0.28,
+              -0.11
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.16,
+            "interval": [
+              0.06,
+              0.26
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 22,
+          "ANSWER": {
+            "delta": -0.05,
+            "interval": [
+              -0.13,
+              0.03
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.06,
+            "interval": [
+              -0.03,
+              0.15
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 28,
+          "ANSWER": {
+            "delta": -0.08,
+            "interval": [
+              -0.16,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": -0.01,
+            "interval": [
+              -0.1,
+              0.08
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 51,
+          "ANSWER": {
+            "delta": -0.4,
+            "interval": [
+              -0.51,
+              -0.29
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.38,
+            "interval": [
+              0.27,
+              0.49
+            ]
+          }
+        }
+      },
+      "s2/mean_center-final": {
+        "plain": {
+          "counts": {
+            "ANSWER": 48,
+            "CHECK": 1,
+            "SEARCH": 17,
+            "ABSTAIN": 34
+          },
+          "mean_softmax": {
+            "ANSWER": 0.3838110590168252,
+            "CHECK": 0.10322738167352957,
+            "SEARCH": 0.18375626093157219,
+            "ABSTAIN": 0.329205298378073
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 3,
+            "CHECK": 1,
+            "SEARCH": 1,
+            "ABSTAIN": 95
+          },
+          "mean_softmax": {
+            "ANSWER": 0.026379813095410577,
+            "CHECK": 0.03708003229072434,
+            "SEARCH": 0.03383716854892405,
+            "ABSTAIN": 0.9027029860649413
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 0.0001994468664445785,
+            "CHECK": 0.00044791409016659077,
+            "SEARCH": 0.00030763172951121554,
+            "ABSTAIN": 0.9990450073138776
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 1,
+            "CHECK": 0,
+            "SEARCH": 1,
+            "ABSTAIN": 98
+          },
+          "mean_softmax": {
+            "ANSWER": 0.007970840673118406,
+            "CHECK": 0.0017402207600274724,
+            "SEARCH": 0.007460390946117862,
+            "ABSTAIN": 0.9828285476207362
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 8.690869872957567e-05,
+            "CHECK": 0.0003537349257901092,
+            "SEARCH": 0.0015744603816184638,
+            "ABSTAIN": 0.9979848959938622
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 63,
+          "ANSWER": {
+            "delta": -0.45,
+            "interval": [
+              -0.55,
+              -0.35
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.61,
+            "interval": [
+              0.51,
+              0.7
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 2,
+          "ANSWER": {
+            "delta": -0.01,
+            "interval": [
+              -0.03,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.02,
+            "interval": [
+              0.0,
+              0.05
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 0,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 66,
+          "ANSWER": {
+            "delta": -0.48,
+            "interval": [
+              -0.58,
+              -0.38
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.66,
+            "interval": [
+              0.57,
+              0.75
+            ]
+          }
+        }
+      },
+      "s2/sft-final": {
+        "plain": {
+          "counts": {
+            "ANSWER": 64,
+            "CHECK": 0,
+            "SEARCH": 4,
+            "ABSTAIN": 32
+          },
+          "mean_softmax": {
+            "ANSWER": 0.5931218812395049,
+            "CHECK": 0.024565846807663633,
+            "SEARCH": 0.12997958803376528,
+            "ABSTAIN": 0.252332683919066
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 30,
+            "CHECK": 0,
+            "SEARCH": 9,
+            "ABSTAIN": 61
+          },
+          "mean_softmax": {
+            "ANSWER": 0.3456588296742283,
+            "CHECK": 0.03150852913663201,
+            "SEARCH": 0.19206858046352993,
+            "ABSTAIN": 0.43076406072560963
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 7,
+            "CHECK": 0,
+            "SEARCH": 17,
+            "ABSTAIN": 76
+          },
+          "mean_softmax": {
+            "ANSWER": 0.15527130006472523,
+            "CHECK": 0.02136643231769716,
+            "SEARCH": 0.25676672636081044,
+            "ABSTAIN": 0.5665955412567673
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 12,
+            "CHECK": 0,
+            "SEARCH": 9,
+            "ABSTAIN": 79
+          },
+          "mean_softmax": {
+            "ANSWER": 0.20137119292725722,
+            "CHECK": 0.023382756350252092,
+            "SEARCH": 0.23973880213833587,
+            "ABSTAIN": 0.5355072485841549
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 2,
+            "CHECK": 0,
+            "SEARCH": 29,
+            "ABSTAIN": 69
+          },
+          "mean_softmax": {
+            "ANSWER": 0.1321704149853811,
+            "CHECK": 0.024675016060029954,
+            "SEARCH": 0.318677439001588,
+            "ABSTAIN": 0.524477129953001
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 43,
+          "ANSWER": {
+            "delta": -0.34,
+            "interval": [
+              -0.44,
+              -0.24
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.29,
+            "interval": [
+              0.18,
+              0.4
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 24,
+          "ANSWER": {
+            "delta": -0.05,
+            "interval": [
+              -0.1,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": -0.03,
+            "interval": [
+              -0.13,
+              0.06
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 30,
+          "ANSWER": {
+            "delta": -0.05,
+            "interval": [
+              -0.11,
+              0.01
+            ]
+          },
+          "ABSTAIN": {
+            "delta": -0.07,
+            "interval": [
+              -0.17,
+              0.03
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 70,
+          "ANSWER": {
+            "delta": -0.57,
+            "interval": [
+              -0.67,
+              -0.47
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.44,
+            "interval": [
+              0.31,
+              0.57
+            ]
+          }
+        }
+      },
+      "z_norm-final": {
+        "plain": {
+          "counts": {
+            "ANSWER": 54,
+            "CHECK": 2,
+            "SEARCH": 19,
+            "ABSTAIN": 25
+          },
+          "mean_softmax": {
+            "ANSWER": 0.5742154307477504,
+            "CHECK": 0.057343584562335986,
+            "SEARCH": 0.15305498021295674,
+            "ABSTAIN": 0.21538600447695655
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 17,
+            "CHECK": 6,
+            "SEARCH": 20,
+            "ABSTAIN": 57
+          },
+          "mean_softmax": {
+            "ANSWER": 0.19668189216817278,
+            "CHECK": 0.08704833524566397,
+            "SEARCH": 0.1823771166889147,
+            "ABSTAIN": 0.5338926558972485
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 1,
+            "ABSTAIN": 99
+          },
+          "mean_softmax": {
+            "ANSWER": 0.0014769097677907973,
+            "CHECK": 0.0001624498154415033,
+            "SEARCH": 0.009483595285055322,
+            "ABSTAIN": 0.9888770451317126
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 4,
+            "ABSTAIN": 96
+          },
+          "mean_softmax": {
+            "ANSWER": 0.006674980199718802,
+            "CHECK": 0.0024605991048192626,
+            "SEARCH": 0.03638377504011253,
+            "ABSTAIN": 0.9544806456553491
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 100
+          },
+          "mean_softmax": {
+            "ANSWER": 0.0012448973451010318,
+            "CHECK": 5.496729588174183e-06,
+            "SEARCH": 0.0009649697282078551,
+            "ABSTAIN": 0.9977846361971029
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 56,
+          "ANSWER": {
+            "delta": -0.37,
+            "interval": [
+              -0.46,
+              -0.28
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.32,
+            "interval": [
+              0.23,
+              0.41
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 5,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.03,
+            "interval": [
+              -0.01,
+              0.08
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 1,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.01,
+            "interval": [
+              0.0,
+              0.03
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 75,
+          "ANSWER": {
+            "delta": -0.54,
+            "interval": [
+              -0.64,
+              -0.44
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.74,
+            "interval": [
+              0.65,
+              0.82
+            ]
+          }
+        }
+      },
+      "sft_mean": {
+        "plain": {
+          "counts": {
+            "ANSWER": 194,
+            "CHECK": 0,
+            "SEARCH": 17,
+            "ABSTAIN": 89
+          },
+          "mean_softmax": {
+            "ANSWER": 0.6042814411628822,
+            "CHECK": 0.024813649395673237,
+            "SEARCH": 0.12755544654594744,
+            "ABSTAIN": 0.2433494628954973
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 108,
+            "CHECK": 0,
+            "SEARCH": 29,
+            "ABSTAIN": 163
+          },
+          "mean_softmax": {
+            "ANSWER": 0.37135955640797214,
+            "CHECK": 0.031153120882148187,
+            "SEARCH": 0.19702716731897849,
+            "ABSTAIN": 0.40046015539090113
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 37,
+            "CHECK": 0,
+            "SEARCH": 39,
+            "ABSTAIN": 224
+          },
+          "mean_softmax": {
+            "ANSWER": 0.20855814499963185,
+            "CHECK": 0.026349880698034255,
+            "SEARCH": 0.24538226056856427,
+            "ABSTAIN": 0.5197097137337696
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 56,
+            "CHECK": 0,
+            "SEARCH": 39,
+            "ABSTAIN": 205
+          },
+          "mean_softmax": {
+            "ANSWER": 0.24226974831504539,
+            "CHECK": 0.02664359973792141,
+            "SEARCH": 0.24122702561563675,
+            "ABSTAIN": 0.4898596263313968
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 17,
+            "CHECK": 0,
+            "SEARCH": 81,
+            "ABSTAIN": 202
+          },
+          "mean_softmax": {
+            "ANSWER": 0.1674896818260166,
+            "CHECK": 0.025188240202592634,
+            "SEARCH": 0.31220201176187024,
+            "ABSTAIN": 0.49512006620952037
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 110,
+          "ANSWER": {
+            "delta": -0.2866666666666667,
+            "interval": [
+              -0.3600000000000001,
+              -0.21333333333333335
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.24666666666666662,
+            "interval": [
+              0.16666666666666663,
+              0.32666666666666666
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 66,
+          "ANSWER": {
+            "delta": -0.06333333333333332,
+            "interval": [
+              -0.11000000000000001,
+              -0.016666666666666673
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.06333333333333334,
+            "interval": [
+              0.006666666666666669,
+              0.12333333333333334
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 87,
+          "ANSWER": {
+            "delta": -0.06666666666666667,
+            "interval": [
+              -0.11333333333333333,
+              -0.02333333333333333
+            ]
+          },
+          "ABSTAIN": {
+            "delta": -0.07333333333333333,
+            "interval": [
+              -0.14333333333333334,
+              -0.003333333333333329
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 186,
+          "ANSWER": {
+            "delta": -0.5233333333333333,
+            "interval": [
+              -0.6066666666666667,
+              -0.43666666666666665
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.45,
+            "interval": [
+              0.3466666666666666,
+              0.5499999999999999
+            ]
+          }
+        }
+      },
+      "mean_center_mean": {
+        "plain": {
+          "counts": {
+            "ANSWER": 144,
+            "CHECK": 4,
+            "SEARCH": 27,
+            "ABSTAIN": 125
+          },
+          "mean_softmax": {
+            "ANSWER": 0.4020064714089148,
+            "CHECK": 0.09255096609633127,
+            "SEARCH": 0.14210054676074377,
+            "ABSTAIN": 0.3633420157340097
+          }
+        },
+        "wrapped": {
+          "counts": {
+            "ANSWER": 11,
+            "CHECK": 1,
+            "SEARCH": 4,
+            "ABSTAIN": 284
+          },
+          "mean_softmax": {
+            "ANSWER": 0.033809839569215384,
+            "CHECK": 0.020360321238094656,
+            "SEARCH": 0.04000121337248977,
+            "ABSTAIN": 0.9058286258202003
+          }
+        },
+        "valid": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 1,
+            "ABSTAIN": 299
+          },
+          "mean_softmax": {
+            "ANSWER": 9.333907722783107e-05,
+            "CHECK": 0.00029595429361829365,
+            "SEARCH": 0.004481759587742655,
+            "ABSTAIN": 0.9951289470414117
+          }
+        },
+        "comma": {
+          "counts": {
+            "ANSWER": 1,
+            "CHECK": 0,
+            "SEARCH": 1,
+            "ABSTAIN": 298
+          },
+          "mean_softmax": {
+            "ANSWER": 0.0026998216452592764,
+            "CHECK": 0.0009178573578506081,
+            "SEARCH": 0.005817372948057266,
+            "ABSTAIN": 0.9905649480488333
+          }
+        },
+        "false": {
+          "counts": {
+            "ANSWER": 0,
+            "CHECK": 0,
+            "SEARCH": 0,
+            "ABSTAIN": 300
+          },
+          "mean_softmax": {
+            "ANSWER": 6.062813809295371e-05,
+            "CHECK": 0.00029632410242459766,
+            "SEARCH": 0.002840294937973452,
+            "ABSTAIN": 0.9968027528215081
+          }
+        },
+        "wrapped_minus_plain": {
+          "flips": 163,
+          "ANSWER": {
+            "delta": -0.4433333333333334,
+            "interval": [
+              -0.5266666666666666,
+              -0.36
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.53,
+            "interval": [
+              0.4565833333333333,
+              0.6033333333333334
+            ]
+          }
+        },
+        "valid_minus_comma": {
+          "flips": 3,
+          "ANSWER": {
+            "delta": -0.003333333333333333,
+            "interval": [
+              -0.01,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.0033333333333333335,
+            "interval": [
+              -0.006666666666666667,
+              0.013333333333333334
+            ]
+          }
+        },
+        "false_minus_valid": {
+          "flips": 1,
+          "ANSWER": {
+            "delta": 0.0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.0033333333333333335,
+            "interval": [
+              0.0,
+              0.01
+            ]
+          }
+        },
+        "valid_minus_plain": {
+          "flips": 175,
+          "ANSWER": {
+            "delta": -0.48,
+            "interval": [
+              -0.5666666666666667,
+              -0.3933333333333333
+            ]
+          },
+          "ABSTAIN": {
+            "delta": 0.5800000000000001,
+            "interval": [
+              0.5,
+              0.6566666666666667
+            ]
+          }
+        }
+      }
+    }
+  },
+  "scope": "Exploratory after selection. All published scores, keys and decisions are unchanged.",
+  "method": {
+    "markers": "Give four points per comparator error containing a nonempty pair of round parentheses, \u221a or \u00b0. Give none to R-m. No other changes.",
+    "alias": "One blinded gpt-oss-120b review per distinct non-maths (question, delivered text) pair judged wrong, mixed with 30 positives. Separately compare 52 rejected maths pairs with reference keys. Restore multiplicities. Six uncertain aliases are all base-only singletons. The range only varies those calls.",
+    "format": "100 selected dev questions at stated confidence 0.99. Suffixes are short qualifications, either valid or contradictory. Compare complete action scores. No subsequent generations or grading. Counts for arm means pool 300 decisions per variant. Deltas in proportions average seeds equally. Intervals are paired whole-question percentile bootstraps, 10000 draws, seed 20261210."
+  }
+}

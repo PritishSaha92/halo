@@ -22,7 +22,7 @@ To make sense of those 422 extra answers, it helps to separate the policy's choi
 
 I ran both policies on the same 1,500 questions at three generation seeds. I used TriviaQA for factual questions and MATH-500 for maths. I also wanted questions where the model had to put two clues together, so I included [HotpotQA](https://arxiv.org/abs/1809.09600).
 
-For every 100 attempts, readers got **12.6 more correct answers and 3.2 fewer wrong ones** with the trained policy, which I'll call R-m.
+Under the original grading rules, the trained policy (R-m) delivered **12.6 more correct answers and 3.2 fewer wrong ones** per 100 attempts. The second number is sensitive to how strictly you match names and maths notation. In an exploratory check that gave credit for plausible matches, the difference fell to 0.5 fewer wrong answers per 100.
 
 [![Live delivery outcomes per 100 decisions](figures/figure-1.png)](figures/figure-1.png)
 
@@ -194,7 +194,7 @@ Scaling also changed the overall size of the signal. The mean absolute advantage
 
 The error targets I set on the calibration questions didn't always carry over to test. At the cutoff I chose for 5% error, R-m answered 42.47% of the paired attempts and got 7.77% of those answers wrong.
 
-On a rerun, the counts of right and wrong answers matched exactly, but the individual answers didn't. Four correct answers disappeared and four others took their place.
+Even with the same inputs, R-m changed its choice on 16 questions in the public-data rehearsal. On one multi-hop question it released a wrong answer it had withheld the first time.
 
 ### Training differences and missed error targets
 
@@ -216,11 +216,37 @@ When I reviewed the training rows, I found a triangle problem where the model go
 
 In an exploratory check of 11,111 first answers, the grader rejected all 43 containing √ and all 12 containing °. It rejected 1,000 of 1,165 answers with parentheses and 4,491 of 9,946 without. Those counts include real mistakes. A separate review of 30 flagged rejections found 15 likely matches, 12 answers that differed from the key and three that were hard to call.
 
+I also found four incomplete keys among the 2,000 maths training questions. My extractor kept the last boxed expression. One solution gave both 30° and 150° in separate boxes, so the key lost 30°. Both attempts at each of the four questions got an ABSTAIN label. The test used the answers supplied with MATH-500.
+
 I went back to the paired test to see whether R-m had picked up on that pattern. Across 223 factual and multi-hop questions, it chose ABSTAIN on all 306 first answers with parentheses. The prompted policy released 75. On the 1,585 first answers without parentheses in those two categories, R-m released 515 and the prompted policy released 548. In maths, where parentheses often belong in the answer, R-m released 26 of 38.
 
-Nine TriviaQA questions gave me a closer comparison. Both attempts had 99% stated confidence and the same answer apart from a parenthetical ending, as in "Augustus" and "Augustus (Octavian)". R-m released eight of the short versions and none of the longer ones. The prompted policy released six short versions and seven longer ones. The extra words could matter as much as the punctuation.
+Nine TriviaQA questions gave me a closer comparison. Both attempts had 99% stated confidence and the same answer apart from a parenthetical ending, as in "Augustus" and "Augustus (Octavian)". R-m released eight of the short versions and none of the longer ones. The prompted policy released six short versions and seven longer ones. To separate the punctuation from the extra words, I picked 100 development questions with short reference answers, 63 factual and 37 multi-hop. I fixed confidence at 99% and changed only how I wrote each answer. For example, I compared "Silicon" with "(Silicon)", "Silicon (Si)", "Silicon, Si" and a version with the wrong symbol.
 
-Strict matching also mattered in a 20-question rehearsal. The application rubric accepted "The Nile River" for "Nile" and "south tank" for "south", while the strict grader rejected both. I don't know how much strict matching affected the gap between policies. I kept the original keys and scores.
+| ABSTAIN choices out of 100 | Prompted | SFT seed 0 | R-m seed 0 |
+|---|---:|---:|---:|
+| Plain answer | 42 | 29 | 35 |
+| Same answer in parentheses | 60 | 58 | 89 |
+| Correct addition in parentheses | 53 | 82 | 99 |
+| Same addition after a comma | 61 | 66 | 100 |
+| False addition in parentheses | 100 | 68 | 100 |
+
+Putting parentheses around the answer raised R-m's abstention rate by 54, 44 and 61 percentage points across the three training seeds. The mean increase was 53 points (95% paired bootstrap interval 46 to 60). I resampled whole questions 10,000 times, keeping every version and seed together. The prompted model also reacted to parentheses, by 18 points.
+
+The comma surprised me. R-m almost always abstained on a qualified answer even when I dropped the parentheses. That looks like a shortcut for deciding which answers to trust. I can't tell how much came from the grading rule. This [exploratory check](grading-sensitivity.json) measured choices on edited answers, without running any checks or searches.
+
+How much could those grading mistakes matter? I tried giving the comparison policy four points back for every wrong delivery containing parentheses, √ or °, even if the answer was wrong. I gave R-m nothing back. These exploratory calculations hold every decision fixed.
+
+| R-m compared with | Original gap | Cases credited | Gap after credit |
+|---|---:|---:|---:|
+| Prompted base, live | +0.2231 | 106 | +0.1289 |
+| SFT, paired seed 0 | +0.0348 | 9 | +0.0228 |
+| SFT, paired seed 1 | +0.0260 | 11 | +0.0114 |
+| SFT, paired seed 2 | +0.0446 | 12 | +0.0286 |
+| SFT, paired mean | +0.0352 | 32 | +0.0209 |
+
+That calculation misses plain names like Frankfurt am Main. I also checked all 317 distinct question and answer pairs the live grader had rejected. With the policy and seed hidden, the same alias judge I used for calibration accepted 143 of 265 non-maths answers and all 30 positive controls. I used a coding agent to compare the 52 maths answers to the keys. It identified 12 equivalent expressions or values.
+
+Counting repeats across the six runs, that would give the base credit for 174 more deliveries and R-m for 53. The gap would fall to +0.116. Six of the judge's calls looked doubtful, including one answer that gave a prime minister the right title and the wrong name. Leaving those six unresolved gives a range of +0.116 to +0.121. That range covers just those six calls. The reviewer could have missed other errors, and I didn't look for answers the original grader credited by mistake. I kept the original grades, rewards and scores.
 
 ### Ordinary requests and serving differences
 
@@ -250,7 +276,7 @@ I started out wondering when to ask for a second opinion. What stayed with me wa
 
 ### What I'd try next
 
-I'd start by testing a grader that reads Unicode maths and accepts equivalent names with a correct explanation. A wrong explanation can follow the right name, so I'd check the whole answer. I'd also match dropout, measure clipping again and run R-z at the other two seeds. For fresh factual questions, I'd check whether the index contains the answer so I could tell a missing clue from one the model overlooked.
+I'd repeat the formatting check after training with a grader that reads Unicode maths and accepts equivalent names with a correct explanation. A wrong explanation can follow the right name, so I'd check the whole answer. I'd also match dropout, measure clipping again and run R-z at the other two seeds. For fresh factual questions, I'd check whether the index contains the answer so I could tell a missing clue from one the model overlooked.
 
 ## How the five predictions held up
 
@@ -280,11 +306,13 @@ I wrote this article and used the agents to edit the wording and style as I went
 
 ## Reproducibility
 
-I reran the [packaged command](rehearsal.md) at generation seed 20261210 as an exploratory check. Both runs delivered 596 correct answers and the same 46 wrong ones. The prompt hashes and action token IDs matched on all 1,374 eligible attempts, yet the policy chose a different action on 15 of them.
+I downloaded the four public packages without signing in and [reran both policies](rehearsal.md) at seed 20261210. The utility gap barely moved, from +0.20489 to +0.20454. The base changed 50 choices and R-m changed 16, even though the prompt hashes and action token IDs matched on all 1,374 eligible attempts for each policy.
 
-The rerun withheld four previously correct answers and released four other correct answers in their place. The cost of verification also changed, moving utility from 0.302447 to 0.302564. I kept the original run in the three-seed mean.
+An earlier rehearsal with staged inputs gave R-m exactly the original totals of 596 correct and 46 wrong answers, yet 15 choices changed. Four correct answers disappeared and four others took their place. I kept the original six measurements in the reported comparison.
 
 ## How to reproduce
+
+[code](https://github.com/PritishSaha92/halo/tree/submission/competition) · [adapter](https://huggingface.co/Pritish92/halo-gpt-oss-20b-verification/tree/7d6e97fc8c51fc113430264c5894d5e41e4e4b3e) · [training rows](https://huggingface.co/datasets/Pritish92/halo-verification-training-linked/tree/d656024b0c959023aef8c9bc983ae21631982170) · [evaluation data](https://huggingface.co/datasets/Pritish92/halo-verification-evaluation-linked/tree/4274d30f42e1ac0e18696ce3476a53d52f7e645d) · [corpus and index](https://huggingface.co/datasets/Pritish92/halo-verification-corpus/tree/acfa98dd3eb1ba1a06fbe47815d9ce1494c6d3d2)
 
 Start with the [model card](../release/cards/model.md) for the BF16 model and tokenizer revisions, Halo 1.3.1 and the vLLM 0.32.0 configuration. The [training](../release/cards/training.md), [evaluation](../release/cards/evaluation.md) and [retrieval](../release/cards/corpus.md) cards describe the data sources and transformations.
 
@@ -351,9 +379,11 @@ I timed the seed 0 trainers directly. For seeds 1 and 2 I counted the full worke
 | Modal | Seed 0 training | Across SFT, R-m and R-z, the trainers ran for 84.87 minutes on eight B200s (678.93 GPU-minutes). This includes the R-m recovery. |
 | Modal | Seed 0 scoring | Scoring the base and six checkpoints on both development splits and the 64 ordinary requests took 11.10 minutes on one B200. |
 | Modal | Training seeds 1 and 2 | The training workers used 107 min 54 s on eight B200s (863.2 GPU-minutes). Scoring used 19 min 1 s on one B200 (19.02 GPU-minutes). Both times include earlier attempts. |
+| Modal | Exploratory formatting check | One B200 scored 500 edited inputs for each of eight policies. I used only the four action scores. |
+| Modal | Public-data rehearsal | I used one B200 per policy for a full repeat at one seed. The evaluator took 1,351 seconds for the base and 1,262 for R-m. |
 | Modal | Live evaluation | Each run used one B200. Across three generation seeds, the evaluator took 72.02 minutes for the base and 65.39 for R-m. These are elapsed times from startup through grading, with the inputs staged. |
 | Hugging Face Jobs | Generating branch outcomes with the frozen BF16 model | The study used 6,000 training questions. The separate held-out jobs covered 1,500 primary questions and 500 SimpleQA questions. |
-| Nebius Token Factory | Checking answer aliases with `openai/gpt-oss-120b` | The review covered 578 calibration cases. Accepted aliases affected the confidence curves I used to calculate training rewards. |
+| Nebius Token Factory | Checking answer aliases with `openai/gpt-oss-120b` | The 578 calibration cases informed the training rewards. A later exploratory audit covered 265 distinct rejected answers and 30 controls. |
 | Hugging Face Hub | Storing the [pinned snapshots](../release/SOURCES.md#assembly-from-snapshots) | One adapter package and three datasets for training, evaluation and retrieval. |
 | Hugging Face Spaces | Hosting the article and demo | One static package with 24 recorded comparisons. The demo runs in the browser. |
 | GitHub | Versioning the Halo changes and evaluation code | The [submission description](../SUBMISSION.md) identifies the branch and the measured result. |

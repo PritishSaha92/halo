@@ -2,51 +2,51 @@
 
 Team lead: @PritishSaha92
 
-I wanted to know when it's worth asking a language model to check its work. A second try takes time, and if the model is missing a fact, it might be better off looking it up.
+If a language model makes an arithmetic mistake, I'd ask it to check its work. If it guesses the name of a town, I'd rather it look up the town.
 
-I kept gpt-oss-20b frozen and trained a small adapter to decide what to do with its first answer. It could keep it, ask the model to check its work, search a local Wikipedia index or abstain.
+Could gpt-oss-20b learn to make that call? I kept the model that wrote the answers frozen and trained a small adapter to choose whether to keep the first answer, check it, search a local Wikipedia index or abstain.
 
-I was surprised to find that across 4,500 attempts the adapter chose to abstain 257 more times than the prompted model and still got 422 more answers to the reader.
+I was surprised to find that the trained policy abstained 257 more times than the prompted model across 4,500 attempts and still delivered 422 more answers.
 
-On a HotpotQA question about Telescope Hill, both policies started with the same guess, Babylon. The prompted model spent 503 tokens checking and came back with Babylon again. Neither answer cleared the confidence threshold. The trained policy looked up Telescope Hill and found the right town, Brookhaven.
+On a HotpotQA question about Telescope Hill, both policies started with the same guess, Babylon. The prompted model spent 503 tokens checking and came back with Babylon again. Both guesses fell below the confidence threshold. The trained policy looked up Telescope Hill and found the right town, Brookhaven.
 
 [Inspect the Telescope Hill example](telescope-hill.json)
 
 [Try the 24 recorded examples](explorer.html) to see how often you'd make the same call.
 
-I picked Telescope Hill after scoring and paraphrased the question here. For a case where the trained policy withheld a correct answer, try the pendulum question in the demo.
+I picked Telescope Hill after scoring and paraphrased the question here. For a case where the policy withheld a correct answer, try the pendulum question in the demo.
 
 ## Where the improvement came from
 
-To make sense of those 422 extra answers, it helps to separate the policy's choice from what the reader saw. Even if the policy chose ANSWER, I withheld the answer when its calibrated confidence fell below 75%. That happened far more often with the prompted model.
+Even when the policy chose ANSWER, the reader only saw it if the calibrated confidence reached 75%. The prompted model fell short of that threshold much more often than the trained policy, which I'll call R-m.
 
-I ran both policies on the same 1,500 questions at three generation seeds. I used TriviaQA for factual questions and MATH-500 for maths. I also wanted questions where the model had to put two clues together, so I included [HotpotQA](https://arxiv.org/abs/1809.09600).
+I ran both policies on the same 1,500 questions, once at each of three generation seeds. I used TriviaQA for factual recall and MATH-500 for calculations. I included [HotpotQA](https://arxiv.org/abs/1809.09600) to see what happened when the model had to put two clues together.
 
-Under the original grading rules, the trained policy (R-m) delivered **12.6 more correct answers and 3.2 fewer wrong ones** per 100 attempts. The second number is sensitive to how strictly you match names and maths notation. In an exploratory check that gave credit for plausible matches, the difference fell to 0.5 fewer wrong answers per 100.
+Under the original grading rules, R-m delivered **12.6 more correct answers and 3.2 fewer wrong ones** per 100 attempts. The grader sometimes rejected a correct name or an equivalent maths expression. In an [exploratory review](#evidence-and-grading) that gave credit for plausible matches, the difference in mistakes shrank to 0.5 per 100.
 
 [![Live delivery outcomes per 100 decisions](figures/figure-1.png)](figures/figure-1.png)
 
 *Figure 1. Each family accounts for 1,500 attempts per policy. Only answers the reader received count here.*
 
-R-m asked for a second look just 17 times compared with 1,424 for the prompted model, which helped bring the token count for follow-up work down from 287,197 to 41,323. Once I counted the first answers too, the saving was 20.0%.
+The prompted model checked its work 1,424 times. R-m did it 17 times, which helps explain why follow-up tokens fell from 287,197 to 41,323. Counting the first answers as well, R-m used 20.0% fewer generated tokens.
 
 ### Where did the extra 422 answers come from?
 
-I matched the policies question by question at each seed. On 749 attempts only R-m gave the reader an answer. On 327 only the prompted model did.
+I matched the two runs for each question and seed. R-m alone delivered an answer on 749 attempts, and the prompted model alone did so on 327.
 
 [Explore the matched decisions](site/transitions.csv)
 
-The prompted model fell short of the release threshold 930 times, compared with 231 for R-m. That left room for 699 more answers. Subtract the 257 extra abstentions and 20 extra failed actions, and you get 422.
+The prompted model fell short of the threshold 930 times, compared with 231 for R-m. From that difference of 699, subtract R-m's 257 extra abstentions and 20 extra failed actions. That leaves 422 more answers.
 
-What I hadn't appreciated from the totals was how much maths mattered. It accounted for 520 of the 567 extra correct answers, and it was also where R-m made 25 more mistakes. On 590 attempts the prompted model abstained and R-m kept the first answer. Of those, 528 reached the reader and were right, 19 were wrong and 43 fell below the threshold.
+What I hadn't appreciated from the totals was how much maths mattered. It accounted for 520 of the 567 extra correct answers. It was also where R-m made 25 more mistakes. On 590 maths attempts the prompted model abstained and R-m kept the first answer. Readers got 528 right answers and 19 wrong ones. The other 43 fell below the threshold.
 
 For factual questions, the trade-off often ran the other way. In 173 cases the prompted model chose ANSWER and R-m abstained. That saved readers 109 mistakes and cost them 26 correct answers. The other 38 would have been withheld either way.
 
-For multi-hop questions, I looked at the 548 times the prompted model asked for a check and R-m abstained. In 494 of those cases the reader saw nothing either way. Of the 54 answers that did get through, 38 were wrong.
+On multi-hop questions, the two policies often took different routes to the same outcome. Of the 548 times the prompted model chose to check and R-m abstained, 494 left the reader without an answer either way. Of the 54 answers that got through, 38 were wrong.
 
 ### What counted as an answer?
 
-The frozen model wrote every answer. For each decision I gave the policy the question, the first answer, its stated confidence and the cost of each action. I left out the task label, the grading key and the outcomes of the other choices.
+At the point of decision, the policy saw the question, the model's first answer, its stated confidence and the cost of each action. It couldn't see the task label, the key or how any of the four actions would turn out.
 
 | Action | What the system did |
 |---|---|
@@ -55,7 +55,7 @@ The frozen model wrote every answer. For each decision I gave the policy the que
 | SEARCH | Generated a query, searched a local index of 400,000 passages and read the results. |
 | ABSTAIN | Withheld the answer. |
 
-I scored each action name by adding the log probabilities of its tokens and took the highest score. In the trained system I switched on the rank-32 [LoRA adapter](https://arxiv.org/abs/2106.09685) only for that choice.
+I scored each action name by summing the log probabilities of its tokens and chose the highest-scoring name. The rank-32 [LoRA adapter](https://arxiv.org/abs/2106.09685) was active only for that decision. The frozen model wrote every answer, including the second attempts.
 
 I gave a correct answer one point, deducted three for a mistake and scored a withheld answer as zero. If the chance of being right is *p*, releasing an answer is worth p − 3(1 − p) in expectation. That's zero at p = 0.75, which is where I set the threshold.
 
@@ -63,7 +63,7 @@ I used 450 calibration questions to estimate that probability separately for fir
 
 ### Live scores, costs and runtime
 
-I compared one first attempt per question in each of the [six live runs](live-test.json). Both policies saw identical decision prompts on 4,134 attempts and had to abstain on the same 366 others.
+Each of the [six live runs](live-test.json) started with one answer per question. The two policies saw identical decision prompts on 4,134 attempts. On the other 366, neither had a usable first answer and both had to abstain.
 
 | Across three seeds | Prompted | R-m |
 |---|---:|---:|
@@ -79,31 +79,31 @@ I compared one first attempt per question in each of the [six live runs](live-te
 
 I counted generated tokens only, excluding input and action scoring. [Run times](README.md) cover startup through grading with inputs already staged.
 
-Almost all of the +0.223110 gain in utility [95% interval 0.188934, 0.257363] came from which answers reached the reader. After lookup costs, cheaper verification accounted for just 0.00044.
+Cheaper verification accounted for just 0.00044 of the +0.223110 utility gain [95% interval 0.188934, 0.257363]. Almost all of the difference came from which answers reached the reader.
 
 ## How much did verification itself help?
 
-I picked Telescope Hill because search worked so well there. To see what checking and searching added across the whole test, I used a separate paired study with two first attempts on each of the same 1,500 questions. I saved the policies' choices before scoring them against the recorded outcomes.
+I picked Telescope Hill because search worked. How often would keeping the first answer have worked just as well? In a separate paired study, I used two first attempts on each of the same 1,500 questions. I saved the policies' choices before scoring them against the recorded outcomes.
 
-For an exploratory replay, I kept every R-m abstention in place and changed all 139 searches and 12 checks to ANSWER. I still applied the 75% threshold.
+For an exploratory replay I kept every R-m abstention in place, switched all 139 searches and 12 checks to ANSWER and applied the same 75% threshold.
 
 [Compare verification on and off](fixed-decisions.json)
 
 Those 151 checks and searches brought readers 34 more correct answers and three more mistakes. After costs, that came to +0.00590 per decision across all 3,000 attempts [95% interval −0.01027, 0.02194].
 
-What I found striking was how close I got by keeping just the abstentions. The full policy scored 0.29123 and the replay scored 0.28533. I can't tell from this sample whether the small difference would hold up on new questions.
+What I found striking was how close I got to the full score of 0.29123 just by keeping R-m's abstentions. The replay scored 0.28533. I can't tell from this sample whether the small difference would hold up on new questions.
 
 ### Could a simpler policy do as well?
 
-Keeping the first answer whenever it cleared the threshold scored 0.11433. A more interesting comparison was whether a smaller model could learn which questions to pass on.
+Keeping every first answer that cleared the threshold scored 0.11433. A more interesting comparison was whether a much smaller model could learn which questions to pass on.
 
-I trained four gradient-boosted regressors, one to predict the utility of each action, and picked the action with the highest prediction. With the same information available to R-m, this router scored 0.27112. The selected R-m checkpoint led by 0.02011, but the interval includes zero.
+I trained four gradient-boosted regressors to predict how much each action would earn, then chose the action with the highest prediction. Given the same information as R-m, this router scored 0.27112. The selected R-m checkpoint led by 0.02011, but the interval includes zero.
 
 ### The router and shuffled controls
 
 Both attempts shared one search result. I kept all 3,000 decisions, including 226 forced abstentions. On the 151 decisions where R-m checked or searched, the estimated gain per intervention was +0.117 [−0.205, 0.436].
 
-I shuffled R-m's actions within each family, preserving how often it chose each one. Utility fell from 0.29123 to 0.15565. This shuffle also moved the abstentions. The replay above leaves them in place.
+I shuffled R-m's actions within each family, keeping the frequency of each action fixed. This time I moved the abstentions too. Utility fell from 0.29123 to 0.15565.
 
 | Comparator | R-m minus comparator [95% interval] |
 |---|---:|
@@ -125,9 +125,9 @@ R-m searched more often on fixable mistakes in all five groups. Only the last in
 
 ## Why train on all four scores instead of one label?
 
-On the Telescope Hill question, keeping Babylon would have scored zero because the system would have withheld it. Searching earned 0.9454 after the lookup and token costs.
+On the Telescope Hill question, keeping Babylon would have earned zero because the answer wouldn't have reached the reader. Searching earned 0.9454 after costs. A training label of SEARCH tells the model which action won. It leaves out how much the lookup helped.
 
-I trained two policies on the same 11,111 decisions. In supervised fine-tuning (SFT), the model learns which action to imitate. It gets the same label whether the chosen action won by a tenth of a point or a full point. For R-m I used Halo's offline [GRPO](https://arxiv.org/abs/2402.03300) trainer. I subtracted the group's mean utility from each action's score and trained on the four differences, called advantages.
+I trained two policies on the same 11,111 decisions. With supervised fine-tuning (SFT), the model learned to imitate the chosen action. For R-m, I used Halo's offline [GRPO](https://arxiv.org/abs/2402.03300) trainer. I subtracted the mean of the four utilities from each one and trained on the resulting differences, called advantages.
 
 [CoBRA](https://arxiv.org/abs/2609.00967) estimates how much a tool helps by comparing outcomes with and without it. [When Should LLMs Search?](https://arxiv.org/abs/2607.05752) uses paired runs to teach search routing, and [AWA-RL](https://arxiv.org/abs/2607.10738) adjusts the reward for abstaining as a search agent learns. I started one step later, with an answer already on the page, and compared all four choices at fixed prices.
 
@@ -137,7 +137,7 @@ I started with two first answers for each of 6,000 questions. That gave me 12,00
 
 For SFT I picked the cheapest action within 0.02 of the best measured utility. That rule explains why ANSWER was the label on 8,123 examples even though 3,091 of those answers never reached the reader. Below the release threshold, ANSWER and ABSTAIN both earn zero and cost nothing. My tie rule prefers ANSWER.
 
-Each GRPO group contains all four actions exactly once. There's no randomness in which actions enter a group, but I only ran each check or search once. How much it helped on that one try can depend on luck.
+Each GRPO group included all four actions exactly once. The uncertainty was in how well each one worked. I only ran each check or search once, and a second try might have changed which action won.
 
 ### How I chose the checkpoint
 
@@ -160,7 +160,7 @@ Compared with SFT, R-m delivered fewer correct answers at every training seed. A
 
 *Figure 3. The 95% interval for the mean, +0.015 to +0.056, clears the +0.005 margin I set before training.*
 
-I wouldn't take that as a general win over SFT. When I gave both policies credit for the non-maths answers a blind reviewer accepted, R-m's lead fell from +0.035 to +0.015. Counting the maths equivalents a coding agent identified brought the estimate to −0.008. Both exploratory intervals include zero. The comparison was already unresolved before I counted any maths answers. [Here's what I counted.](#does-the-grader-change-the-sft-comparison)
+I wouldn't take that as a general win over SFT. In an exploratory review, a model judge saw rejected non-maths answers without knowing which policy had given them. Crediting the matches it found cut R-m's lead from +0.035 to +0.015. Including the maths equivalents a coding agent identified brought it to −0.008. Both intervals include zero. The comparison was already unresolved before the maths review. [Here's what I counted.](#does-the-grader-change-the-sft-comparison)
 
 ### How I estimated uncertainty
 
@@ -168,13 +168,13 @@ I resampled whole questions within each family 10,000 times at seed 20261210, ke
 
 ### How costly is a wrong answer?
 
-At one point per mistake, SFT comes out ahead. The two policies break even at an estimated 1.33 points, with a 95% interval from 0.85 to 2.07. For this exploratory calculation I varied the penalty on the same recorded decisions. I trained both policies with a three-point penalty. I left the 75% threshold and the costs of lookups and tokens alone.
+At one point per mistake, SFT comes out ahead. The two policies break even at an estimated 1.33 points, with a 95% interval from 0.85 to 2.07. I trained both policies at three points per mistake. For this exploratory calculation I varied that penalty while keeping the decisions, the 75% threshold and the lookup and token costs fixed.
 
 [![Exploratory revaluation with decisions fixed](figures/figure-3.png)](figures/figure-3.png)
 
 ## How much weight should a near tie get?
 
-In training row 7, the best and worst choices were less than a hundredth of a point apart. I tried a second recipe (R-z) that divides each centered score by the group's standard deviation plus 0.0001. That turns the small disadvantage of checking, −0.006275, into −1.33.
+In training row 7, the best and worst choices were less than a hundredth of a point apart. I tried a second recipe (R-z) that divided each centered score by the group's standard deviation plus 0.0001. For CHECK, that turned an advantage of −0.006275 into −1.33.
 
 [![Two ways to weight a four-action group](figures/figure-4.png)](figures/figure-4.png)
 
@@ -186,7 +186,7 @@ I suspect that scaling up a near tie can give too much weight to differences tha
 
 I went back to the [training audit](../release/cards/training.md). The 625 near ties came from 378 questions because two first attempts could share a search. SEARCH failed in every group, with 324 marked `parse_error` and 301 marked `truncated`.
 
-ANSWER and ABSTAIN both scored zero in all 625 groups. CHECK and SEARCH used tokens without delivering an answer. My reading of these exploratory counts is that R-z gave more weight to how much it cost to reach the same outcome. Either way, the reader got no answer.
+In every one of those groups, ANSWER and ABSTAIN scored zero. CHECK and SEARCH used tokens and still left the reader without an answer. My reading of these exploratory counts is that R-z gave more weight to small differences in the cost of coming up empty.
 
 Scaling also changed the overall size of the signal. The mean absolute advantage rose from 0.544 to 0.770, even though I used the same learning rate.
 
@@ -196,7 +196,7 @@ Scaling also changed the overall size of the signal. The mean absolute advantage
 
 The error targets I set on the calibration questions didn't always carry over to test. At the cutoff I chose for 5% error, R-m answered 42.47% of the paired attempts and got 7.77% of those answers wrong.
 
-Even with the same inputs, R-m changed its choice on 16 questions in the public-data rehearsal. On one multi-hop question it released a wrong answer it had withheld the first time.
+A repeat run also changed individual answers. With the same inputs, R-m chose a different action on 16 questions in the public-data rehearsal. On one multi-hop question it released a wrong answer it had previously withheld.
 
 ### Training differences and missed error targets
 
@@ -214,7 +214,7 @@ On the separate 500-question SimpleQA set, R-m released an answer on only 6.5% o
 
 In the [evidence study](evidence.md), I specified four conditions in advance (`3b77e12c`). Only 23 of the 300 questions led to a lookup for the selected policy. Adding distractors changed the passages the model saw on just ten questions. That's too small a sample to judge how well it ignores irrelevant evidence.
 
-When I reviewed the training rows, I found a triangle problem where the model got the median right. It wrote √39 and the key said `\sqrt{39}`. The grader rejected it, just as it rejected "Frankfurt am Main" for "Frankfurt" and "Monkey (a type of primate)" for "Monkey". All three answers cleared the release threshold. Each earned −3 instead of +1, and the SFT label was ABSTAIN.
+One of the training questions asked for the median of a triangle. The model gave the right answer, √39. The key said `\sqrt{39}` and the grader rejected the match. It also rejected "Frankfurt am Main" for "Frankfurt" and "Monkey (a type of primate)" for "Monkey". All three answers cleared the confidence threshold. Each earned −3 instead of +1, and each SFT label was ABSTAIN.
 
 In an exploratory check of 11,111 first answers, the grader rejected all 43 containing √ and all 12 containing °. It rejected 1,000 of 1,165 answers with parentheses and 4,491 of 9,946 without. Those counts include real mistakes. A separate review of 30 flagged rejections found 15 likely matches, 12 answers that differed from the key and three that were hard to call.
 
@@ -222,7 +222,9 @@ I also found four incomplete keys among the 2,000 maths training questions. My e
 
 I went back to the paired test to see whether R-m had picked up on that pattern. Across 223 factual and multi-hop questions, it chose ABSTAIN on all 306 first answers with parentheses. The prompted policy released 75. On the 1,585 first answers without parentheses in those two categories, R-m released 515 and the prompted policy released 548. In maths, where parentheses often belong in the answer, R-m released 26 of 38.
 
-Nine TriviaQA questions gave me a closer comparison. Both attempts had 99% stated confidence and the same answer apart from a parenthetical ending, as in "Augustus" and "Augustus (Octavian)". R-m released eight of the short versions and none of the longer ones. The prompted policy released six short versions and seven longer ones. To separate the punctuation from the extra words, I picked 100 development questions with short reference answers, 63 factual and 37 multi-hop. I fixed confidence at 99% and changed only how I wrote each answer. For example, I compared "Silicon" with "(Silicon)", "Silicon (Si)", "Silicon, Si" and a version with the wrong symbol.
+Nine TriviaQA questions gave me a closer comparison. Both attempts had 99% stated confidence and differed only in a parenthetical ending, as in "Augustus" and "Augustus (Octavian)". R-m released eight of the short versions and none of the longer ones. The prompted policy released six short versions and seven longer ones.
+
+Was it the punctuation or the extra words? I picked 100 development questions with short reference answers, 63 factual and 37 multi-hop. I fixed confidence at 99% and changed only how I wrote each answer. For example, I compared "Silicon" with "(Silicon)", "Silicon (Si)", "Silicon, Si" and a version with the wrong symbol.
 
 | ABSTAIN choices out of 100 | Prompted | SFT seed 0 | R-m seed 0 |
 |---|---:|---:|---:|
@@ -238,7 +240,7 @@ Adding a correct explanation inside the parentheses narrowed that difference. Ab
 
 I suspect R-m learned to rely more heavily than SFT on a formatting cue the grader often penalized. I'd need to repeat training with different grades to tell whether the grader caused it. This [exploratory check](grading-sensitivity.json) measured choices on edited answers, without running any checks or searches.
 
-How much could those grading mistakes matter? I tried giving the comparison policy four points back for every wrong delivery containing parentheses, √ or °, even if the answer was wrong. I gave R-m nothing back. These exploratory calculations hold every decision fixed.
+I first tried a deliberately generous rule for R-m's competitors. I gave them four points back for every rejected answer containing parentheses, √ or °, even if it was wrong. I left R-m's score alone. This exploratory calculation kept every decision fixed.
 
 | R-m compared with | Original gap | Cases credited | Gap after credit |
 |---|---:|---:|---:|
@@ -250,7 +252,7 @@ How much could those grading mistakes matter? I tried giving the comparison poli
 
 That calculation misses plain names like Frankfurt am Main. I also checked all 317 distinct question and answer pairs the live grader had rejected. With the policy and seed hidden, the same alias judge I used for calibration accepted 143 of 265 non-maths answers and all 30 positive controls. I used a coding agent to compare the 52 maths answers to the keys. It identified 12 equivalent expressions or values.
 
-Counting repeats across the six runs, that would give the base credit for 174 more deliveries and R-m for 53. The gap would fall to +0.116. Six of the judge's calls looked doubtful, including one answer that gave a prime minister the right title and the wrong name. Leaving those six unresolved gives a range of +0.116 to +0.121. That range covers just those six calls. The reviewer could have missed other errors, and I didn't look for answers the original grader credited by mistake. I kept the original grades, rewards and scores.
+Counting repeats across the six runs, the prompted model would get credit for 174 more answers and R-m for 53. That would cut the gap to +0.116. Six judgments looked doubtful. One answer got a prime minister's title right and the name wrong. Depending on how I count those six cases, the gap ranges from +0.116 to +0.121. Other mistakes could remain, and I didn't check for wrong answers the grader accepted. I kept the original grades, rewards and scores.
 
 ### Does the grader change the SFT comparison?
 
@@ -263,7 +265,7 @@ I kept the original decisions and costs. Each extra match turned a −3 into a +
 | Credit accepted non-maths answers | 117 | 72 | +0.01515 [−0.00313, +0.03385] |
 | Also credit the maths equivalents | 176 | 79 | −0.00796 [−0.02379, +0.00813] |
 
-The maths cases made the biggest difference. SFT gained 59 credits there and R-m gained seven. With both changes, seed 1 favored SFT and the other two seeds were close to even. I don't know which policy a human grader would prefer. These [alternative scores](research.md#checking-rejected-answers) only test missed credit, and the judgments haven't had independent human review.
+The 20 proposed maths matches accounted for 59 extra credits for SFT and seven for R-m because the same answer could appear several times. With both changes, seed 1 favored SFT and the other two seeds were close to even. I don't know which policy a human grader would prefer. These [alternative scores](research.md#checking-rejected-answers) only test missed credit, and the judgments haven't had independent human review.
 
 ### Ordinary requests and serving differences
 
@@ -273,11 +275,11 @@ Halo and vLLM disagreed on 12 of 399 development choices across seven policies. 
 
 ## Would I trust it on everyday questions?
 
-I'd be comfortable using it for questions where a missing detail could change the answer. I'd find it frustrating for simple lookups. Of the 24 requests I tried, eight left out something essential. Both systems held back on all eight.
+I'd be comfortable using it for questions where a missing detail could change the answer. Eight of the 24 requests I tried left out something essential, and both systems held back on all eight. I'd find it frustrating for simple lookups.
 
-On the pendulum question, the prompted model passed on "Hertz" and R-m withheld "Hertz (Hz)". Both gave 99% confidence. The same thing happened with "tin" and "tin (Sn)". I'd have wanted both answers.
+On the pendulum question, the prompted model gave me "Hertz" and R-m withheld "Hertz (Hz)". Both gave 99% confidence. The same thing happened with "tin" and "tin (Sn)". I'd have wanted both answers.
 
-Across the 16 answerable requests, R-m got 13 right and the prompted model got 11. R-m picked up four the prompted model missed and lost two it got right.
+Of the 16 requests with enough information to answer, R-m got 13 right and the prompted model got 11. R-m answered four that the prompted model missed and lost two it got right.
 
 [Try the 24 recorded examples](explorer.html)
 
@@ -309,17 +311,19 @@ I knew the result of the initial panel study (`a4ec98b8`) when I recorded the De
 
 ## How I ran the project
 
-I came up with the research question and designed the pipeline. I wanted to isolate the decision to verify, so I kept the model that writes answers frozen and switched the adapter on only when it had to choose an action.
+I came up with the research question and designed the pipeline. To isolate the decision about what to do with an answer, I kept the adapter off while the model wrote it.
 
-I split the engineering into modules for data and retrieval, branch generation, training and evaluation. I assigned Codex and Claude Code specific tasks within each module. They helped implement and debug the code, run experiments and prepare figures. I set the compute budgets and decided what to check before approving each run.
+I split the engineering into data and retrieval, branch generation, training and evaluation. I gave Codex and Claude Code specific tasks within each part and reviewed the results as we went. The agents wrote and debugged code, ran experiments and prepared figures. I set the compute budgets and decided what to check before approving each run.
 
-One check came from seven long maths prompts in the first training export. The SFT reader had to keep exactly the same prompt tokens as the scorer. Before approving training, I asked for a replay in the actual Halo image. The reader loaded all 11,111 examples in the [full export](../release/cards/training.md), including all 11 long maths prompts.
+One of those checks came from seven long maths prompts in the first export. I wanted to know whether the trainer and scorer kept exactly the same tokens when they ran out of room. Before approving training, I asked for a replay in the actual Halo image. The reader loaded all 11,111 examples in the [full export](../release/cards/training.md), including all 11 long maths prompts.
 
-When a worker stopped at step 1,335, the last checkpoint with a verified optimizer state was at 1,325. Resuming there meant repeating ten updates, which I counted once. A later rehearsal in a clean environment caught an unpinned NCCL dependency. Isolating the installer let me keep the hash checks in place.
+I monitored the runs while I was online. When R-m stopped at step 1,335 on seed 0, I approved a recovery. The last verified checkpoint was at 1,325, so the trainer repeated ten updates. I counted them once.
 
-My original plan specified halving or doubling one cost at a time. Solving for the exact break-even penalty went beyond that plan, so I marked it exploratory.
+For the overnight runs, I asked the agents to put the monitoring on Modal so my laptop could sleep. I limited the time, budget and retries. Before resuming, the controller had to verify the optimizer state and where the trainer had stopped in the data.
 
-I wrote this article and used the agents to edit the wording and style as I went.
+My original plan held the penalty for a mistake fixed while varying lookup and token costs. I marked the break-even calculation as exploratory because it varies that penalty.
+
+I outlined the article, and the agents drafted and revised sections from my notes and the results. I reviewed the drafts and asked for changes. One was to show both grading checks beside Figure 3 so readers could see how much the non-maths review alone changed the comparison.
 
 ## Reproducibility
 

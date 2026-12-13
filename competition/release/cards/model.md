@@ -14,6 +14,8 @@ tags:
 
 White Circle Halo Competition · GPT-OSS post-training track · Model card
 
+[Read the research write-up](https://huggingface.co/spaces/Pritish92/halo-when-to-verify) · [Try the interactive demo](https://pritish92-halo-when-to-verify.static.hf.space/explorer.html)
+
 This rank-32 LoRA adapter chooses one action after the frozen answerer proposes an answer and states its confidence. The four actions keep the answer (ANSWER), request one review (CHECK), retrieve evidence and read it (SEARCH), or withhold the answer (ABSTAIN). The frozen model performs the actual answering, reviewing, querying and reading. The adapter serves only the decision step.
 
 ## Deployment

@@ -15,6 +15,11 @@ SITE = Path(__file__).resolve().parent
 RESULTS = SITE.parent
 ROOT = RESULTS.parent
 PUBLIC = "https://github.com/PritishSaha92/halo/blob/submission/competition/"
+# Keep the Hub card's links local when readers are already inside the Space.
+SPACE_PAGES = {
+    "https://huggingface.co/spaces/Pritish92/halo-when-to-verify": "index.html",
+    "https://pritish92-halo-when-to-verify.static.hf.space/explorer.html": "explorer.html",
+}
 PAGES = {
     "results/writeup-draft.md": "index",
     "results/rehearsal.md": "rehearsal",
@@ -845,6 +850,9 @@ def render(src, name, out):
     for a in doc.select("a[href],img[src]"):
         attr = "src" if a.name == "img" else "href"
         url = a[attr]
+        if url in SPACE_PAGES:
+            a[attr] = SPACE_PAGES[url]
+            continue
         if url.startswith(("https://", "#")):
             continue
         rel, _, fragment = url.partition("#")

@@ -95,6 +95,8 @@ def check_site(graded):
         build.build(out)
         index = build.markup((out / "index.html").read_text(encoding="utf8"))
         assert len(list(out.glob("*.html"))) == 13
+        card = build.markup((out / "model.html").read_bytes())
+        assert [a["href"] for a in card.select("main a[href]")][:2] == ["index.html", "explorer.html"]
         for name in ("index", "reproduce", "explorer", "applications"):
             page = build.markup((out / f"{name}.html").read_bytes())
             assert page.select_one("main#content")

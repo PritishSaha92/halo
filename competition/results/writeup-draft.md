@@ -18,17 +18,17 @@ I picked Telescope Hill after scoring and paraphrased the question here. For a c
 
 ## Where the improvement came from
 
-Even when the policy chose ANSWER, the reader only saw it if the calibrated confidence reached 75%. The prompted model fell short of that threshold much more often than the trained policy, which I'll call R-m.
+I gave a correct answer one point, deducted three for a mistake and scored a withheld answer as zero. Three right answers pay for one wrong one, so I set the release threshold at 75% calibrated confidence. Even if the policy chose ANSWER, the reader saw nothing below that threshold.
 
 I ran both policies on the same 1,500 questions, once at each of three generation seeds. I used TriviaQA for factual recall and MATH-500 for calculations. I included [HotpotQA](https://arxiv.org/abs/1809.09600) to see what happened when the model had to put two clues together.
 
-Under the original grading rules, R-m delivered **12.6 more correct answers and 3.2 fewer wrong ones** per 100 attempts. The grader sometimes rejected a correct name or an equivalent maths expression. In an [exploratory review](#how-much-did-the-grader-affect-the-live-result) that gave credit for plausible matches, the difference in mistakes shrank to 0.5 per 100.
+Under the original grading rules, the trained policy (R-m) delivered **12.6 more correct answers and 3.2 fewer wrong ones** per 100 attempts. The grader sometimes rejected a correct name or an equivalent maths expression. In an [exploratory review](#how-much-did-the-grader-affect-the-live-result) that gave credit for plausible matches, the difference in mistakes shrank to 0.5 per 100.
 
 [![Live delivery outcomes per 100 decisions](figures/figure-1.png)](figures/figure-1.png)
 
 *Figure 1. Each family accounts for 1,500 attempts per policy. Only answers the reader received count here.*
 
-The prompted model checked its work 1,424 times and R-m checked 17 times. That helps explain why follow-up tokens fell from 287,197 to 41,323. Counting the first answers as well, R-m used 20.0% fewer generated tokens.
+The prompted model checked its work 1,424 times. On 804 of those checks, the second answer fell below the release threshold. R-m asked for just 17 checks, which helps explain why follow-up tokens fell from 287,197 to 41,323. Counting the first answers as well, R-m used 20.0% fewer generated tokens.
 
 ### Where did the extra 422 answers come from?
 
@@ -57,9 +57,7 @@ At the point of decision, the policy saw the question, the model's first answer,
 
 I scored each action name by summing the log probabilities of its tokens and chose the highest-scoring name. The rank-32 [LoRA adapter](https://arxiv.org/abs/2106.09685) was active only for that decision. The frozen model wrote every answer, including the second attempts.
 
-I gave a correct answer one point, deducted three for a mistake and scored a withheld answer as zero. If the chance of being right is *p*, releasing an answer is worth p − 3(1 − p) in expectation. That's zero at p = 0.75, which is where I set the threshold.
-
-I used 450 calibration questions to estimate that probability separately for first answers, checks and searches. I charged 0.05 points per lookup and 0.05 per thousand extra tokens, even when an attempt failed.
+If the chance of being right is *p*, releasing the answer is worth p − 3(1 − p) in expectation. At p = 0.75, releasing and withholding break even. I estimated *p* separately for first answers, checks and searches using 450 calibration questions.
 
 ### Live scores, costs and runtime
 
@@ -84,6 +82,8 @@ Cheaper verification accounted for just 0.00044 of the +0.223110 utility gain [9
 ## How much did verification itself help?
 
 I picked Telescope Hill because I knew the search had worked. To see how much verification helped on average, I ran a separate paired study with two first attempts on each of the same 1,500 questions. I saved the policies' choices before scoring them against the recorded outcomes.
+
+To get utility, I subtracted 0.05 points per lookup and 0.05 per thousand extra tokens from the answer score, even when verification failed.
 
 For an exploratory replay I kept every R-m abstention in place, switched all 139 searches and 12 checks to ANSWER and applied the same 75% threshold.
 
@@ -224,13 +224,15 @@ Among the 11,111 training examples I checked after the study, the grader rejecte
 
 I also found four incomplete keys among the 2,000 maths training questions. My extractor kept the last boxed expression. One solution gave both 30° and 150° in separate boxes, so the key lost 30°. Both attempts at each of the four questions got an ABSTAIN label. The test used the answers supplied with MATH-500.
 
-### Did parentheses change the decision?
+## What did the policy learn from the grader?
 
 My grader rejected "Monkey (a type of primate)" even though the answer key said "Monkey". I wondered whether R-m had learned to avoid answers that looked like that.
 
 On the paired test, R-m chose ABSTAIN on all 306 first answers with parentheses across 223 factual and multi-hop questions. The prompted policy released 75. On the 1,585 first answers without parentheses in those two categories, R-m released 515 and the prompted policy released 548. In maths, where parentheses often belong in the answer, R-m released 26 of 38.
 
 Nine TriviaQA questions gave me a closer comparison. Both attempts had 99% stated confidence and differed only in a parenthetical ending, as in "Augustus" and "Augustus (Octavian)". R-m released eight of the short versions and none of the longer ones. The prompted policy released six short versions and seven longer ones.
+
+### Did parentheses change the decision?
 
 To separate the punctuation from the extra words, I picked 100 development questions with short reference answers, 63 factual and 37 multi-hop. I held stated confidence at 99% and wrote five versions of each answer. For example, I compared "Silicon" with "(Silicon)", "Silicon (Si)", "Silicon, Si" and a version with the wrong symbol.
 

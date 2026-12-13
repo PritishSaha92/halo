@@ -2,7 +2,7 @@
 
 Team lead: @PritishSaha92
 
-[Research write-up](https://huggingface.co/spaces/Pritish92/halo-when-to-verify) · [Interactive demo](https://pritish92-halo-when-to-verify.static.hf.space/explorer.html) · [Agent trajectories](https://huggingface.co/datasets/Pritish92/halo-verification-trajectories)
+[Research write-up](https://huggingface.co/spaces/Pritish92/halo-when-to-verify) · [Interactive demo](https://pritish92-halo-when-to-verify.static.hf.space/explorer.html) · [Agent trajectories](https://huggingface.co/datasets/Pritish92/halo-verification-trajectories) · [X post](https://x.com/PritishSaha92/status/2132162044598362199)
 
 | Track | Model | Public fork branch |
 |---|---|---|

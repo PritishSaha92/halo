@@ -114,8 +114,7 @@ finetune:
     - "Nebius Token Factory (calibration alias adjudication): openai/gpt-oss-120b"
   eval_command: "/bundle/client/bin/python -m competition.release.evaluate --data /data --policy \"$POLICY\" --generation-seed \"$SEED\" --output \"/scratch/test/$SEED/$POLICY\""
   eval_data: "https://huggingface.co/datasets/Pritish92/halo-verification-evaluation-linked"  # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  post: "https://x.com/PritishSaha92/status/2132162044598362199"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)

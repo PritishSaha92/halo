@@ -236,7 +236,7 @@ Was it the punctuation or the extra words? I picked 100 development questions wi
 
 Just wrapping the same answer in parentheses raised abstention by 53 percentage points for R-m (95% interval 46 to 60), 25 for SFT (17 to 33) and 18 for the prompted model. For the trained policies I averaged across three seeds and resampled whole questions 10,000 times, keeping all versions and seeds together.
 
-Adding a correct explanation inside the parentheses narrowed that difference. Abstention rose by 58 points for R-m and 45 for SFT compared with the plain answer. Even with a comma instead of parentheses, R-m held back 298 times out of 300.
+With a correct explanation in parentheses, abstention rose by 58 percentage points for R-m and 45 for SFT relative to the plain answer. The gap between those increases narrowed from about 28 points to 13. Even with a comma instead of parentheses, R-m held back 298 times out of 300.
 
 I suspect R-m learned to rely more heavily than SFT on a formatting cue the grader often penalized. I'd need to repeat training with different grades to tell whether the grader caused it. This [exploratory check](grading-sensitivity.json) measured choices on edited answers, without running any checks or searches.
 

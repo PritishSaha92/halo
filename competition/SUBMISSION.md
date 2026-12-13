@@ -31,7 +31,7 @@ I ran each policy on the same 1,500 questions at generation seeds 20261210, 2026
 
 ## Sources and platforms
 
-Hugging Face Jobs generated the candidate answers. On Modal the seed 0 trainers used 678.93 B200 GPU-minutes and development scoring used 11.10. For seeds 1 and 2 the training and scoring workers used 863.2 and 19.02 B200 GPU-minutes respectively, including earlier attempts. On Nebius Token Factory, `openai/gpt-oss-120b` reviewed 578 calibration cases for answer aliases. Those judgments informed training rewards. In separate exploratory reviews of 295 live and 164 paired cases, allowing plausible equivalents narrowed the live gain and left the comparison with SFT unresolved. The [source notes](release/SOURCES.md) cover the models and data. The [manifest](submission.yaml) lists the coding agents.
+Hugging Face Jobs generated the candidate answers. On Modal the seed 0 trainers used 678.93 B200 GPU-minutes and development scoring used 11.10. For seeds 1 and 2 the training and scoring workers used 863.2 and 19.02 B200 GPU-minutes respectively, including earlier attempts. On Nebius Token Factory, `openai/gpt-oss-120b` reviewed 578 calibration cases for answer aliases. Those judgments informed training rewards. In separate exploratory reviews of 295 live and 164 paired cases, allowing plausible equivalents narrowed the live gain and left the comparison with SFT unresolved. The [source notes](release/SOURCES.md) cover the models and data. The [manifest](submission.yaml) lists the coding agents. The session export includes redacted prompts, replies, tool calls and results. Some calls and results lack a recorded counterpart. Automated approval reviews have metadata only.
 
 ## Acknowledgment
 

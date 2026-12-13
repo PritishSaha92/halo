@@ -168,7 +168,7 @@ agents:
   - {name: "Codex (evaluation and release)", model: "gpt-6"}
   - {name: "Claude Code", model: "claude-opus-5-5"}
 notes: "Follow competition/release/REPRODUCE.md for staging and the two mirrors of the same Halo 1.3.1 serving image. Use the same evaluator for both policies. Set POLICY to base or mean_center-final and SEED to one of the three generation seeds in result.points. The runtime estimate rounds the slowest measured run up to the next whole minute."
-limitations: "The gain depends on the grader, the error penalty, the release threshold and the English Wikipedia index. Each live policy uses its own calibration. The paired study compares choices on saved outcomes. Halo and vLLM sometimes chose different actions on identical inputs."
+limitations: "The gain depends on the grader, the error penalty, the release threshold and the English Wikipedia index. Each live policy uses its own calibration. The paired study compares choices on saved outcomes. Halo and vLLM sometimes chose different actions on identical inputs. The session export has redactions, unmatched tool events and metadata-only approval reviews."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

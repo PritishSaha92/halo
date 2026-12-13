@@ -160,7 +160,7 @@ Compared with SFT, R-m delivered fewer correct answers at every training seed. A
 
 *Figure 3. The 95% interval for the mean, +0.015 to +0.056, clears the +0.005 margin I set before training.*
 
-I wouldn't take that as a general win over SFT. When I went back through answers the grader had rejected, I found more plausible matches for SFT. Giving both policies that credit took the difference from +0.035 to −0.008, with an interval that includes zero. [Here's what I counted.](#does-the-grader-change-the-sft-comparison)
+I wouldn't take that as a general win over SFT. When I gave both policies credit for the non-maths answers a blind reviewer accepted, R-m's lead fell from +0.035 to +0.015. Counting the maths equivalents a coding agent identified brought the estimate to −0.008. Both exploratory intervals include zero. The comparison was already unresolved before I counted any maths answers. [Here's what I counted.](#does-the-grader-change-the-sft-comparison)
 
 ### How I estimated uncertainty
 
@@ -232,9 +232,11 @@ Nine TriviaQA questions gave me a closer comparison. Both attempts had 99% state
 | Same addition after a comma | 61 | 66 | 100 |
 | False addition in parentheses | 100 | 68 | 100 |
 
-Putting parentheses around the answer raised R-m's abstention rate by 54, 44 and 61 percentage points across the three training seeds. The mean increase was 53 points (95% paired bootstrap interval 46 to 60). I resampled whole questions 10,000 times, keeping every version and seed together. The prompted model also reacted to parentheses, by 18 points.
+Just wrapping the same answer in parentheses raised abstention by 53 percentage points for R-m (95% interval 46 to 60), 25 for SFT (17 to 33) and 18 for the prompted model. For the trained policies I averaged across three seeds and resampled whole questions 10,000 times, keeping all versions and seeds together.
 
-The comma surprised me. R-m almost always abstained on a qualified answer even when I dropped the parentheses. That looks like a shortcut for deciding which answers to trust. I can't tell how much came from the grading rule. This [exploratory check](grading-sensitivity.json) measured choices on edited answers, without running any checks or searches.
+Adding a correct explanation inside the parentheses narrowed that difference. Abstention rose by 58 points for R-m and 45 for SFT compared with the plain answer. Even with a comma instead of parentheses, R-m held back 298 times out of 300.
+
+I suspect R-m learned to rely more heavily than SFT on a formatting cue the grader often penalized. I'd need to repeat training with different grades to tell whether the grader caused it. This [exploratory check](grading-sensitivity.json) measured choices on edited answers, without running any checks or searches.
 
 How much could those grading mistakes matter? I tried giving the comparison policy four points back for every wrong delivery containing parentheses, √ or °, even if the answer was wrong. I gave R-m nothing back. These exploratory calculations hold every decision fixed.
 

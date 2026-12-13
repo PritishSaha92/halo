@@ -2,6 +2,8 @@
 
 Team lead: @PritishSaha92
 
+[Research write-up](https://huggingface.co/spaces/Pritish92/halo-when-to-verify) · [Interactive demo](https://pritish92-halo-when-to-verify.static.hf.space/explorer.html) · [Agent trajectories](https://huggingface.co/datasets/Pritish92/halo-verification-trajectories)
+
 | Track | Model | Public fork branch |
 |---|---|---|
 | `ft-gpt-oss` | `unsloth/gpt-oss-20b-BF16` | `submission` |
@@ -31,7 +33,9 @@ I ran each policy on the same 1,500 questions at generation seeds 20261210, 2026
 
 ## Sources and platforms
 
-Hugging Face Jobs generated the candidate answers. On Modal the seed 0 trainers used 678.93 B200 GPU-minutes and development scoring used 11.10. For seeds 1 and 2 the training and scoring workers used 863.2 and 19.02 B200 GPU-minutes respectively, including earlier attempts. On Nebius Token Factory, `openai/gpt-oss-120b` reviewed 578 calibration cases for answer aliases. Those judgments informed training rewards. In separate exploratory reviews of 295 live and 164 paired cases, allowing plausible equivalents narrowed the live gain and left the comparison with SFT unresolved. The [source notes](release/SOURCES.md) cover the models and data. The [manifest](submission.yaml) lists the coding agents. The session export includes redacted prompts, replies, tool calls and results. Some calls and results lack a recorded counterpart. Automated approval reviews have metadata only.
+Hugging Face Jobs generated the candidate answers. On Modal the seed 0 trainers used 678.93 B200 GPU-minutes and development scoring used 11.10. For seeds 1 and 2 the training and scoring workers used 863.2 and 19.02 B200 GPU-minutes respectively, including earlier attempts. On Nebius Token Factory, `openai/gpt-oss-120b` reviewed 578 calibration cases for answer aliases. Those judgments informed training rewards. In separate exploratory reviews of 295 live and 164 paired cases, allowing plausible equivalents narrowed the live gain and left the comparison with SFT unresolved. The [source notes](release/SOURCES.md) cover the models and data.
+
+I designed the study, directed the implementation and chose what to plot. I reviewed the results and figures with the [coding agents](submission.yaml), who wrote and debugged code, ran experiments, prepared figures and helped draft the article. The session export includes redacted prompts, replies, tool calls and results. Some calls and results lack a recorded counterpart. Automated approval reviews have metadata only.
 
 ## Acknowledgment
 

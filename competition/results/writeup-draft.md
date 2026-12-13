@@ -327,7 +327,9 @@ I knew the result of the initial panel study (`a4ec98b8`) when I recorded the De
 
 I came up with the research question and designed the pipeline. To isolate the decision about what to do with an answer, I kept the adapter off while the model wrote it.
 
-I split the engineering into data and retrieval, branch generation, training and evaluation. I gave Codex and Claude Code specific tasks within each part and reviewed the results as we went. The agents wrote and debugged code, ran experiments and prepared figures. I set the compute budgets and decided what to check before approving each run.
+I split the engineering into data and retrieval, branch generation, training and evaluation. I directed the implementation and reviewed the results with Codex and Claude Code at each stage. I chose which comparisons to plot and worked with the agents on how to show them. They wrote and debugged code, ran experiments and prepared the figures.
+
+I set the compute budgets and decided what to check before approving each run.
 
 One of those checks came from seven long maths prompts in the first export. I wanted to know whether the trainer and scorer kept exactly the same tokens when they ran out of room. Before approving training, I asked for a replay in the actual Halo image. The reader loaded all 11,111 examples in the [full export](../release/cards/training.md), including all 11 long maths prompts.
 

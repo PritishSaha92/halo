@@ -1,4 +1,5 @@
 ---
+license: apache-2.0
 base_model: unsloth/gpt-oss-20b-BF16
 library_name: peft
 language:

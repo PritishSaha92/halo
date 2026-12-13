@@ -1,3 +1,25 @@
+---
+language:
+- en
+configs:
+- config_name: questions
+  data_files:
+  - split: test
+    path: test/questions.jsonl
+  default: true
+- config_name: gold
+  data_files:
+  - split: test
+    path: test/gold.jsonl
+- config_name: fresh-questions
+  data_files:
+  - split: test
+    path: fresh/questions.jsonl
+- config_name: fresh-gold
+  data_files:
+  - split: test
+    path: fresh/gold.jsonl
+---
 # English question answering with selective verification
 
 White Circle Halo Competition · Evaluation dataset card

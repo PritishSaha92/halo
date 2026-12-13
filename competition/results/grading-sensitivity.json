@@ -1524,5 +1524,165 @@
     "markers": "Give four points per comparator error containing a nonempty pair of round parentheses, \u221a or \u00b0. Give none to R-m. No other changes.",
     "alias": "One blinded gpt-oss-120b review per distinct non-maths (question, delivered text) pair judged wrong, mixed with 30 positives. Separately compare 52 rejected maths pairs with reference keys. Restore multiplicities. Six uncertain aliases are all base-only singletons. The range only varies those calls.",
     "format": "100 selected dev questions at stated confidence 0.99. Suffixes are short qualifications, either valid or contradictory. Compare complete action scores. No subsequent generations or grading. Counts for arm means pool 300 decisions per variant. Deltas in proportions average seeds equally. Intervals are paired whole-question percentile bootstraps, 10000 draws, seed 20261210."
+  },
+  "paired_alias": {
+    "aliases": {
+      "ci95": [
+        -0.003131270833333334,
+        0.03384917694444442
+      ],
+      "mean": 0.015153066666666664,
+      "seeds": [
+        {
+          "delta": 0.024172433333333337,
+          "extra_credits": {
+            "mean_center": 31,
+            "sft": 39
+          },
+          "seed": 0
+        },
+        {
+          "delta": -0.00463241666666667,
+          "extra_credits": {
+            "mean_center": 15,
+            "sft": 38
+          },
+          "seed": 1
+        },
+        {
+          "delta": 0.025919183333333328,
+          "extra_credits": {
+            "mean_center": 26,
+            "sft": 40
+          },
+          "seed": 2
+        }
+      ]
+    },
+    "controls": 30,
+    "doubtful": 6,
+    "maths_equivalent": 20,
+    "maths_queue_sha256": "2acb1b076b25a8c5609109dea67b4b889ce6636203ad74becd497a3edb50e5e9",
+    "nonmaths_accepted": 63,
+    "omit_doubtful": {
+      "ci95": [
+        -0.02216045694444444,
+        0.010485474444444443
+      ],
+      "mean": -0.005735822222222221,
+      "seeds": [
+        {
+          "delta": 0.00017243333333333174,
+          "extra_credits": {
+            "mean_center": 32,
+            "sft": 58
+          },
+          "seed": 0
+        },
+        {
+          "delta": -0.023299083333333335,
+          "extra_credits": {
+            "mean_center": 17,
+            "sft": 54
+          },
+          "seed": 1
+        },
+        {
+          "delta": 0.005919183333333333,
+          "extra_credits": {
+            "mean_center": 28,
+            "sft": 57
+          },
+          "seed": 2
+        }
+      ]
+    },
+    "original": {
+      "ci95": [
+        0.014586024861111114,
+        0.05629278569444443
+      ],
+      "mean": 0.03515306666666667,
+      "seeds": [
+        {
+          "delta": 0.034839100000000005,
+          "extra_credits": {
+            "mean_center": 0,
+            "sft": 0
+          },
+          "seed": 0
+        },
+        {
+          "delta": 0.026034249999999995,
+          "extra_credits": {
+            "mean_center": 0,
+            "sft": 0
+          },
+          "seed": 1
+        },
+        {
+          "delta": 0.044585849999999996,
+          "extra_credits": {
+            "mean_center": 0,
+            "sft": 0
+          },
+          "seed": 2
+        }
+      ]
+    },
+    "scope": "Exploratory fixed decisions on 3000 paired slots per policy per seed. False negatives only.",
+    "usage": {
+      "attempts": 164,
+      "attempts_without_cache_breakdown": 0,
+      "cases": 164,
+      "completion_tokens": 10921,
+      "decisions_sha256": "96699e78053d186e51b1471184c79b9cc0bdc3bd8eb335868028681aedc9d4e7",
+      "including_unknown_reservations_nanousd": 12046350,
+      "metered_attempts": 164,
+      "prompt_tokens": 46577,
+      "protocol_sha256": "917a61a66010ff53c29595b9489f084eb5244ac1d6e3b03c42b8615037fe7739",
+      "queue_sha256": "59130019a256c8fb2001604d2b36b819f39f6961d5a6654b4a3ae4d19cfc8512",
+      "reported_cached_tokens": 29856,
+      "retry_attempts": 0,
+      "unmetered_attempts": 0,
+      "usage_priced_nanousd": 12046350,
+      "verdicts": {
+        "accepted": 93,
+        "rejected": 71
+      }
+    },
+    "with_maths": {
+      "ci95": [
+        -0.023793156805555566,
+        0.008129242083333321
+      ],
+      "mean": -0.007958044444444446,
+      "seeds": [
+        {
+          "delta": 0.00017243333333333174,
+          "extra_credits": {
+            "mean_center": 33,
+            "sft": 59
+          },
+          "seed": 0
+        },
+        {
+          "delta": -0.02729908333333334,
+          "extra_credits": {
+            "mean_center": 17,
+            "sft": 57
+          },
+          "seed": 1
+        },
+        {
+          "delta": 0.0032525166666666663,
+          "extra_credits": {
+            "mean_center": 29,
+            "sft": 60
+          },
+          "seed": 2
+        }
+      ]
+    }
   }
 }

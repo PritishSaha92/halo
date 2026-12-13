@@ -17,6 +17,21 @@ The 3,000 decisions include 226 unusable first answers that forced abstention. B
 
 At every training seed R-m delivered fewer correct answers and fewer wrong ones than SFT. On average it gave up 2.59 correct answers per 100 decisions to avoid 2.10 errors. With a mistake costing three correct answers, the lower bound of the paired interval exceeded the +0.005 margin I set in advance. The gain was smaller than the +0.08928 measured on development.
 
+### Checking rejected answers
+
+I repeated the blind alias review on the six paired checkpoints after seeing the original results. I counted each distinct question and delivered string once for review, then restored its frequency by policy and seed. The reviewer saw the question, candidate, key and any factual aliases. It saw no policy names, seed IDs or original grades. Each policy contributed 3,000 decisions per seed. The [audit record](grading-sensitivity.json) gives the extra credits per seed and all four sets of intervals.
+
+| R-m minus SFT | Seed 0 | Seed 1 | Seed 2 | Mean and 95% interval |
+|---|---:|---:|---:|---:|
+| Original grader | +0.03484 | +0.02603 | +0.04459 | +0.03515 [+0.01459, +0.05629] |
+| Credit 63 non-maths matches | +0.02417 | −0.00463 | +0.02592 | +0.01515 [−0.00313, +0.03385] |
+| Include 20 maths equivalents | +0.00017 | −0.02730 | +0.00325 | −0.00796 [−0.02379, +0.00813] |
+| Omit six doubtful non-maths matches | +0.00017 | −0.02330 | +0.00592 | −0.00574 [−0.02216, +0.01049] |
+
+The second and third rows give SFT 117 and 176 extra credits respectively, compared with 72 and 79 for R-m. The mean in the third row changes by 4 × (79 − 176) / 9,000. Six acceptances raised concerns about unsupported details or precision. The last row withholds credit for those six while retaining the maths equivalents. The intervals use the same question draws as the original study. They condition on the alternative judgments and exclude uncertainty about the grader. No human independently validated those judgments. The analysis covers false negatives only. I didn't retrain the models or change the original grades.
+
+### Penalty and uncertainty
+
 In an exploratory calculation I kept the decisions fixed and changed the penalty for an error. Halving it reduced the mean advantage to +0.00365 and doubling it increased the gain to +0.09815.
 
 I drew 10,000 bootstrap samples at seed 20261210. Each draw resampled whole questions within each family, keeping both first attempts, all policies and the three paired training seeds together. The intervals describe uncertainty over questions for those seeds. For HotpotQA I also resampled groups of questions connected by supporting titles. That gave +0.02444 [−0.00378, +0.05259], leaving the multi-hop result uncertain.

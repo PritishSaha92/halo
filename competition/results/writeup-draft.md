@@ -160,6 +160,8 @@ Compared with SFT, R-m delivered fewer correct answers at every training seed. A
 
 *Figure 3. The 95% interval for the mean, +0.015 to +0.056, clears the +0.005 margin I set before training.*
 
+I wouldn't take that as a general win over SFT. When I went back through answers the grader had rejected, I found more plausible matches for SFT. Giving both policies that credit took the difference from +0.035 to −0.008, with an interval that includes zero. [Here's what I counted.](#does-the-grader-change-the-sft-comparison)
+
 ### How I estimated uncertainty
 
 I resampled whole questions within each family 10,000 times at seed 20261210, keeping both attempts and all three training seeds together. The intervals describe uncertainty over questions for these seeds. When I grouped related HotpotQA questions by supporting titles, the multi-hop estimate was +0.02444 [−0.00378, 0.05259].
@@ -248,6 +250,19 @@ That calculation misses plain names like Frankfurt am Main. I also checked all 3
 
 Counting repeats across the six runs, that would give the base credit for 174 more deliveries and R-m for 53. The gap would fall to +0.116. Six of the judge's calls looked doubtful, including one answer that gave a prime minister the right title and the wrong name. Leaving those six unresolved gives a range of +0.116 to +0.121. That range covers just those six calls. The reviewer could have missed other errors, and I didn't look for answers the original grader credited by mistake. I kept the original grades, rewards and scores.
 
+### Does the grader change the SFT comparison?
+
+The first audit covered the live runs, which didn't include SFT. I repeated it on the paired study. The same judge saw 134 distinct rejected non-maths answers, mixed with 30 controls. It accepted 63 of the rejections and all 30 controls. A coding agent compared the 54 maths rejections with the answer keys and identified 20 plausible equivalents, including vectors written in different notation.
+
+I kept the original decisions and costs. Each extra match turned a −3 into a +1 every time the answer reached the reader.
+
+| Exploratory scoring rule | Extra SFT credits | Extra R-m credits | R-m minus SFT, 95% interval |
+|---|---:|---:|---:|
+| Credit accepted non-maths answers | 117 | 72 | +0.01515 [−0.00313, +0.03385] |
+| Also credit the maths equivalents | 176 | 79 | −0.00796 [−0.02379, +0.00813] |
+
+The maths cases made the biggest difference. SFT gained 59 credits there and R-m gained seven. With both changes, seed 1 favored SFT and the other two seeds were close to even. I don't know which policy a human grader would prefer. These [alternative scores](research.md#checking-rejected-answers) only test missed credit, and the judgments haven't had independent human review.
+
 ### Ordinary requests and serving differences
 
 In the registered check on 64 ordinary requests (`9c49c959`), I left the adapter active throughout each response. The selected checkpoint scored 62 and the base scored 61. A sample that small can miss regressions, and some SFT checkpoints did worse on instruction following.
@@ -270,7 +285,7 @@ I ran each policy separately on a B200 using questions drafted by coding agents.
 
 ## What I learned
 
-At three points per mistake, I'd use R-m over the prompted model. Against SFT the choice is harder, because R-m gave up correct answers at every seed to avoid more expensive mistakes.
+At three points per mistake, I'd use R-m over the prompted model. I'd want human judgments before choosing between R-m and SFT. The original grader favored R-m, but enough of SFT's rejected answers looked right to change that comparison.
 
 I started out wondering when to ask for a second opinion. What stayed with me was how close I got to R-m's full score just by keeping its abstentions. If a smaller router can make those calls as well, I'd rather use that.
 
@@ -288,7 +303,7 @@ I knew the result of the initial panel study (`a4ec98b8`) when I recorded the De
 | The trained policy beats the strongest deployable control. | Both intervals for the selected checkpoint include zero, so the result is unresolved. |
 | At similar confidence, the policy selects errors that verification can correct. | SEARCH followed that pattern in all five bins. Only one interval excluded zero, and CHECK was too rare to assess reliably. |
 | Keeping the size of the utility gaps matches or beats z-normalization. | One paired seed leaves both the direction and size of the difference uncertain. |
-| R-m beats SFT overall, with a larger gain when the predicted gap is large. | The overall gain cleared the registered margin. At predicted gaps of at least 0.02, the gain was +0.05167. Below 0.02 it was +0.00825 [−0.01744, +0.03281], too uncertain to establish practical parity. |
+| R-m beats SFT overall, with a larger gain when the predicted gap is large. | The gain cleared the margin under the original grader. The alternative grades left the comparison unresolved. At predicted gaps of at least 0.02, the gain was +0.05167. Below 0.02 it was +0.00825 [−0.01744, +0.03281], too uncertain to establish practical parity. |
 
 ## How I ran the project
 
@@ -383,7 +398,7 @@ I timed the seed 0 trainers directly. For seeds 1 and 2 I counted the full worke
 | Modal | Public-data rehearsal | I used one B200 per policy for a full repeat at one seed. The evaluator took 1,351 seconds for the base and 1,262 for R-m. |
 | Modal | Live evaluation | Each run used one B200. Across three generation seeds, the evaluator took 72.02 minutes for the base and 65.39 for R-m. These are elapsed times from startup through grading, with the inputs staged. |
 | Hugging Face Jobs | Generating branch outcomes with the frozen BF16 model | The study used 6,000 training questions. The separate held-out jobs covered 1,500 primary questions and 500 SimpleQA questions. |
-| Nebius Token Factory | Checking answer aliases with `openai/gpt-oss-120b` | The 578 calibration cases informed the training rewards. A later exploratory audit covered 265 distinct rejected answers and 30 controls. |
+| Nebius Token Factory | Checking answer aliases with `openai/gpt-oss-120b` | The 578 calibration cases informed the training rewards. Exploratory reviews covered 265 live and 134 paired rejections, plus 30 controls in each review. |
 | Hugging Face Hub | Storing the [pinned snapshots](../release/SOURCES.md#assembly-from-snapshots) | One adapter package and three datasets for training, evaluation and retrieval. |
 | Hugging Face Spaces | Hosting the article and demo | One static package with 24 recorded comparisons. The demo runs in the browser. |
 | GitHub | Versioning the Halo changes and evaluation code | The [submission description](../SUBMISSION.md) identifies the branch and the measured result. |

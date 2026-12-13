@@ -1,3 +1,21 @@
+---
+language:
+- en
+configs:
+- config_name: sft
+  data_files:
+  - split: train
+    path: export/sft.jsonl
+  default: true
+- config_name: grpo
+  data_files:
+  - split: train
+    path: export/grpo.jsonl
+- config_name: audit
+  data_files:
+  - split: train
+    path: export/audit.jsonl
+---
 # Verification decisions for gpt-oss-20b
 
 White Circle Halo Competition · Training dataset card

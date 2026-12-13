@@ -1,3 +1,48 @@
+---
+language:
+- en
+configs:
+- config_name: passages
+  data_files:
+  - split: train
+    path: corpus/passages.jsonl
+  default: true
+- config_name: supporting-paragraphs
+  data_files:
+  - split: train
+    path: corpus/supporting_paragraphs.jsonl
+- config_name: missing-titles
+  data_files:
+  - split: train
+    path: corpus/missing_titles.jsonl
+dataset_info:
+- config_name: passages
+  features:
+  - name: attribution
+    dtype: string
+  - name: license
+    dtype: string
+  - name: passage_id
+    dtype: string
+  - name: provenance
+    struct:
+    - name: article_id
+      dtype: string
+    - name: paragraph_id
+      dtype: string
+    - name: pools
+      list: string
+    - name: revision
+      dtype: string
+    - name: snapshot
+      dtype: string
+    - name: source
+      dtype: string
+  - name: text
+    dtype: string
+  - name: title
+    dtype: string
+---
 # Wikipedia and HotpotQA retrieval pool
 
 White Circle Halo Competition · Retrieval dataset card

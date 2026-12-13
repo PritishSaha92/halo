@@ -130,7 +130,7 @@ def allocation(out, d):
     f = canvas(
         2,
         "Paired outcomes",
-        "Where did the policy try to rescue an error?",
+        "Which mistakes did the policy try to fix?",
         "Selection rate on rescuable errors minus the rate on other errors, within initial confidence bins.",
     )
     for j, action in enumerate(["SEARCH", "CHECK"]):

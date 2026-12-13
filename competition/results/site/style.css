@@ -32,7 +32,6 @@ h1{font:680 clamp(32px,5vw,48px)/1.1 var(--font);letter-spacing:-.043em;margin:1
 h2{margin:2em 0 .7em;font-size:clamp(25px,4vw,31px)}
 h3{font-size:23px;margin:1.6em 0 .6em}h4{font-size:19px;margin:26px 0 10px}
 .byline{color:var(--muted);font-size:15px;display:flex;gap:20px;flex-wrap:wrap;margin-bottom:25px}
-.lead{font-size:clamp(18px,2.4vw,20px);line-height:1.52;letter-spacing:-.012em}
 p{margin:1.1em 0}
 pre,code{font: .88em/1.6 ui-monospace,Consolas,monospace;background:#f4f6f6}
 pre{padding:18px;overflow:auto}pre code{font-size:inherit}
@@ -88,6 +87,13 @@ img{max-width:100%}
 @media(max-width:720px){.downloads>div{grid-template-columns:1fr;gap:0}}
 
 /* Article figures */
+.paper main{margin-top:2.2em}
+.paper .eyebrow{font-size:12px;font-weight:550;color:var(--muted)}
+.paper h1{font-size:clamp(30px,4.6vw,44px)}
+.lead{font-size:18px;line-height:1.55;letter-spacing:-.012em}
+.paper .eyebrow span{white-space:nowrap}
+@media(min-width:501px){.paper .eyebrow span::before{content:"/";margin:0 .75em 0 .5em}}
+@media(max-width:500px){.paper .eyebrow span{display:block}}
 .scroll{overflow:auto;margin:1.2em 0}
 table{font-size:15px;line-height:1.5;width:100%;border-collapse:collapse;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 11px;vertical-align:top;border-bottom:1px solid var(--line);min-width:5em}
@@ -230,6 +236,7 @@ footer{border:0;border-top:1px solid var(--line);padding-block:32px;flex-wrap:wr
 @media(max-width:680px){
 body{font-size:17px}
 main{margin-block:2.1em}
+.paper main{margin-top:1.8em}
 footer{gap:15px;font-size:14px}
 figure{font-size:14px}
 #platforms-used+.scroll thead{position:absolute;clip-path:inset(50%)}

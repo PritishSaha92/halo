@@ -250,7 +250,7 @@ def live():
              <em style="left:{pos}%"></em></div><span>{x[key]:,} → {y[key]:,}</span></div>""")
         rows.append(f'<div class="delivery"><strong>{label}</strong>{"".join(cells)}</div>')
     return f"""<figure class="live"><small>01 &nbsp; Live · R-m minus prompted base</small>
-    <h3>Change in deliveries per 100 decisions</h3>
+    <h3>Correct and wrong answers per 100 attempts</h3>
     <div class="delivery head"><span></span><b>Correct</b><b>Wrong</b></div>{"".join(rows)}
     <p>Ticks mark zero. Counts below each line show base → R-m.</p>
     <details><summary>What contributed to the utility gain?</summary>
@@ -265,7 +265,7 @@ def intervals(rescue):
     rows = []
     example = ""
     if rescue:
-        title = "How much more often did the policy search on fixable mistakes?"
+        title = "Search rates on mistakes the model could fix"
         subtitle = "02 &nbsp; Paired test · SEARCH choices"
         low, high, scale, digits = -10, 40, 100, 2
         ticks = [-10, 0, 10, 20, 30, 40]
@@ -339,7 +339,7 @@ def sensitivity():
     return f"""<figure class="pricing" data-state="1">
     <div class="line"><small>Exploratory · fixed decisions</small>
     {switch("Penalty for a mistake", ["1.5", "3", "6"], 1)}</div>
-    <h3>How much does R-m gain over SFT?</h3>
+    <h3>R-m versus SFT at different error costs</h3>
     <svg viewBox="-66 -12 700 244" role="img" aria-label="The utility difference rises from minus 0.028 at zero to plus 0.098 at six. The line crosses zero at 1.33.">
     <path d="M0 25H600 M0 87.5H600 M0 200H600" stroke="#dde1e2"/>
     <path d="M0 150H600" stroke="#777"/>
@@ -590,7 +590,7 @@ def normal():
     )
     return f"""<figure class="norm">
       <small>04 &nbsp; Training · four actions</small>
-      <h3>What happens to a near tie when we scale the scores?</h3>
+      <h3>How normalization changes the weight of a near tie</h3>
       <div class="lesson" role="group" aria-label="Steps in the calculation">
         <button type="button" class="play" aria-label="Play the calculation">Play</button>{steps}
       </div>
@@ -758,7 +758,7 @@ def enrich(doc):
         link["href"] = destinations[link["href"]]
     doc.select_one("#cite-this").insert_before(downloads())
     doc.h1.insert_before(
-        markup('<div class="eyebrow">White Circle Halo Competition &nbsp; / &nbsp; GPT-OSS post-training</div>')
+        markup('<div class="eyebrow">White Circle Halo Competition <span>GPT-OSS post-training</span></div>')
     )
     byline = doc.h1.find_next_sibling("p")
     byline["class"] = "byline"

@@ -88,12 +88,8 @@ img{max-width:100%}
 
 /* Article figures */
 .paper main{margin-top:2.2em}
-.paper .eyebrow{font-size:12px;font-weight:550;color:var(--muted)}
 .paper h1{font-size:clamp(30px,4.6vw,44px)}
 .lead{font-size:18px;line-height:1.55;letter-spacing:-.012em}
-.paper .eyebrow span{white-space:nowrap}
-@media(min-width:501px){.paper .eyebrow span::before{content:"/";margin:0 .75em 0 .5em}}
-@media(max-width:500px){.paper .eyebrow span{display:block}}
 .scroll{overflow:auto;margin:1.2em 0}
 table{font-size:15px;line-height:1.5;width:100%;border-collapse:collapse;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 11px;vertical-align:top;border-bottom:1px solid var(--line);min-width:5em}

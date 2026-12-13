@@ -95,6 +95,10 @@ def check_site(graded):
         build.build(out)
         index = build.markup((out / "index.html").read_text(encoding="utf8"))
         assert len(list(out.glob("*.html"))) == 13
+        assert index.select_one("main > h1:first-child")
+        assert index.select_one('.byline a[href="#methods"]').text == "Methods"
+        assert index.select_one("#methods").text == "Methods"
+        assert "White Circle Halo Competition" in index.get_text()
         card = build.markup((out / "model.html").read_bytes())
         assert [a["href"] for a in card.select("main a[href]")][:2] == ["index.html", "explorer.html"]
         for name in ("index", "reproduce", "explorer", "applications"):

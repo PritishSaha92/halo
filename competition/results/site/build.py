@@ -743,7 +743,7 @@ def enrich(doc):
         para.parent.append(aside)
     for h in doc.select("h2"):
         if h.text == "How the five predictions held up":
-            h.insert_before(markup('<div class="appendix" id="methods">Methods &amp; records</div>'))
+            h.insert_before(markup('<div class="appendix" id="methods">Methods</div>'))
     for h in doc.select("#methods ~ h2"):
         if h.text != "Platforms used":
             wrap_section(h)
@@ -762,12 +762,9 @@ def enrich(doc):
     for link in doc.select('a[href$=".json"]'):
         link["href"] = destinations[link["href"]]
     doc.select_one("#cite-this").insert_before(downloads())
-    doc.h1.insert_before(
-        markup('<div class="eyebrow">White Circle Halo Competition <span>GPT-OSS post-training</span></div>')
-    )
     byline = doc.h1.find_next_sibling("p")
     byline["class"] = "byline"
-    byline.append(markup(' <span>December 2026</span> <a href="#methods">Methods &amp; records</a>'))
+    byline.append(markup(' <span>December 2026</span> <a href="#methods">Methods</a>'))
     doc.h1.find_next_sibling("p", class_=None)["class"] = "lead"
     for a in doc.select('a[href="explorer.html"]'):
         if a.parent.get_text(strip=True) == a.get_text(strip=True):
